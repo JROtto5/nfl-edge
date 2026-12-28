@@ -636,7 +636,8 @@ function parseGame(e,lg){
     state:st.type?.state||"pre", short:st.type?.shortDetail||"", period:st.period??null, clock:st.clock??null,
     indoor:v.indoor===true, venueName:v.fullName||"",
     temp:w.temperature??null, cond:(w.displayValue&&!/^\d+$/.test(String(w.displayValue)))?w.displayValue:"", condId:w.conditionId||null,
-    venue:v.fullName||"", neutral:c.neutralSite===true
+    venue:v.fullName||"", neutral:c.neutralSite===true,
+    seasonType:(e.season||{}).type??null, weekNum:(e.week||{}).number??null, note:((c.notes||[])[0]||{}).headline||null
   };
 }
 
@@ -1769,6 +1770,10 @@ function edgesForCompute(g){
       if(e.k==="strong"&&pr.p<52.4){ e.k="lean"; e.why+=` <b>Held at lean:</b> measured at ${pr.p}% on ${st.n} games — below break-even, so it can't be a strong call.`; }
     }
   });
+  // NFL week 18: starters rest in games nobody can pick out ahead of time, so nothing is a strong call.
+  // NFL playoffs: weather is a lean, never a strong call (2023-25 playoff weather unders 8-7; reports/postseason).
+  if(g.lg==="nfl"&&g.seasonType===2&&g.weekNum===18) E.forEach(e=>{ if(e.k==="strong"&&e.cat!=="livepace"&&e.cat!=="livespread"){ e.k="lean"; e.why+=" <b>Held at lean:</b> week 18, when teams rest starters. Nothing is staked this week."; } });
+  if(g.lg==="nfl"&&g.seasonType===3) E.forEach(e=>{ if(e.k==="strong"&&WEATHER_CATS.has(e.cat)){ e.k="lean"; e.why+=" <b>Held at lean:</b> playoff weather unders went 8-7 in 2023-25."; } });
   E.forEach(e=>{
     if(e.k==="strong"&&WEATHER_CATS.has(e.cat)&&e.dir){
       const backed=E.some(o=>o!==e&&o.dir===e.dir&&!WEATHER_CATS.has(o.cat));
