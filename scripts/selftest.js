@@ -255,6 +255,24 @@ await (async()=>{
   ok("already-graded calls are never touched and each game is fetched once", recs[4].result==="loss"&&calls.length===2&&o.graded.length===2, calls.join(" "));
 })();
 
+console.log("\n— postseason rules (reports/postseason/RESULTS.md) —");
+{
+  const V=require(path.join(ROOT,"verdict.js"));
+  const base=(o={})=>({lg:"nfl",wk:10,post:false,total:44.5,spread:-3,home:"H",away:"A",indoor:false,openSpread:-3,weather:null,model:{dir:"OVER",conf:59},
+    flags:{bothunder:false,windy:false,wet:false,dogimp10:false,unrfavfcs:false,lowlast:false,rankclash:false},rest:{home:7,away:7},...o});
+  ok("regular season: NFL model 59% is a $5 play", V.playsOf(base()).length===1&&V.playsOf(base())[0].amt===5);
+  ok("NFL week 18: the same call is a lean, not staked", V.playsOf(base({wk:18})).length===0&&V.verdict(base({wk:18})).tier==="lean");
+  ok("NFL playoffs: model 59% is a lean (stricter totals)", V.playsOf(base({wk:19,post:true})).length===0);
+  ok("NFL playoffs: model 61% is still a $5 play", V.playsOf(base({wk:19,post:true,model:{dir:"OVER",conf:61}})).length===1);
+  ok("NFL playoffs: both-last-under + model 57% is a lean", V.playsOf(base({wk:20,post:true,model:{dir:"OVER",conf:57},flags:{...base().flags,bothunder:true}})).length===0);
+  ok("NFL playoffs: underdog side lean, never staked", (V.verdict(base({wk:19,post:true,model:{dir:"OVER",conf:52}})).side||{}).team==="A");
+  const bowl=(o={})=>base({lg:"cfb",wk:16,post:true,neutral:true,model:{dir:"UNDER",conf:53},dogImp:20,...o});
+  ok("dome bowl: OVER lean, not staked", V.verdict(bowl({indoor:true})).tier==="lean"&&V.verdict(bowl({indoor:true})).dir==="OVER"&&V.playsOf(bowl({indoor:true})).length===0);
+  ok("bowl with a 3-pt spread move: fade-the-move side lean", (()=>{ const v=V.verdict(bowl({spread:-6,openSpread:-3})); return v.side&&v.side.team==="A"&&v.side.line===6&&v.side.tier==="lean"; })());
+  ok("bowl: context notes (layoff, opt-outs, neutral site) are attached", V.verdict(bowl({rest:{home:30,away:28}})).notes.length>=3);
+  ok("bowl: the FCS-favorite side rule never fires", V.playsOf(bowl({spread:-24,flags:{...base().flags,unrfavfcs:true}})).length===0);
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });
