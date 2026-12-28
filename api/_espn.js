@@ -102,4 +102,32 @@ async function fetchDetail(u){
 /* Back-compat shape used by bulk.js and the engine: body or null. */
 async function fetchOne(u){ return (await fetchDetail(u)).body; }
 
-module.exports={fetchOne,fetchDetail,ALLOW,ESPN_MAX_LIMIT,clampLimit,dayList,MAX_RANGE_DAYS};
+/* Every scoreboard (seasontype, week) of the current season that has started, plus the next one.
+   ESPN's `week.number` restarts at 1 in the postseason (college bowls = postseason week 1), so
+   "weeks 1..week.number of the regular season" quietly shrank the whole college season to weeks
+   1–2 once bowls began (2026-12-13): History, the Power Poll and the TD history all lost weeks 3–15.
+   The week list now comes from ESPN's own calendar on the same response.
+   Returns [{st, wk, seasonWk}] — seasonWk keeps counting past the regular season (bowls = 16 in
+   college) so week-of-season rules see a postseason game as late season. Also returns the season year. */
+function weeksFromScoreboard(sb){
+  const cur=(sb&&sb.week&&sb.week.number)||1, st=(sb&&sb.season&&sb.season.type)||2;
+  const year=(sb&&sb.season&&sb.season.year)||new Date().getUTCFullYear();
+  const cal=((((sb||{}).leagues||[])[0]||{}).calendar)||[];
+  const part=v=>cal.find(s=>s&&String(s.value)===String(v));
+  const reg=part(2), post=part(3);
+  const nReg=reg&&Array.isArray(reg.entries)&&reg.entries.length?reg.entries.length:(st===2?cur+1:cur);
+  const postWks=post&&Array.isArray(post.entries)?post.entries.map(e=>Number(e.value)).filter(Number.isFinite):[1];
+  const out=[];
+  if(st<2){ out.push({st:2,wk:1,seasonWk:1}); return {year,weeks:out}; }
+  const lastReg=st===2?Math.min(cur+1,nReg):nReg;
+  for(let w=1;w<=lastReg;w++) out.push({st:2,wk:w,seasonWk:w});
+  if(st>=3||(st===2&&cur>=nReg)){
+    const upto=st===3?postWks.indexOf(cur)+1:st>3?postWks.length:0;
+    // through the current postseason week and the next one (the next slate needs its lines)
+    postWks.slice(0,Math.max(1,Math.min(postWks.length,upto+1))).forEach((w,i)=>out.push({st:3,wk:w,seasonWk:nReg+1+i}));
+  }
+  return {year,weeks:out};
+}
+async function seasonWeeks(sbUrl){ return weeksFromScoreboard(await fetchOne(sbUrl)); }
+
+module.exports={fetchOne,fetchDetail,ALLOW,ESPN_MAX_LIMIT,clampLimit,dayList,MAX_RANGE_DAYS,weeksFromScoreboard,seasonWeeks};

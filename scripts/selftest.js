@@ -199,6 +199,27 @@ console.log("\n— anytime-TD model: calibration constants, freshness, role coll
   ok("shrink pulls a big model number back toward the price", shown>mkt&&shown<model&&Math.abs(shown-(mkt+CAL.K_SHRINK*(model-mkt)))<1e-9, `${model*100}% model vs ${mkt*100}% price → ${(shown*100).toFixed(1)}% shown`);
 }
 
+console.log("\n— season weeks: ESPN restarts week.number at 1 in the postseason (2026-12-28 fix) —");
+{
+  const {weeksFromScoreboard}=require(path.join(ROOT,"api/_espn.js"));
+  const cal=(nReg,post)=>[{label:"Preseason",value:"1",entries:[{value:"1"}]},{label:"Regular Season",value:"2",entries:Array.from({length:nReg},(_,i)=>({value:String(i+1)}))},
+    {label:"Postseason",value:"3",entries:post.map(v=>({value:String(v)}))}];
+  const sb=(st,wk,nReg,post,year=2026)=>({week:{number:wk},season:{type:st,year},leagues:[{calendar:cal(nReg,post)}]});
+  const key=r=>r.weeks.map(w=>`${w.st}:${w.wk}`).join(",");
+  const bowls=weeksFromScoreboard(sb(3,1,15,[1,999]));
+  ok("college bowl season keeps all 15 regular-season weeks (old code kept weeks 1–2)", bowls.weeks.filter(w=>w.st===2).length===15, key(bowls));
+  ok("college bowl season adds the postseason weeks", bowls.weeks.some(w=>w.st===3&&w.wk===1)&&bowls.weeks.some(w=>w.st===3&&w.wk===999));
+  ok("a bowl game counts as late season (week 16+), so week gates apply", bowls.weeks.find(w=>w.st===3).seasonWk===16);
+  const mid=weeksFromScoreboard(sb(2,10,18,[1,2,3,5]));
+  ok("mid-season: weeks 1..current+1, no postseason", key(mid)===Array.from({length:11},(_,i)=>`2:${i+1}`).join(","));
+  const last=weeksFromScoreboard(sb(2,18,18,[1,2,3,5]));
+  ok("NFL week 18: next slate is wild-card weekend (postseason week 1)", last.weeks.at(-1).st===3&&last.weeks.at(-1).wk===1&&last.weeks.filter(w=>w.st===2).length===18, key(last));
+  const div=weeksFromScoreboard(sb(3,2,18,[1,2,3,5]));
+  ok("NFL divisional round: all 18 weeks + wild card + divisional + next", div.weeks.filter(w=>w.st===3).map(w=>w.wk).join(",")==="1,2,3", key(div));
+  ok("season year comes from ESPN, not a hard-coded 2026", weeksFromScoreboard(sb(2,1,15,[1],2027)).year===2027);
+  ok("no calendar on the response falls back safely", weeksFromScoreboard({week:{number:4},season:{type:2,year:2026}}).weeks.length===5);
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });

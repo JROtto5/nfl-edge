@@ -84,7 +84,7 @@ async function buildPower(){
     const prev=H[lg][week-1]||null;
     R.teams.forEach(t=>{ t.prev=prev&&prev[t.team]||null; t.move=t.prev?t.prev-t.rank:null; });
     H[lg][week]=Object.fromEntries(R.teams.slice(0,40).map(t=>[t.team,t.rank]));
-    out.leagues[lg]={...R,week,top:CFG[lg].top,nTeams:R.teams.length,hasPrev:!!prev,teams:R.teams.slice(0,lg==="nfl"?32:40)};
+    out.leagues[lg]={...R,week,post:past.some(g=>g.post),top:CFG[lg].top,nTeams:R.teams.length,hasPrev:!!prev,teams:R.teams.slice(0,lg==="nfl"?32:40)};
   }
   await writeJSON("edge/power-hist.json",H);
   return out;

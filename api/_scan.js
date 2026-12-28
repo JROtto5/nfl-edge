@@ -2,7 +2,7 @@
    that held up) over EVERY NFL and college game kicking off in the next 7 days —
    not just the current Mon–Sun window — so next week's early lines show up on Sunday.
    Features mirror feats_total() / modelTotalProb() exactly (see board.html). */
-const {fetchOne}=require("./_espn.js");
+const {fetchOne,seasonWeeks}=require("./_espn.js");
 const {readJSON,writeJSON}=require("./_store.js");
 const LOGIT=require("./_logit.json");
 const FBS=new Set([1,4,5,8,9,12,15,17,18,37,151]);
@@ -10,10 +10,10 @@ const SITE={nfl:"https://site.api.espn.com/apis/site/v2/sports/football/nfl",cfb
 const CORE={nfl:"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl",cfb:"https://sports.core.api.espn.com/v2/sports/football/leagues/college-football"};
 const rk=r=>typeof r==="number"&&r>=1&&r<=25;
 async function pool(items,n,fn){ const out=new Array(items.length); let i=0; await Promise.all(Array.from({length:n},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await fn(items[k]); }catch(e){ out[k]=null; } } })); return out; }
-async function weekEvents(lg,wk){
-  const d=await fetchOne(`${SITE[lg]}/scoreboard?seasontype=2&week=${wk}&dates=2026&limit=500${lg==="cfb"?"&groups=80":""}`);
+async function weekEvents(lg,{st,wk,seasonWk},year){
+  const d=await fetchOne(`${SITE[lg]}/scoreboard?seasontype=${st}&week=${wk}&dates=${year}&limit=500${lg==="cfb"?"&groups=80":""}`);
   return ((d&&d.events)||[]).map(e=>{ const c=e.competitions[0]; const h=c.competitors.find(x=>x.homeAway==="home"), a=c.competitors.find(x=>x.homeAway==="away");
-    return {id:e.id,lg,wk,date:e.date,state:c.status.type.state,home:h.team.abbreviation,away:a.team.abbreviation,homeLogo:h.team.logo,awayLogo:a.team.logo,homeColor:h.team.color||null,awayColor:a.team.color||null,homeAlt:h.team.alternateColor||null,awayAlt:a.team.alternateColor||null,homeName:h.team.shortDisplayName||h.team.displayName||null,awayName:a.team.shortDisplayName||a.team.displayName||null,
+    return {id:e.id,lg,wk:seasonWk,post:st===3,date:e.date,state:c.status.type.state,home:h.team.abbreviation,away:a.team.abbreviation,homeLogo:h.team.logo,awayLogo:a.team.logo,homeColor:h.team.color||null,awayColor:a.team.color||null,homeAlt:h.team.alternateColor||null,awayAlt:a.team.alternateColor||null,homeName:h.team.shortDisplayName||h.team.displayName||null,awayName:a.team.shortDisplayName||a.team.displayName||null,
       hs:Number(h.score||0),as:Number(a.score||0),hr:(h.curatedRank||{}).current,ar:(a.curatedRank||{}).current,hc:h.team.conferenceId,ac:a.team.conferenceId,
       neutral:!!c.neutralSite,indoor:!!(c.venue||{}).indoor}; });
 }
@@ -31,10 +31,9 @@ async function scan(opts={}){
   const cache=(await readJSON("edge/pastodds.json"))||{};           // finished games: closing totals never change
   const out={generatedAt:new Date().toISOString(),games:[]};
   for(const lg of ["nfl","cfb"]){
-    const cur=((await fetchOne(`${SITE[lg]}/scoreboard?limit=1${lg==="cfb"?"&groups=80":""}`))||{}).week||{};
-    const cw=cur.number||1;
-    const weeks=[]; for(let w=1;w<=cw+1;w++) weeks.push(w);
-    const all=(await pool(weeks,6,w=>weekEvents(lg,w))).flat().filter(Boolean);
+    const {year,weeks}=await seasonWeeks(`${SITE[lg]}/scoreboard?limit=1${lg==="cfb"?"&groups=80":""}`);
+    const seen=new Set();   // college postseason week 999 (CFP) repeats games from week 1 (bowls)
+    const all=(await pool(weeks,6,w=>weekEvents(lg,w,year))).flat().filter(g=>g&&!seen.has(g.id)&&seen.add(g.id));
     const past=all.filter(g=>g.state==="post").sort((a,b)=>new Date(a.date)-new Date(b.date));
     // today's games in any state (so the day view shows live/final with results) + everything upcoming in 7 days
     const etDay=t=>new Date(new Date(t).getTime()-4*3600e3).toISOString().slice(0,10);

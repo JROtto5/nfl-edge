@@ -135,7 +135,7 @@ function render(){
   if(!D) return; const L=D.leagues[LG]; if(!L) return;
   document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.lg===LG));
   const T=L.teams, top=T[0], N=L.top, lo=Math.min(...T.slice(0,Math.max(N,25)).map(t=>Math.min(t.market,t.results))), hi=Math.max(...T.slice(0,N).map(t=>Math.max(t.market,t.results)));
-  $("sub").textContent=`${LG==="cfb"?"college":"nfl"} · after week ${L.week}`;
+  $("sub").textContent=`${LG==="cfb"?"college":"nfl"} · ${L.post?(LG==="cfb"?"bowl season":"playoffs"):"after week "+L.week}`;
   const nx=T[1];
   $("hero").innerHTML=`<div class="hero" style="--c1:#${esc(top.color||"7c9cff")}"><div class="tag">#1 · ${LG==="cfb"?"College":"NFL"}</div>
     <div class="row"><img src="${esc(top.logo)}" alt=""><div><div class="nm">${esc(top.name||top.team)}</div><div class="sub">${top.rec} · rating ${sg(top.rating)} · SOS ${sg(top.sos)}</div></div></div>
