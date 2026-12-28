@@ -88,6 +88,10 @@ function rowHtml(r){
     <div class="tn-tier"><span class="badge b-${r.noModel?"nomodel":r.tier}">${tierLab(r)}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}</div>
     ${r.why?`<div class="tn-why">${esc(r.why).replace(/&lt;\/?b&gt;/g,"")}</div>`:""}
   </div>`; }
+/* price snapshots we logged (only changes are kept): [total, over, under, home spread, home odds, away odds, home ML, away ML] */
+function histHtml(m){ const S=((MK&&MK.history)||{})[m.id]||[]; if(S.length<2) return `<p class="dim tn-note">${W.lineNote}</p>`;
+  const f=(a)=>a?`${a[0]??"—"} · ${a[3]!=null?sgn(a[3]):"—"} · ${amer(a[6])}`:"—";
+  return `<h4>${W.logged(S.length)}</h4><div class="kv">${S.slice(-8).reverse().map(x=>`<div>${new Date(x.t).toLocaleTimeString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}</div><div>DK ${f(x.dk)}<br>FD ${f(x.fd)}</div>`).join("")}</div><p class="dim tn-note">${W.loggedNote(m.home)}</p>`; }
 function depthHtml(m,g,v){
   const dk=m.dk||{}, inj=m.injuries||[], qb=inj.filter(x=>x.pos==="QB"), w=m.weather;
   const mv=(a,b,f=x=>x)=>a!=null&&b!=null&&a!==b?`${f(a)} → ${f(b)}`:b!=null?`${f(b)} <span class="dim">(${W.noMove})</span>`:"—";
@@ -97,7 +101,7 @@ function depthHtml(m,g,v){
     <div><h4>${W.dLines}</h4><div class="kv">
       <div>${W.mktName.total} (DK)</div><div>${mv(dk.total&&dk.total.open,dk.total&&dk.total.line)}</div>
       <div>${W.mktName.spread} ${esc(m.home)} (DK)</div><div>${mv(dk.spread&&dk.spread.open,dk.spread&&dk.spread.home,sgn)}</div>
-      <div>${W.mktName.ml} ${esc(m.home)} (DK)</div><div>${mv(dk.ml&&dk.ml.openHome,dk.ml&&dk.ml.home,amer)}</div></div><p class="dim tn-note">${W.lineNote}</p></div>
+      <div>${W.mktName.ml} ${esc(m.home)} (DK)</div><div>${mv(dk.ml&&dk.ml.openHome,dk.ml&&dk.ml.home,amer)}</div></div>${histHtml(m)}</div>
     <div><h4>${W.dModel}</h4><div class="kv">
       <div>${W.modelSays}</div><div>${g&&g.model?`${g.model.conf}% ${g.model.dir}`:"—"}</div>
       <div>${W.marketSays}</div><div>${mfair!=null?`${pct(mfair)} OVER`:"—"}</div>
