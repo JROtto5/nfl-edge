@@ -86,7 +86,7 @@ function rowHtml(r){
     <div class="tn-px">${bookTxt(r)}</div>
     <div class="tn-n"><span><i>${W.ours}</i>${r.untested?"—":pct(r.p)}</span><span><i>${W.fair}</i>${r.untested||r.fair==null?"—":amer(r.fair)}</span><span class="${r.ev>0&&!no?"pos":r.ev<0&&!no?"neg":"dim"}"><i>${W.edge}</i>${edgeTxt(r)}</span></div>
     <div class="tn-tier"><span class="badge b-${r.noModel?"nomodel":r.tier}">${tierLab(r)}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}</div>
-    ${r.why||no?`<div class="tn-why">${r.why?esc(r.why).replace(/&lt;\/?b&gt;/g,""):r.noModel?W.whyNoModel(amer(r.best.price)):W.whyNone(amer(r.best.price),r.books)}</div>`:""}
+    ${r.why?`<div class="tn-why">${esc(r.why).replace(/&lt;\/?b&gt;/g,"")}</div>`:""}
   </div>`; }
 function depthHtml(m,g,v){
   const dk=m.dk||{}, inj=m.injuries||[], qb=inj.filter(x=>x.pos==="QB"), w=m.weather;
