@@ -3,7 +3,7 @@
    from the final box score, and recompute the backtest over every 2026 game. */
 const T=require("./_td.js"); const C=require("./_tdcal.js"); const {fetchOne}=require("./_espn.js"); const {readJSON,writeJSON}=require("./_store.js");
 const FD={nfl:"nfl",cfb:"ncaaf"}, AK="FhMFpcPWXMeyZxOx", FDB="https://sbapi.nj.sportsbook.fanduel.com/api";
-const RULE={minP:.25, minEdge:C.MIN_RAW_EDGE, cap:C.EDGE_CAP, shrink:C.K_SHRINK, perGame:3, stake:5};      // TD plays are long odds → $5 a play
+const RULE={minP:.25, minEdge:C.MIN_RAW_EDGE, cap:C.EDGE_CAP, shrink:C.K_SHRINK, perGame:3, stake:5, staked:C.STAKED};      // TD plays are long odds → $5 a play
 const OUT=/^(out|doubtful|injured reserve|suspension|suspended)/i;
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,"").replace(/[^a-z0-9 ]/g,"").replace(/\bstate\b/g,"st").replace(/\s+/g," ").trim();
 const dec=a=>a>0?1+a/100:1+100/Math.abs(a);
@@ -95,8 +95,8 @@ async function buildTD(){
     // plays: model beats FanDuel's price by the margin, best edges first, max 3 a game
     const cand=teams.flatMap(t=>t.players.map(p=>({...p,team:t.team}))).filter(p=>p.play).sort((a,b)=>b.edge-a.edge).slice(0,RULE.perGame);
     cand.forEach(p=>{ const key=g.id+"|"+p.id; const rec=L.plays[key];
-      if(!rec) L.plays[key]={key,gid:g.id,lg:g.lg,date:g.date,away:g.away,home:g.home,team:p.team,pid:p.id,n:p.n,price:p.price,p:p.p,model:p.model,gap:p.gap,edge:p.edge,amt:RULE.stake,firstTs:now,result:null};
-      plays.push({...p,gid:g.id,lg:g.lg,date:g.date,away:g.away,home:g.home,awayLogo:g.awayLogo,homeLogo:g.homeLogo,logged:L.plays[key]}); });
+      if(!rec) L.plays[key]={key,gid:g.id,lg:g.lg,date:g.date,away:g.away,home:g.home,team:p.team,pid:p.id,n:p.n,price:p.price,p:p.p,model:p.model,gap:p.gap,edge:p.edge,amt:C.STAKED[g.lg]?RULE.stake:0,paper:!C.STAKED[g.lg],firstTs:now,result:null};
+      plays.push({...p,paper:!C.STAKED[g.lg],gid:g.id,lg:g.lg,date:g.date,away:g.away,home:g.home,awayLogo:g.awayLogo,homeLogo:g.homeLogo,logged:L.plays[key]}); });
     return {id:g.id,lg:g.lg,date:g.date,away:g.away,home:g.home,awayLogo:g.awayLogo,homeLogo:g.homeLogo,awayName:g.awayName,homeName:g.homeName,total:g.total,spread:g.spread,priced:!!prices[g.id],teams};
   });
   // grade: win if he scored, void if he didn't play (FanDuel voids those), else loss
@@ -106,6 +106,6 @@ async function buildTD(){
   const lines={}; Object.entries(past||{}).forEach(([id,o])=>{ if(o&&o.total!=null&&o.spread!=null) lines[id]=o; });
   const graded=Object.values(L.plays).filter(r=>r.result).sort((a,b)=>new Date(b.date)-new Date(a.date));
   board.sort((a,b)=>new Date(a.date)-new Date(b.date)); plays.sort((a,b)=>b.edge-a.edge);
-  return {generatedAt:new Date().toISOString(),rule:RULE,fanduel:status,k,avgPts:C.AVG_TEAM_PTS,games:board,plays,history:graded.slice(0,200),backtest:backtest(boxes,lines)};
+  return {generatedAt:new Date().toISOString(),rule:RULE,fanduel:status,k,avgPts:C.AVG_TEAM_PTS,games:board,plays,history:graded.slice(0,200),totals:Object.fromEntries(["nfl","cfb"].map(lg=>{ const r=graded.filter(x=>x.lg===lg); return [lg,{w:r.filter(x=>x.result==="win").length,l:r.filter(x=>x.result==="loss").length,void:r.filter(x=>x.result==="void").length,won:Math.round(r.reduce((a,x)=>a+(x.won||0),0)*100)/100,since:r.length?r[r.length-1].date:null}]; })),backtest:backtest(boxes,lines)};
 }
 module.exports={buildTD,norm};

@@ -313,17 +313,20 @@ function renderTD(){
   document.querySelectorAll("#tdSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lg===lg));
   ["nfl","cfb"].forEach(l=>{ $("tdC"+l).textContent=TD.plays.filter(p=>p.lg===l).length||""; });
   const gm=id=>TD.games.find(g=>g.id===id), plays=TD.plays.filter(p=>p.lg===lg).sort((a,b)=>(b.ev??0)-(a.ev??0)), games=TD.games.filter(g=>g.lg===lg);
-  const H=(TD.history||[]).filter(r=>r.lg===lg), G=H.filter(r=>r.result!=="void"), w=G.filter(r=>r.result==="win").length, l=G.length-w, pl=H.reduce((a,r)=>a+(r.won||0),0);
+  const H=(TD.history||[]).filter(r=>r.lg===lg), G=H.filter(r=>r.result!=="void"), TT=(TD.totals||{})[lg];   // totals = every graded play; history = the latest 200
+  const w=TT?TT.w:G.filter(r=>r.result==="win").length, l=TT?TT.l:G.length-G.filter(r=>r.result==="win").length, pl=TT?TT.won:H.reduce((a,r)=>a+(r.won||0),0);
   $("tPL").innerHTML=`<span class="${pl>=0?"pos":"neg"}">${money(pl)}</span>`; $("tRec").textContent=`${w}–${l}`; $("tN").textContent=plays.length;
   // best play = highest expected profit per dollar
   const b=plays[0];
   if(b){ const g=gm(b.gid), t=g.teams.find(t=>t.team===b.team), opp=b.team===g.home?g.away:g.home;
     $("tdBest").innerHTML=`<div class="hero" style="--c1:#b04dff;--c2:#34f5a0;cursor:default"><div class="tag">★ Best ${lg==="nfl"?"NFL":"college"} TD play</div>
       <div class="row"><div><div class="pick" style="font-size:clamp(26px,7.4vw,38px)">${esc2(b.n)}</div><div class="match" style="margin-top:8px"><img src="${b.team===g.home?g.homeLogo:g.awayLogo}" alt="">${esc2(b.team)} ${b.team===g.home?"vs":"@"} ${esc2(opp)} · ${kick(g.date)}</div></div>
-      <div style="text-align:right;flex:none"><div style="font:800 30px var(--mono)">${amer(b.price)}</div><div class="dim" style="font:700 12px var(--display)">FanDuel · $${TD.rule.stake}</div></div></div>
+      <div style="text-align:right;flex:none"><div style="font:800 30px var(--mono)">${amer(b.price)}</div><div class="dim" style="font:700 12px var(--display)">FanDuel · ${b.paper?"paper, no stake":"$"+TD.rule.stake}</div></div></div>
       <div class="meta"><span class="chip">Model <b>${b.p}%</b></span><span class="chip">Needs <b>${b.imp}%</b></span><span class="chip">Edge <b>+${b.edge}</b></span><span class="chip">EV <b>+$${(b.ev*TD.rule.stake).toFixed(2)}</b></span></div>
       <div style="margin-top:14px;font:600 14px/1.5 var(--display);color:#ffffffe0"><div style="font:800 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#ffffffaa">Why</div>${whyList(b)}</div><details class="math"><summary>Show the math ▾</summary>${tdSteps(b,g,t)}</details></div>`;
   } else $("tdBest").innerHTML="";
+  const paperNote=lg==="cfb"&&TD.rule.staked&&!TD.rule.staked.cfb?`<div class="empty" style="text-align:left;padding:14px 16px;margin-bottom:12px"><b style="font-size:15px">College TD plays are paper only</b>Since Dec 28 they're tracked at $0. On 348 graded college plays the chance we showed averaged 35% and they hit 24%. FanDuel's own price was the better guess. NFL plays are still staked.</div>`:"";
+  $("tdBest").innerHTML=paperNote+$("tdBest").innerHTML;
   $("tdSect").textContent=plays.length>1?`More ${lg==="nfl"?"NFL":"college"} TD plays · best first`:plays.length?"":"Anytime TD plays";
   $("tdPlays").innerHTML=plays.length?plays.slice(1).map((p,i)=>{ const g=gm(p.gid), t=g.teams.find(t=>t.team===p.team), opp=p.team===g.home?g.away:g.home;
     return `<div class="card" style="--i:${i}" onclick="if(!event.target.closest('.an'))this.classList.toggle('open')"><div class="top"><div class="logos"><img src="${p.team===g.home?g.homeLogo:g.awayLogo}" alt=""></div>
@@ -342,7 +345,7 @@ function renderTD(){
     <p><b>5 · Fresh roles only.</b> The newest 3 games count double in his share of carries and targets. If his last 2 games were under a third of his earlier workload, the model drops him: his old share is stale.</p>
     <p><b>6 · Injuries.</b> Players listed Out, Doubtful or IR are removed and their touches go to everyone else. Missing the team's last game is a small penalty.</p>
     <p><b>7 · The play.</b> The raw model must be ${TD.rule.minP*100}%+ and beat FanDuel's break-even by ${TD.rule.minEdge*100} to ${TD.rule.cap*100} points, max ${TD.rule.perGame} per game. <b>Best</b> = most expected profit per dollar. $${TD.rule.stake} a play, because even good TD bets lose more often than they win.</p>`;
-  $("tdHist").innerHTML=H.length?`<div class="split" style="margin-bottom:8px"><div><div class="v ${pl>=0?"pos":"neg"}">${money(pl)}</div><div class="s">${w}–${l}${H.length-G.length?` · ${H.length-G.length} void`:""} · $${TD.rule.stake} a play</div></div><div><div class="v">${G.length?Math.round(100*w/G.length):0}%</div><div class="s">hit · avg price ${amer(Math.round(G.reduce((a,r)=>a+r.price,0)/Math.max(1,G.length)))}</div></div></div>`
+  $("tdHist").innerHTML=H.length?`<div class="split" style="margin-bottom:8px"><div><div class="v ${pl>=0?"pos":"neg"}">${money(pl)}</div><div class="s">${w}–${l}${(TT?TT.void:H.length-G.length)?` · ${TT?TT.void:H.length-G.length} void`:""} · all graded plays${TT&&TT.since?` since ${new Date(TT.since).toLocaleDateString([], {month:"short",day:"numeric"})}`:""}</div></div><div><div class="v">${w+l?Math.round(100*w/(w+l)):0}%</div><div class="s">hit · avg price ${amer(Math.round(G.reduce((a,r)=>a+r.price,0)/Math.max(1,G.length)))}</div></div></div>`
       +H.slice(0,30).map(r=>`<div class="hrow"><div class="dot ${r.result==="win"?"w":r.result==="loss"?"l":"p"}">${r.result==="win"?"W":r.result==="loss"?"L":"V"}</div><div class="t">${esc2(r.n)} ${amer(r.price)}<small>${esc2(r.away)} @ ${esc2(r.home)} · ${new Date(r.date).toLocaleDateString([], {month:"short",day:"numeric"})} · model ${r.p}%</small></div><div class="m ${r.won>0?"pos":r.won<0?"neg":"dim"}">${r.won>0?"+$"+r.won.toFixed(0):r.won<0?"−$"+(-r.won):"$0"}</div></div>`).join("")
     :`<div class="dim" style="font-weight:600">No ${lg==="nfl"?"NFL":"college"} TD plays graded yet. The first ones were logged this week. Each is frozen at the FanDuel price when picked and graded from the final box score. A player who doesn't play is void, the way FanDuel handles it.</div>`;
   const bt=(TD.backtest||{})[lg];

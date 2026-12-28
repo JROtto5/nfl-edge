@@ -195,6 +195,7 @@ console.log("\n— anytime-TD model: calibration constants, freshness, role coll
     ok("teamEff() is exactly 1 with the weight set huge, and with no history", Math.abs(TD.teamEff(eff,.1,{...CAL,TEAM_K_POINTS:1e12})-1)<1e-6&&TD.teamEff([],.1,CAL)===1);
     ok("teamLambdas() carries the team factor: an efficient team's top player is rated above an inefficient team's", TD.teamLambdas(eff,24,.1,"cfb",new Set(),{...CAL,COLLAPSE_RATIO:-1})[0].lam>TD.teamLambdas(ineff,24,.1,"cfb",new Set(),{...CAL,COLLAPSE_RATIO:-1})[0].lam);
     ok("Platt constants live in api/_tdcal.js and calib() uses them", Array.isArray(CAL.PLATT)&&CAL.PLATT.length===2&&Math.abs(TD.calib(.3)-1/(1+Math.exp(-(CAL.PLATT[0]+CAL.PLATT[1]*Math.log(.3/.7)))))<1e-12, `[${(CAL.PLATT||[]).join(", ")}]`); }
+  ok("college TD plays are paper (not staked), NFL TD plays are staked (2026-12-28)", CAL.STAKED&&CAL.STAKED.nfl===true&&CAL.STAKED.cfb===false);
   const mkt=.2, model=.5, shown=mkt+CAL.K_SHRINK*(model-mkt);
   ok("shrink pulls a big model number back toward the price", shown>mkt&&shown<model&&Math.abs(shown-(mkt+CAL.K_SHRINK*(model-mkt)))<1e-9, `${model*100}% model vs ${mkt*100}% price → ${(shown*100).toFixed(1)}% shown`);
 }
