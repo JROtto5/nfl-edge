@@ -10,6 +10,8 @@ module.exports={
   EDGE_CAP:.12,        // a model-vs-price gap above this is demoted from a play to a "watch" (the book likely knows something)
   MIN_RAW_EDGE:.05,    // smallest model-vs-price gap that makes a play
   MIN_EDGE:.01,        // and the shrunk chance must still beat the price by this much
+  STAKED:{nfl:true,cfb:false}, // college TD plays are logged at $0 (paper) since 2026-12-28: on 348 graded college plays the chance we showed
+                       // averaged 34.6% vs a 23.9% hit rate, and FanDuel's own price was better calibrated in every era (docs/SEASON_REVIEW_2026.md)
   RECENT_GAMES:3,      // the newest N games count extra in carry / target shares
   RECENT_BOOST:2,      // ... by this multiple
   COLLAPSE_GAMES:2,    // a role collapse = his last N games ...
