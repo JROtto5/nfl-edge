@@ -1,3 +1,5 @@
 .vercel
 .env*.local
 node_modules
+
+# season review data (reports/season-2026 writes to $EDGE_DATA, default ~/.cache/edge-review)
