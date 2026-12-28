@@ -148,6 +148,41 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .math summary{cursor:pointer;font:800 var(--fs-2) var(--display);color:var(--dim);margin-top:6px}
 .skel{height:84px;border-radius:var(--r-2);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:var(--sp-2)}
 @keyframes sk{to{background-position:-200% 0}}
+/* Tonight */
+.tn-head{display:flex;justify-content:space-between;align-items:end;margin:0 var(--sp-1) var(--sp-3)}
+.tn-upd{font:600 var(--fs-1) var(--display);margin-top:4px}
+.tn-tools{position:sticky;top:0;z-index:5;margin:0 calc(-1*var(--sp-4)) var(--sp-3);padding:var(--sp-2) var(--sp-4);background:var(--frame);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;gap:var(--sp-2)}
+@media (min-width:1024px){.tn-tools{margin-left:calc(-1*var(--sp-6));margin-right:calc(-1*var(--sp-6));padding-left:var(--sp-6);padding-right:var(--sp-6);grid-template-columns:minmax(260px,360px) 1fr;align-items:center}.tn-tools #tnTier{grid-column:1/-1}}
+#tnQ{width:100%;font:600 var(--fs-4) var(--display);color:var(--ink);background:var(--surface);border:1px solid var(--edge2);border-radius:99px;padding:10px 16px;outline:none}
+#tnQ:focus{border-color:var(--accent)}
+.tn-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tn-chips::-webkit-scrollbar{display:none}
+.tn-chips button{flex:none;font:800 var(--fs-2) var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);padding:7px 12px;border-radius:99px;cursor:pointer}
+.tn-chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.tn-legend{font-size:var(--fs-2);margin:var(--sp-2) var(--sp-1) var(--sp-4)}.tn-legend b{color:var(--ink)}
+#tnBest{display:grid;gap:var(--sp-2)}
+.tn-row{display:grid;grid-template-columns:1fr auto;gap:6px var(--sp-3);align-items:center;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--edge2);border-radius:var(--r-1);padding:var(--sp-3)}
+.tn-row.t-staked{border-left-color:var(--win)}.tn-row.t-paper{border-left-color:var(--accent)}.tn-row.t-lean{border-left-color:var(--live)}.tn-row.t-watch{border-left-color:var(--live)}
+.tn-sel b{font:800 var(--fs-4)/1.2 var(--display)}.tn-sel small{display:block;font:600 var(--fs-1) var(--display);color:var(--dim);margin-top:2px}
+.tn-px{grid-column:1;font:800 var(--fs-3) var(--mono)}.tn-px .dim{font:600 var(--fs-1) var(--display)}
+.tn-tier{grid-column:2;grid-row:1;text-align:right;display:flex;gap:6px;align-items:center;justify-content:flex-end}.tn-tier .stake{margin:0}
+.tn-n{grid-column:2;grid-row:2;display:flex;gap:var(--sp-3);font:800 var(--fs-3) var(--mono);text-align:right}
+.tn-n i{display:block;font:700 9.5px var(--display);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.tn-why{grid-column:1/-1;font:600 var(--fs-2)/1.45 var(--display);color:var(--dim)}
+.badge{display:inline-block;font:900 10px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--surface2);color:var(--dim);white-space:nowrap}
+.b-staked{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}.b-paper{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.b-lean,.b-watch{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}.b-mnf{background:var(--ink);color:var(--bg);margin-left:var(--sp-2)}
+.tn-game{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-2);margin-bottom:var(--sp-3);overflow:hidden}
+.tn-gh{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);cursor:pointer}
+.tn-gh .logos img{width:30px;height:30px;border-radius:50%;background:var(--surface2);padding:3px}.tn-gh .logos img+img{margin-left:-9px}
+.tn-gt{flex:1;min-width:0}.tn-gt b{font:900 var(--fs-5) var(--display)}.tn-gt small{display:block;font:600 var(--fs-2) var(--display);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-rows{display:grid;gap:6px;padding:0 var(--sp-2) var(--sp-2)}
+.tn-rows .tn-row{background:var(--surface2)}
+@media (min-width:1024px){.tn-rows{grid-template-columns:1fr 1fr}.tn-rows .tn-more{grid-column:1/-1}}
+.tn-more{width:100%;border:0;background:none;color:var(--accent);font:800 var(--fs-2) var(--display);padding:var(--sp-3);cursor:pointer;text-align:left}
+.tn-depth{display:grid;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-3);color:var(--dim)}
+@media (min-width:1024px){.tn-depth{grid-template-columns:1fr 1fr}}
+.tn-depth h4{margin:var(--sp-2) 0 6px;font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}.tn-depth p{margin:0 0 6px}.tn-depth b{color:var(--ink)}
+.tn-note{font-size:var(--fs-1)!important;margin-top:6px!important}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -157,6 +192,21 @@ nav button.on{background:var(--ink);color:var(--bg)}
   <div class="pulse" id="pulse"><i></i><span id="upd" data-w="loading"></span></div>
 </header>
 <div class="honest" id="honest"><span id="honestTxt" data-w="honest"></span></div>
+
+<section id="vTonight" hidden>
+  <div class="tn-head"><div><div class="sect" style="margin:0" data-w="tnTitle"></div><div class="dim tn-upd" id="tnUpd"></div></div></div>
+  <div class="tn-tools">
+    <input id="tnQ" type="search" autocomplete="off" spellcheck="false" data-ph="tnSearch">
+    <div class="tn-chips" id="tnMkt"></div>
+    <div class="tn-chips" id="tnTier"></div>
+  </div>
+  <div class="sect"><span data-w="tnBestT"></span> <span class="n dim" id="tnBestN"></span></div>
+  <div id="tnBest"><div class="skel"></div></div>
+  <p class="dim tn-legend" data-w="tnLegend"></p>
+  <div class="sect" data-w="tnGamesT"></div>
+  <div id="tnGames"><div class="skel"></div><div class="skel"></div></div>
+  <div class="foot" data-w="tnFoot"></div>
+</section>
 
 <section id="vBoard">
   <div class="stats">
@@ -208,7 +258,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
   <div class="foot" id="tdFoot"></div>
 </section>
 
-<nav><button data-v="board" class="on">Today</button><button data-v="hist">History</button><button data-v="td">TDs</button><button data-v="poll" onclick="location.href='/power'">Poll</button></nav>
+<nav><button data-v="tonight">Tonight</button><button data-v="board" class="on">Today</button><button data-v="hist">History</button><button data-v="td">TDs</button><button data-v="poll" onclick="location.href='/power'">Poll</button></nav>
 
 <script src="/verdict.js"></script>
 <script>
@@ -231,6 +281,30 @@ const WORDS={
   legendLine:"Running $ (replay of today's rules)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number.",
   noGraded:"No graded plays yet.",
+  subTonight:"tonight's markets", tnTitle:"Tonight · every market we can price", tnSearch:"Search a team or player",
+  tnBestT:"Best bets tonight", tnGamesT:"Every game · every market",
+  tnLegend:"<b>Ours</b> is a measured number only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
+  tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
+  tn:{
+    all:"All", allTiers:"Every tier", mnf:"MNF", college:"College", tonight:"Tonight", liveNote:"In progress · prices are live", nStaked:n=>`${n} staked`, nPaper:n=>`${n} paper`,
+    mktName:{spread:"Spread",total:"Total",ml:"Moneyline",td:"TD scorer",prop:"Player prop"},
+    tier:{staked:"Staked",paper:"Paper ($0)",lean:"Lean",watch:"Watch",none:"No edge",nomodel:"Price only"},
+    ours:"ours", fair:"fair", edge:"edge", oneBook:"only book with this line", untested:"untested",
+    whyRule:r=>`${RULES[r]||r}: ${RULE_RATE[r]?`${RULE_RATE[r].w}–${RULE_RATE[r].l} graded 2023–26 (${RULE_RATE[r].fw}–${RULE_RATE[r].fl} since Sep 27). Ours is that rate pulled toward 50%, because 2023–25 is in-sample for the model.`:"no graded record yet."}`,
+    whyLean:t=>`Lean, not staked. ${String(t||"").replace(/<[^>]+>/g,"")}`,
+    whyWatch:"Watch: the TD model is more than 12 points above FanDuel's price. Gaps that big have lost money (the book usually knows something), so it isn't a play.",
+    whyNone:(p,n)=>`No edge we can measure. Best price here is ${p}${n>1?" (the better of two books)":" (one book only)"}.`,
+    whyNoModel:p=>`No model for this prop. FanDuel ${p}; ours is FanDuel's own no-vig number.`,
+    noBets:"No staked bets tonight", noBetsWhy:"Nothing on tonight's board clears a measured rule. The game cards below show every market and price.",
+    noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.",
+    more:n=>`Show ${n} more markets ▾`, less:"Show fewer ▴", depth:"Lines, model, weather, injuries ▾",
+    dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only: the feed keeps no in-between history.",
+    dModel:"Model vs market", modelSays:"Totals model", marketSays:"Market (DK, no-vig)", verdictIs:"Our call", fwd:"since Sep 27", tdRec:"TD plays, all graded",
+    modelNote:lg=>lg==="nfl"?"NFL totals model: 58%+ tier 22–12 on 2026 games it never saw; below 58% it was a coin flip.":"College totals model: no better than a coin flip on 2026 games. Context only.",
+    dWeather:"Weather", dome:v=>`Indoors${v?` (${v})`:""}: no weather.`, wx:w=>`${w.temp??"—"}°F${w.gust!=null?` · gusts ${w.gust} mph`:""}${w.precip!=null?` · ${w.precip}% rain`:""}${w.text?` · ${w.text}`:""}`,
+    dInj:"Injuries (Out · Doubtful · Questionable)", qbFlag:"QB", noInj:"None listed.", dContext:"Context · info, not staked",
+    offline:"Markets didn't load", updated:(t,fd)=>`Prices updated ${t} · DraftKings + FanDuel${fd&&Object.values(fd).includes("unavailable")?" (FanDuel partly unavailable)":""}`
+  },
   postNotes:g=>g.post?(g.lg==="nfl"?"Playoff context · info, not staked":"Bowl context · info, not staked"):"Week 18 · info"
 };
 const RULE_DATES=[{d:"2026-09-27",l:"rules set"},{d:"2026-11-14",l:"late-season gate"}];
@@ -378,10 +452,11 @@ async function loadHistory(){
 }
 let rz=0; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(!$("vHist").hidden&&LOG) LOG.then(d=>{ $("chart").innerHTML=chartSvg(d.plays||[]); }).catch(()=>{}); },150); });
 function setView(v){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
-  $("vBoard").hidden=v!=="board"; $("vHist").hidden=v!=="hist"; $("vTD").hidden=v!=="td"; $("honest").hidden=v==="td";
-  $("sub").textContent={board:WORDS.subBoard,hist:WORDS.subHist,td:WORDS.subTD}[v]; window.scrollTo({top:0});
-  if(v==="hist") loadHistory(); if(v==="td") loadTD(); }
-document.querySelectorAll("nav button[data-v=board],nav button[data-v=hist],nav button[data-v=td]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  $("vBoard").hidden=v!=="board"; $("vHist").hidden=v!=="hist"; $("vTD").hidden=v!=="td"; $("vTonight").hidden=v!=="tonight"; $("honest").hidden=v==="td";
+  $("sub").textContent={board:WORDS.subBoard,hist:WORDS.subHist,td:WORDS.subTD,tonight:WORDS.subTonight}[v]; window.scrollTo({top:0});
+  if(history.replaceState) history.replaceState(null,"",v==="board"?location.pathname+location.search:"#"+v);
+  if(v==="hist") loadHistory(); if(v==="td") loadTD(); if(v==="tonight"&&window.Tonight) Tonight.load(); }
+document.querySelectorAll("nav button[data-v=board],nav button[data-v=hist],nav button[data-v=td],nav button[data-v=tonight]").forEach(b=>b.onclick=()=>{ window.__userNav=1; setView(b.dataset.v); });
 
 /* ---- TDs tab ---- */
 let TD=null, TDLG=(()=>{ try{ return localStorage.getItem("edge-td-lg")||"nfl"; }catch(e){ return "nfl"; } })();
@@ -449,7 +524,20 @@ function renderTD(){
 document.querySelectorAll("#tdSeg button").forEach(b=>b.onclick=()=>{ TDLG=b.dataset.lg; try{ localStorage.setItem("edge-td-lg",TDLG); }catch(e){} renderTD(); });
 async function loadTD(){ try{ TD=await (await fetch("/api/td",{cache:"no-store"})).json(); renderTD(); }catch(e){ $("tdPlays").innerHTML='<div class="empty"><b>Reconnecting…</b></div>'; } }
 async function loadUp(){ try{ UP=await (await fetch("/api/upcoming",{cache:"no-store"})).json(); renderBoard(); }catch(e){ $("upd").textContent=WORDS.offlineShort; $("pulse").classList.remove("ok"); if(!UP){ $("hero").innerHTML=`<div class="empty"><b>Can't load the slate</b>${WORDS.offline}.</div>`; $("games").innerHTML=""; $("days").hidden=true; document.querySelectorAll("#vBoard .fold").forEach(f=>f.hidden=true); } } }
-loadUp(); strip(); if(location.hash==="#hist"||location.hash==="#td") setView(location.hash.slice(1)); setInterval(()=>{ loadUp(); LOG=null; strip(); if(!$("vTD").hidden) loadTD(); },3*60e3);
+loadUp(); strip(); setInterval(()=>{ loadUp(); LOG=null; strip(); if(!$("vTD").hidden) loadTD(); if(!$("vTonight").hidden&&window.Tonight) Tonight.load(); },3*60e3);
+/* opens on Tonight when there's an NFL game today (ET) — e.g. Monday night — unless a tab was asked for */
+function TN_BOOT(){
+  const tn=WORDS.tn, chips=(id,k,list)=>{ $(id).innerHTML=list.map(([v,l],i)=>`<button data-k="${k}" data-v="${v}" class="${i?"":"on"}">${l}</button>`).join(""); };
+  chips("tnMkt","mkt",[["all",tn.all],["spread",tn.mktName.spread],["total",tn.mktName.total],["ml",tn.mktName.ml],["td",tn.mktName.td],["prop",tn.mktName.prop]]);
+  chips("tnTier","tier",[["all",tn.allTiers],["bets",tn.tier.staked+" + "+tn.tier.paper],["lean",tn.tier.lean],["watch",tn.tier.watch],["noedge",tn.tier.none]]);
+  $("tnQ").placeholder=WORDS.tnSearch;
+  const h=location.hash.slice(1);
+  if(["hist","td","tonight"].includes(h)) setView(h);
+  else if(!h&&!$("vBoard").hidden) fetch("/api/markets").then(r=>r.json()).then(d=>{ const et=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
+    if((d.games||[]).some(g=>g.lg==="nfl"&&et(g.date)===et(Date.now()))&&!$("vBoard").hidden&&!location.hash&&!window.__userNav) setView("tonight"); }).catch(()=>{});
+}
 setInterval(()=>{ const h=document.querySelector(".hero .tag"); if(h&&UP) renderBoard(); },60e3);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
-</script></body></html>
+</script>
+<script src="/tonight-view.js"></script>
+<script>TN_BOOT();</script></body></html>

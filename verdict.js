@@ -80,4 +80,12 @@ function playsOf(g){ const v=verdict(g), out=[];
 /* plain-English names for each staked rule — the History screen groups by these */
 const RULES={"dogimp10":"College · big mismatch OVER","cfb-model58":"College · model 58%+","cfb-model55":"College · model 55–58%",
   "fcs-fav":"College · favorite vs FCS (side)","nfl-bothunder":"NFL · both last games under → OVER","nfl-weather":"NFL · weather UNDER","nfl-model58":"NFL · model 58%+"};
-if(typeof module!=="undefined") module.exports={LATE_WK,PLAYOFF_MIN,RULES,verdict,postNotes,result,sideResult,playsOf};
+/* What each staked rule has actually hit, for the "our probability" on Tonight and the parlay maker.
+   Graded plays 2023–26 under today's rules (closing line). 2023–25 is in-sample for the totals model, so every rate
+   is shrunk hard toward a coin flip: p = (wins + 50) / (graded + 100). fwd = since the rules were set (Sep 28 2026).
+   Refreshed 2026-12-28 from reports/season-2026 replays. A lean has no rate here: it is never priced as an edge. */
+const RULE_RATE={
+  "dogimp10":{w:175,l:127,fw:8,fl:4},"cfb-model55":{w:136,l:94,fw:6,fl:11},"cfb-model58":{w:67,l:41,fw:3,fl:3},"fcs-fav":{w:162,l:135,fw:1,fl:6},
+  "nfl-bothunder":{w:108,l:70,fw:15,fl:10},"nfl-model58":{w:54,l:37,fw:4,fl:2},"nfl-weather":{w:0,l:0,fw:0,fl:0}};
+function ruleP(rule){ const r=RULE_RATE[rule]; if(!r) return null; return (r.w+50)/(r.w+r.l+100); }
+if(typeof module!=="undefined") module.exports={LATE_WK,PLAYOFF_MIN,RULES,RULE_RATE,ruleP,verdict,postNotes,result,sideResult,playsOf};
