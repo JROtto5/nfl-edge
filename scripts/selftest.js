@@ -225,6 +225,36 @@ console.log("\n— season weeks: ESPN restarts week.number at 1 in the postseaso
   ok("no calendar on the response falls back safely", weeksFromScoreboard({week:{number:4},season:{type:2,year:2026}}).weeks.length===5);
 }
 
+console.log("\n— postseason calendar 2026-27: no Pro Bowl week, Super Bowl = postseason week 4 —");
+{
+  const {weeksFromScoreboard}=require(path.join(ROOT,"api/_espn.js"));
+  const cal=(nReg,post)=>[{label:"Regular Season",value:"2",entries:Array.from({length:nReg},(_,i)=>({value:String(i+1)}))},{label:"Postseason",value:"3",entries:post.map(v=>({value:String(v)}))}];
+  const sb=(st,wk)=>({week:{number:wk},season:{type:st,year:2026},leagues:[{calendar:cal(18,[1,2,3,4])}]});
+  const post=r=>r.weeks.filter(w=>w.st===3).map(w=>w.wk).join(",");
+  ok("conference week also loads the Super Bowl slate", post(weeksFromScoreboard(sb(3,3)))==="1,2,3,4");
+  ok("Super Bowl week keeps every playoff round (History grades them all)", post(weeksFromScoreboard(sb(3,4)))==="1,2,3,4"&&weeksFromScoreboard(sb(3,4)).weeks.filter(w=>w.st===2).length===18);
+  ok("after the Super Bowl (offseason type 4) the whole season stays", post(weeksFromScoreboard(sb(4,1)))==="1,2,3,4");
+}
+
+console.log("\n— calls whose game left the Mon–Sun window before it went final (late Sunday, Super Bowl) —");
+await (async()=>{
+  const {gradeOrphans}=require(path.join(ROOT,"api/_orphans.js"));
+  const now=Date.UTC(2027,1,15,12), kick=Date.UTC(2027,1,14,23,30);
+  const sum=(hs,as,state="post")=>({header:{competitions:[{status:{type:{state,completed:state==="post",name:"STATUS_FINAL"}},competitors:[{homeAway:"home",score:String(hs)},{homeAway:"away",score:String(as)}]}]}});
+  const recs=[
+    {gameId:"1",lg:"nfl",type:"total",dir:"UNDER",lineTotal:47.5,kickoff:kick,graded:false,homeAb:"H",awayAb:"A"},
+    {gameId:"1",lg:"nfl",type:"spread",dir:"A",lineSpread:-3.5,kickoff:kick,graded:false,homeAb:"H",awayAb:"A"},
+    {gameId:"2",lg:"nfl",type:"total",dir:"OVER",lineTotal:40,kickoff:now-36e5,graded:false},          // kicked off 1 h ago: not due
+    {gameId:"3",lg:"cfb",type:"total",dir:"OVER",lineTotal:50,kickoff:kick,graded:false},             // not final yet
+    {gameId:"4",lg:"nfl",type:"total",dir:"OVER",lineTotal:40,kickoff:kick,graded:true,result:"loss"}];
+  const calls=[];
+  const o=await gradeOrphans(recs,{now,fetch1:async u=>{ calls.push(u); return /event=1/.test(u)?sum(24,20):/event=3/.test(u)?sum(0,0,"in"):null; }});
+  ok("a final Super Bowl call outside the window gets graded (44 < 47.5 → UNDER wins)", recs[0].graded&&recs[0].result==="win"&&recs[0].finalHome===24);
+  ok("the spread call on the same game is graded the board's way (H 24–20 at H −3.5 → A covers)", recs[1].result==="win");
+  ok("games not yet 4 h past kickoff, or not final, stay open", !recs[2].graded&&!recs[3].graded);
+  ok("already-graded calls are never touched and each game is fetched once", recs[4].result==="loss"&&calls.length===2&&o.graded.length===2, calls.join(" "));
+})();
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });

@@ -1,0 +1,8 @@
+[Unit]
+Description=Edge Board backstop every 10 minutes (through the Super Bowl, Feb 2027, and on)
+[Timer]
+OnCalendar=*:0/10
+RandomizedDelaySec=60
+Persistent=true
+[Install]
+WantedBy=timers.target

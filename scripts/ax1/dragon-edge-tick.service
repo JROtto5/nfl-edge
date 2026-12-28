@@ -1,0 +1,7 @@
+[Unit]
+Description=Edge Board backstop: run the grader, TD log and Power Poll (nfl-edge scripts/ax1/edge-tick.sh)
+[Service]
+Type=oneshot
+Slice=dragon-oss.slice
+ExecStart=%h/dev/nfl-edge/scripts/ax1/edge-tick.sh
+TimeoutStartSec=300
