@@ -125,6 +125,14 @@ function render(){
   const bets=rows.filter(r=>(r.tier==="staked"||r.tier==="paper")&&!r.untested).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9));
   $("tnBest").innerHTML=bets.length?bets.map(rowHtml).join(""):`<div class="empty"><b>${W.noBets}</b>${W.noBetsWhy}</div>`;
   $("tnBestN").textContent=bets.length;
+  // the headline answer for each NFL game today (MNF on a Monday): what we'd do in each market, in one card
+  const heroes=all.filter(x=>x.m.lg==="nfl"&&etDay(x.m.date)===etDay(Date.now())&&x.m.state!=="post");
+  $("tnHero").innerHTML=heroes.map(({m,g,v,rows:R})=>{ const pick=k=>{ const r=R.filter(x=>x.mkt===k&&!x.noModel).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9))[0]; return r; };
+    const line=(k)=>{ const r=pick(k); if(!r) return `<div class="tn-hl"><span>${W.mktName[k]}</span><b class="dim">${W.noPrice}</b></div>`;
+      const t=r.noModel||(k==="ml"&&r.tier==="none")?"nomodel":r.tier; return `<div class="tn-hl"><span>${W.mktName[k]}</span><b>${t==="none"?W.heroNone(k,g):esc(r.sel)} <em>${amer(r.best.price)} ${r.best.book}</em></b><span class="badge b-${t}">${W.tier[t]}</span></div>`; };
+    const kick=new Date(m.date);
+    return `<div class="tn-hero"><div class="tn-ht"><div class="logos"><img src="${(g&&g.awayLogo)||""}" alt=""><img src="${(g&&g.homeLogo)||""}" alt=""></div><div><b>${esc((g&&g.awayName)||m.away)} @ ${esc((g&&g.homeName)||m.home)}</b><small>${m.state==="in"?W.liveNote:kick.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${W.heroSub}</small></div></div>
+      ${["spread","total","ml","td"].map(line).join("")}<p class="tn-hn">${W.heroNote}</p></div>`; }).join("");
   $("tnGames").innerHTML=all.map(({m,g,v,rows:R})=>{ const r=R.filter(pass); if(!r.length&&(F.q||F.mkt!=="all"||F.tier!=="all")) return "";
     const live=m.state==="in", kick=new Date(m.date), tonight=etDay(m.date)===etDay(Date.now());
     const mnf=m.lg==="nfl"&&kick.getUTCDay()===2&&kick.getUTCHours()<6;  // Monday night ET = Tuesday early UTC
