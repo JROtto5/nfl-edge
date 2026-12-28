@@ -1,7 +1,8 @@
 /* THE rule set for Edge — shared by the app (index.html) and the server (api/_applog.js).
    verdict(g) -> {tier, dir, conf, side, why}; playsOf(g) -> staked plays; result()/sideResult() grade them. */
 /* ---- the one rule set: what's a PLAY, what's a LEAN, and how confident ---- */
-/* From this week of the season on, the model's 55–58% tier is a lean, not a stake (see CHANGELOG.md, 2026-11-14). */
+/* From this week of the season on (bowls count as week 16+), a college model-only call is a lean, not a stake:
+   the 55–58% tier since 2026-11-14, the 58%+ tier since 2026-12-28 (see CHANGELOG.md). The dog-implied OVER is not gated. */
 const LATE_WK=7;
 function verdict(g){
   if(g.noLine) return {tier:"none",why:["No line posted yet."]};
@@ -9,7 +10,8 @@ function verdict(g){
   const late=typeof g.wk==="number"&&g.wk>=LATE_WK;   // unknown week (no g.wk) never gates
   if(g.lg==="cfb"){
     if(f.dogimp10&&!(m.dir==="UNDER"&&m.conf>=55)){ pick={dir:"OVER",tier:"play",conf:Math.max(60,m.dir==="OVER"?m.conf:0)}; why.push(`Big mismatch: the underdog is expected to score only ~${g.dogImp}. Backups and garbage-time scores push these over — OVER hit 54 / 56 / 58% in 2023–25 and 62% (51–31) in 2026. Nearly all of these games are weeks 1–3.`); }
-    if(m.conf>=58&&(!pick||pick.dir===m.dir)){ pick={dir:m.dir,tier:"play",conf:Math.max(pick?pick.conf:0,Math.min(65,m.conf))}; why.push(`The totals model is ${m.conf}% on the ${m.dir} — its strongest tier: 60 / 68 / 58% across 2023–25 and 54% (21–18) in 2026.`); }
+    if(m.conf>=58&&(!pick||pick.dir===m.dir)&&!(late&&!pick)){ pick={dir:m.dir,tier:"play",conf:Math.max(pick?pick.conf:0,Math.min(65,m.conf))}; why.push(`The totals model is ${m.conf}% on the ${m.dir} — its strongest tier: 60 / 68 / 58% across 2023–25 and 54% (21–18) in 2026.`); }
+    else if(!pick&&m.conf>=58&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The totals model is ${m.conf}% on the ${m.dir}, but from week ${LATE_WK} on (bowls included) a college model call is a lean, not a stake. Out of sample in 2026 its 58%+ calls went 15–21 from week 7 on (11–7 before), and across every 2026 college game the model did no better than a coin flip.`); }
     else if(!pick&&m.conf>=55&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The totals model is ${m.conf}% on the ${m.dir}, but this 55–58% tier is a lean after week ${LATE_WK-1}: weeks 7+ it hit 56 / 58 / 47% in 2023–25 and 48% (24–26) in 2026, against 59 / 56 / 69 / 53% in weeks 1–6.`); }
     else if(!pick&&m.conf>=55){ pick={dir:m.dir,tier:"play",conf:m.conf}; why.push(`The totals model is ${m.conf}% on the ${m.dir}. In weeks 1–6 this 55–58% tier hit 59 / 56 / 69% in 2023–25 and 53% (30–27) in 2026.`); }
     else if(!pick&&m.conf>=52&&f.lowlast&&m.dir==="OVER"){ pick={dir:"OVER",tier:"lean",conf:55}; why.push(`A team is coming off a ≤30-point game (college overs after that, with the model leaning over: 58 / 67 / 56% in 2023–25, 49% in 2026) and the model tilts over at ${m.conf}%.`); }
