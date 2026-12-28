@@ -5,6 +5,6 @@
 # when the record is >8 min old and needs no key.
 set -u
 B=https://nfl-edge-kappa.vercel.app
-for p in api/tick api/td api/power; do
+for p in api/tick api/td api/power api/markets; do
   curl -sS --max-time 90 -o /dev/null -w "$p %{http_code} %{time_total}s\n" "$B/$p" || echo "$p failed"
 done
