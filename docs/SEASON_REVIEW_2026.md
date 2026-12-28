@@ -166,3 +166,18 @@ Since the shrink/cap rule, the NFL model has been calibrated to slightly conserv
 - **NFL playoffs**: postseason weeks are now fetched (#6). The model calls the OVER in almost every playoff game (34 of 37 in 2023–25, 20–17 overall, in-sample). It stays at $5 for model-only plays. There's no change before more evidence. The weather unders still apply.
 - **Grader and TD logging** keep running every 10 minutes through the Super Bowl (Feb 2027). College TD plays log at $0.
 - **After the Super Bowl**: freeze the season and start the offseason list above.
+
+## 9. Bigger edges: where to look next (ranked, 2026-12-28)
+
+Ranked by (likely size of edge × how cheaply we can test it with free data). Each one is back-tested on held-out data before it stakes anything. The daily research runner on ax1 (`~/dev/edge-research/notes/IDEAS.md`) works this list.
+
+1. **Snapshot every price we see.** `/api/markets` already pulls DraftKings and FanDuel lines and FanDuel props every few minutes, then throws them away. Store a timestamped copy. That gives real line history, closing-line value for every call, and the data for everything below. It is the cheapest thing on this list and the one everything else needs.
+2. **Two-book line shopping, measured.** How often do DK and FD differ by half a point or 10+ cents? How much does taking the better number add against the close? That edge is free and real. Its size is unknown until it's measured.
+3. **Player props (yards, receptions) from box scores.** Prop markets are softer than sides and totals, and the TD model (the one NFL thing that beat its price after 11-14) proves that a role-share model works here. Extend it to yardage over/unders against FanDuel lines. Paper first, for ≥150 graded props.
+4. **Predict the close, not the score.** Train on open → close moves (CLV target). It needs far fewer games to show skill than W/L does.
+5. **"Don't fight a 3+ point move."** Skip model calls against a big total move: 60% in 2023–25, 46% in 2026. It needs the walk-forward.
+6. **NFL backup-QB starts as a feature,** from historical box-score passing leaders. QB-out as a side flag failed (20–29), but QB quality inside the totals model is untested.
+7. **Live pace at a real price.** It's the board's biggest sample (CFB 716–528), but it's graded against ESPN's displayed live total. Log a timestamped live price first.
+8. **Weekly play cap from week 4** (season-phase volume control). Not a new edge, but it stops betting the same volume after the soft spots dry up.
+9. **College returning production for weeks 1–4,** where the early-season profit came from.
+10. **Postseason re-check in February:** re-run `reports/postseason/backtest.py` with the 2026 bowls and playoffs added. The dome-bowl OVER and the fade-the-move bowl side are leans at 21–14 and 37–31. Neither gets promoted without new held-out games.
