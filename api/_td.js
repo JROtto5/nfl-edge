@@ -10,7 +10,7 @@
    • Players listed Out / Doubtful / IR are removed and their share is handed to the rest.
    Plays = model chance beats FanDuel's anytime price by a margin. Every play is logged
    with the price at the time and graded from the final box score. */
-const {fetchOne}=require("./_espn.js"); const C=require("./_tdcal.js");
+const {fetchOne,seasonWeeks}=require("./_espn.js"); const C=require("./_tdcal.js");
 const SITE={nfl:"https://site.api.espn.com/apis/site/v2/sports/football/nfl",cfb:"https://site.api.espn.com/apis/site/v2/sports/football/college-football"};
 /* tuned on every 2026 game (log-loss): opportunity share dominates (alpha 30), missing the
    last game is a mild penalty, then a pooled Platt calibration pulls the top end in. */
@@ -42,10 +42,9 @@ function parseBox(s,lg){
   return {id:String(s.header.id),lg,date:comp.date,t};
 }
 async function listFinished(lg){
-  const cur=((await fetchOne(`${SITE[lg]}/scoreboard?limit=1${lg==="cfb"?"&groups=80":""}`))||{}).week||{};
-  const weeks=[]; for(let w=1;w<=(cur.number||1);w++) weeks.push(w);
-  const evs=(await pool(weeks,6,w=>fetchOne(`${SITE[lg]}/scoreboard?seasontype=2&week=${w}&dates=2026&limit=500${lg==="cfb"?"&groups=80":""}`))).flatMap(d=>(d&&d.events)||[]);
-  return evs.filter(e=>e.competitions[0].status.type.state==="post").map(e=>e.id);
+  const {year,weeks}=await seasonWeeks(`${SITE[lg]}/scoreboard?limit=1${lg==="cfb"?"&groups=80":""}`);
+  const evs=(await pool(weeks,6,w=>fetchOne(`${SITE[lg]}/scoreboard?seasontype=${w.st}&week=${w.wk}&dates=${year}&limit=500${lg==="cfb"?"&groups=80":""}`))).flatMap(d=>(d&&d.events)||[]);
+  return [...new Set(evs.filter(e=>e.competitions[0].status.type.state==="post").map(e=>e.id))];
 }
 /* cache: {id: box|null}. Fetches only games not cached yet. */
 async function updateBoxes(cache,limit=400){
