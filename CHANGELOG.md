@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — college model calls from week 7 on are leans, 58%+ included (bowls too)
+
+**What happened.** The totals model was fit on 2023–25, so every 2026 game is out of sample for it. Over all 927 finished 2026 college games its pick went 469–458 (50.6%). Its Brier score was 0.2516, worse than a coin flip's 0.25. The in-sample seasons scored 0.2467 / 0.2461 / 0.2484. The 58%+ tier held up early (weeks 1–6: 11–7) and failed late (week 7 on: 15–21, 41.7%, ROI −18.6% at the posted juice). Bowls across 2023–26 went 3–8 at 58%+.
+
+**What changed.** `verdict.js`: from week 7 on, a college model-only call at 58%+ is a lean (shown, not staked), the same as the 55–58% tier since 2026-11-14. Bowls count as week 16+. A dog-implied ≤10 OVER that the model backs is still a play. NFL is unchanged.
+
+**Numbers (app's staked plays, replay on ESPN closing lines; 2023–25 are in-sample for the model).** 2023 205–164 → 188–146; 2024 187–138 → 168–128; 2025 213–136 → 191–122; **2026 186–140 (57.1%, +$256) → 171–120 (58.8%, +$313)**. Since the rules were set (after 9/27): 52–56 → 37–36. The dropped plays went 17–18 / 19–10 / 22–14 in 2023–25, so two of the three in-sample seasons liked them. This is a demotion to watch next season, not a proven cut. Full review: `docs/SEASON_REVIEW_2026.md`.
+
 ## 2026-11-23 — TD model: the line's points count for less than a straight line, and teams differ in TDs per point
 
 **What was wrong.** The board turned the betting line into team TDs with a straight line (implied points × k). On 2026 games the model under-rated the top players of teams the line expects to score little (college teams under 14 implied points: model 14.8% on held-out weeks vs 25.0% actual, 224 rows) and over-rated high-scoring teams (NFL 25+ points: 24.8% vs 17.2%). Blowouts spread TDs across backups, and offenses differ in how often points become TDs.

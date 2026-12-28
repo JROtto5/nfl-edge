@@ -152,7 +152,11 @@ console.log("\n— verdict.js: the 55–58% model tier is a stake only in weeks 
   const plays=g=>V.playsOf(g).filter(x=>x.lab.startsWith("OVER")||x.lab.startsWith("UNDER"));
   ok("55–58% model call in week 6 is a staked play", plays(cfb(6,56.5)).length===1);
   ok("the same call in week 7 is a lean, not a stake", plays(cfb(7,56.5)).length===0&&V.verdict(cfb(7,56.5)).tier==="lean"&&V.verdict(cfb(7,56.5)).dir==="OVER");
-  ok("58%+ is still a play late in the season", plays(cfb(11,59.1,"UNDER")).length===1);
+  ok("58%+ is still a play in week 6", plays(cfb(6,59.1,"UNDER")).length===1);
+  ok("58%+ model-only call from week 7 is a lean, not a stake (2026-12-28)", plays(cfb(7,59.1,"UNDER")).length===0&&V.verdict(cfb(7,59.1,"UNDER")).tier==="lean"&&V.verdict(cfb(7,59.1,"UNDER")).dir==="UNDER");
+  ok("a bowl game (week 16) 58%+ model call is a lean", plays(cfb(16,61,"UNDER")).length===0&&V.verdict(cfb(16,61,"UNDER")).tier==="lean");
+  ok("dog-implied OVER backed by a 58%+ model OVER stays a play late", plays(cfb(11,59.1,"OVER",{dogimp10:true})).length===1&&V.verdict(cfb(11,59.1,"OVER",{dogimp10:true})).conf>=59);
+  ok("NFL model 58%+ is not gated by the college rule", V.playsOf({...cfb(12,59.1,"UNDER"),lg:"nfl",flags:{windy:false,wet:false,bothunder:false}}).length===1);
   ok("no week on the game never gates", plays(cfb(undefined,56.5)).length===1);
   ok("dog-implied-<=10 OVER stays a play late in the season", plays(cfb(11,56.5,"OVER",{dogimp10:true})).length===1);
   ok("the late gate starts at week 7", V.LATE_WK===7);

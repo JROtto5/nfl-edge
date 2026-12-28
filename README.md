@@ -64,7 +64,8 @@ season. Only three-for-three signals can make a strong call on their own.
 | Unranked laying 21+ vs FCS → favorite | — | 53.1% (**43** / 58 / 59) | 59.6% (53–36) | the app stakes it; it failed 2023, so by the house rule it is a lean (see CHANGELOG) |
 | Dog +7 to +9.5 | 57.5% (49 / 66 / 58) | — | — | lean |
 | Ranked laying 28+ vs FBS → dog | — | 53.0% (51 / 43 / 62) | not re-run | lean |
-| Totals model ≥58% confidence (all games) | — | 59.5 / 67.7 / 57.7% | 53.8% (21–18) | strong (small 2026 sample) |
+| Totals model ≥58% confidence, **weeks 1–6** | — | 69 / 62 / 58% (in-sample) | 61.1% (11–7) | strong |
+| Totals model ≥58% confidence, **week 7+ and bowls** | — | 47 / 66 / 59% (in-sample) | **41.7%** (15–21) | **lean since 2026-12-28** |
 | Totals model 55–58%, **weeks 1–6** (staked plays) | — | 58.6 / 56.3 / 69.1% | 52.6% (30–27) | play |
 | Totals model 55–58%, **week 7+** | — | 55.8 / 57.7 / 46.8% | 48.0% (24–26) | **lean since 2026-11-14** |
 | Primetime dog, 4pm over, held-to-≤7, rested-team fade, total ≤45 under | one-season wonders | | | removed |
