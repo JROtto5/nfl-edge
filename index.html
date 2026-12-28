@@ -310,7 +310,7 @@ const WORDS={
     noBets:"No staked bets tonight", noBetsWhy:"Nothing on tonight's board clears a measured rule. The game cards below show every market and price.",
     noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.",
     more:n=>`Show ${n} more markets ▾`, less:"Show fewer ▴", depth:"Lines, model, weather, injuries ▾",
-    dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only: the feed keeps no in-between history.",
+    dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only so far. Every price change is now logged, so history fills in from here.", logged:n=>`Prices we logged (${n} changes, newest first)`, loggedNote:h=>`Total · ${h} spread · ${h} moneyline at each change. Logged every few minutes from Dec 28.`,
     dModel:"Model vs market", modelSays:"Totals model", marketSays:"Market (DK, no-vig)", verdictIs:"Our call", fwd:"since Sep 27", tdRec:"TD plays, all graded",
     modelNote:lg=>lg==="nfl"?"NFL totals model: 58%+ tier 22–12 on 2026 games it never saw; below 58% it was a coin flip.":"College totals model: no better than a coin flip on 2026 games. Context only.",
     dWeather:"Weather", dome:v=>`Indoors${v?` (${v})`:""}: no weather.`, wx:w=>`${w.temp??"—"}°F${w.gust!=null?` · gusts ${w.gust} mph`:""}${w.precip!=null?` · ${w.precip}% rain`:""}${w.text?` · ${w.text}`:""}`,
