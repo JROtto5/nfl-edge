@@ -12,16 +12,20 @@ const rk=r=>typeof r==="number"&&r>=1&&r<=25;
 async function pool(items,n,fn){ const out=new Array(items.length); let i=0; await Promise.all(Array.from({length:n},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await fn(items[k]); }catch(e){ out[k]=null; } } })); return out; }
 async function weekEvents(lg,{st,wk,seasonWk},year){
   const d=await fetchOne(`${SITE[lg]}/scoreboard?seasontype=${st}&week=${wk}&dates=${year}&limit=500${lg==="cfb"?"&groups=80":""}`);
-  return ((d&&d.events)||[]).map(e=>{ const c=e.competitions[0]; const h=c.competitors.find(x=>x.homeAway==="home"), a=c.competitors.find(x=>x.homeAway==="away");
+  // the Pro Bowl (AFC vs NFC) is not a real game: never on the board or in History
+  return ((d&&d.events)||[]).filter(e=>!(e.competitions[0].competitors||[]).some(x=>/^(AFC|NFC)$/.test((x.team||{}).abbreviation||""))).map(e=>{ const c=e.competitions[0]; const h=c.competitors.find(x=>x.homeAway==="home"), a=c.competitors.find(x=>x.homeAway==="away");
     return {id:e.id,lg,wk:seasonWk,post:st===3,date:e.date,state:c.status.type.state,home:h.team.abbreviation,away:a.team.abbreviation,homeLogo:h.team.logo,awayLogo:a.team.logo,homeColor:h.team.color||null,awayColor:a.team.color||null,homeAlt:h.team.alternateColor||null,awayAlt:a.team.alternateColor||null,homeName:h.team.shortDisplayName||h.team.displayName||null,awayName:a.team.shortDisplayName||a.team.displayName||null,
       hs:Number(h.score||0),as:Number(a.score||0),hr:(h.curatedRank||{}).current,ar:(a.curatedRank||{}).current,hc:h.team.conferenceId,ac:a.team.conferenceId,
-      neutral:!!c.neutralSite,indoor:!!(c.venue||{}).indoor}; });
+      neutral:!!c.neutralSite,indoor:!!(c.venue||{}).indoor,
+      // postseason: the bowl / round name ESPN prints ("Valero Alamo Bowl", "AFC Wild Card Playoffs")
+      note:st===3?((((c.notes||[])[0]||{}).headline)||null):null}; });
 }
 function parseOdds(d){
   for(const it of ((d&&d.items)||[])){
     if(/live/i.test((it.provider||{}).name||"")||it.overUnder==null) continue;
     const num=v=>{ if(v==null) return null; if(v==="EVEN") return 0; const n=parseFloat(String(v).replace("+","")); return Number.isNaN(n)?null:n; };
-    return {total:it.overUnder,spread:it.spread,book:(it.provider||{}).name,overOdds:it.overOdds??null,underOdds:it.underOdds??null,
+    const so=k=>{ const v=((it[k]||{}).spreadOdds); return typeof v==="number"&&v!==0?v:null; };
+    return {total:it.overUnder,spread:it.spread,book:(it.provider||{}).name,overOdds:it.overOdds??null,underOdds:it.underOdds??null,homeSpreadOdds:so("homeTeamOdds"),awaySpreadOdds:so("awayTeamOdds"),
       openTotal:num(((it.open||{}).total||{}).alternateDisplayValue),openSpread:num((((it.homeTeamOdds||{}).open||{}).pointSpread||{}).alternateDisplayValue)};
   }
   return null;
@@ -69,7 +73,8 @@ async function scan(opts={}){
       f.both_lastU=f.h_lastU*f.a_lastU;
       let z=M.w[0]; M.keys.forEach((k,j)=>{ z+=M.w[j+1]*(f[k]??0); });
       const p=1/(1+Math.exp(-z)), conf=Math.max(p,1-p), mdir=p>=.5?"OVER":"UNDER";
-      out.games.push({...g,...o,dogImp:Math.round(dogImp*10)/10,model:{dir:mdir,conf:Math.round(conf*1000)/10},
+      const restOf=t=>{ const L=(byTeam[t]||[]).filter(x=>new Date(x.date)<new Date(g.date)); return L.length?Math.round((new Date(g.date)-new Date(L[L.length-1].date))/864e5):null; };
+      out.games.push({...g,...o,rest:{home:restOf(g.home),away:restOf(g.away)},dogImp:Math.round(dogImp*10)/10,model:{dir:mdir,conf:Math.round(conf*1000)/10},
         form:{home:{n:h.length,ppg:Math.round(av(h,"pf")*10)/10,pa:Math.round(av(h,"pa")*10)/10,lastOU:last(h).ou||null},away:{n:a.length,ppg:Math.round(av(a,"pf")*10)/10,pa:Math.round(av(a,"pa")*10)/10,lastOU:last(a).ou||null}},
         weather:wx[i]||null,
         fav:sp<0?g.home:g.away, dog:sp<0?g.away:g.home,

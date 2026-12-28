@@ -15,7 +15,7 @@ Run:  EDGE_DATA=~/dev/edge-review python3 reports/postseason/backtest.py > repor
 """
 import json, os, sys
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 D = os.path.expanduser(os.environ.get("EDGE_DATA", "~/.cache/edge-review"))
 FILES = {2023: "games_2023.json", 2024: "games_2024.json", 2025: "games_2025.json", 2026: "games.json"}
@@ -106,7 +106,7 @@ def main():
     w = lambda g: WX.get(g["id"], {})
     out = []
     P = out.append
-    P(f"# Postseason back-test (generated {datetime.utcnow():%Y-%m-%d %H:%M} UTC)\n")
+    P(f"# Postseason back-test (generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC)\n")
     P("Graded at the closing line and posted juice (-110 when none). 2023-25 is the test set; the 2026 column is the bowls/playoffs graded so far. `*` = uses the totals model, which was fit on 2023-25, so those three seasons are in-sample for it. Gates are in the script header and were written before the first run.\n")
     P(f"Games: bowls+CFP {', '.join(f'{y} {len(bowls[y])}' for y in FILES)}; NFL playoffs {', '.join(f'{y} {len(playo[y])}' for y in FILES)}; NFL week 18 {', '.join(f'{y} {len(wk18[y])}' for y in FILES)}. Kickoff weather from Open-Meteo for {sum(1 for v in WX.values() if 'gust' in v)} outdoor postseason games.\n")
 

@@ -97,7 +97,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .open .an{grid-template-rows:1fr}
 .an .in{padding:2px var(--sp-4) var(--sp-4) calc(var(--sp-4) + 4px);font-size:var(--fs-3);color:var(--dim)}
 .an h4{margin:var(--sp-3) 0 6px;font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-.an p{margin:0 0 var(--sp-2)}
+.an p{margin:0 0 var(--sp-2)}.an .evt{font:800 var(--fs-2) var(--display);color:var(--ink);margin-top:var(--sp-2)}
 .kv{display:grid;grid-template-columns:1fr auto;font-size:var(--fs-2)}.kv div{padding:6px 0;border-bottom:1px solid var(--edge)}.kv div:nth-child(even){text-align:right;font:700 var(--fs-2) var(--mono)}
 /* folds */
 .fold{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-2);margin-top:var(--sp-3)}
@@ -230,7 +230,8 @@ const WORDS={
   recent:"Recent plays", more:"Show older plays",
   legendLine:"Running $ (replay of today's rules)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number.",
-  noGraded:"No graded plays yet."
+  noGraded:"No graded plays yet.",
+  postNotes:g=>g.post?(g.lg==="nfl"?"Playoff context · info, not staked":"Bowl context · info, not staked"):"Week 18 · info"
 };
 const RULE_DATES=[{d:"2026-09-27",l:"rules set"},{d:"2026-11-14",l:"late-season gate"}];
 const FWD_FROM=new Date("2026-09-28T00:00:00Z");
@@ -244,7 +245,7 @@ const col=(c,f)=>c?"#"+c:f;
 let UP=null, DAY=null, LOG=null;
 
 function analysis(g){ const v=verdict(g), f=g.form||{home:{},away:{}}, w=g.weather, moved=g.openTotal!=null&&g.openTotal!==g.total;
-  return `<div class="in"><h4>Why</h4>${v.why.map(x=>`<p>${x}</p>`).join("")}
+  return `<div class="in">${g.note?`<p class="evt">${g.note}</p>`:""}<h4>Why</h4>${v.why.map(x=>`<p>${x}</p>`).join("")}${(v.notes||[]).length?`<h4>${WORDS.postNotes(g)}</h4>${v.notes.map(x=>`<p>${x}</p>`).join("")}`:""}
     ${g.noLine?"":`<h4>The numbers</h4><div class="kv">
       <div>Total</div><div>${g.total}${moved?` <span class="dim">(opened ${g.openTotal})</span>`:""}</div>
       <div>Spread</div><div>${g.spread>0?g.away:g.home} ${-Math.abs(g.spread)}</div>

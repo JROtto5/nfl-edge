@@ -4,10 +4,17 @@
 /* From this week of the season on (bowls count as week 16+), a college model-only call is a lean, not a stake:
    the 55–58% tier since 2026-11-14, the 58%+ tier since 2026-12-28 (see CHANGELOG.md). The dog-implied OVER is not gated. */
 const LATE_WK=7;
+/* Postseason (bowls, CFP, NFL playoffs) and NFL week 18. Every number below is from reports/postseason/RESULTS.md:
+   2023–25 postseason games, closing line, gates written before the first run. Nothing new passed the stake gate
+   (n ≥ 40, 56%+, every season ≥ 52.4%), so the new postseason spots are leans or info, never stakes.
+   NFL week 18: starters rest in games we can't identify ahead of time, so nothing is staked that week.
+   NFL playoffs: stricter totals, a staked total needs the model at 60%+ (58% in the regular season). */
+const PLAYOFF_MIN=60;
 function verdict(g){
   if(g.noLine) return {tier:"none",why:["No line posted yet."]};
   const m=g.model, f=g.flags, why=[]; let pick=null;
   const late=typeof g.wk==="number"&&g.wk>=LATE_WK;   // unknown week (no g.wk) never gates
+  const post=!!g.post, wk18=g.lg==="nfl"&&!post&&g.wk===18, notes=postNotes(g);
   if(g.lg==="cfb"){
     if(f.dogimp10&&!(m.dir==="UNDER"&&m.conf>=55)){ pick={dir:"OVER",tier:"play",conf:Math.max(60,m.dir==="OVER"?m.conf:0),rule:"dogimp10"}; why.push(`Big mismatch: the underdog is expected to score only ~${g.dogImp}. Backups and garbage-time scores push these over — OVER hit 54 / 56 / 58% in 2023–25 and 62% (51–31) in 2026. Nearly all of these games are weeks 1–3.`); }
     if(m.conf>=58&&(!pick||pick.dir===m.dir)&&!(late&&!pick)){ pick={dir:m.dir,tier:"play",conf:Math.max(pick?pick.conf:0,Math.min(65,m.conf)),rule:pick?pick.rule:"cfb-model58"}; why.push(`The totals model is ${m.conf}% on the ${m.dir} — its strongest tier: 60 / 68 / 58% across 2023–25 and 54% (21–18) in 2026.`); }
@@ -17,23 +24,50 @@ function verdict(g){
     else if(!pick&&m.conf>=52&&f.lowlast&&m.dir==="OVER"){ pick={dir:"OVER",tier:"lean",conf:55}; why.push(`A team is coming off a ≤30-point game (college overs after that, with the model leaning over: 58 / 67 / 56% in 2023–25, 49% in 2026) and the model tilts over at ${m.conf}%.`); }
     if(pick&&pick.dir==="OVER"&&f.lowlast&&pick.tier==="play") why.push("One of these teams just played a ≤30-point game — totals over-correct after those (58 / 67 / 56% in 2023–25, but only 49% in 2026).");
     if(pick&&f.rankclash&&pick.dir==="UNDER") why.push("Ranked vs ranked — these have leaned under the last three seasons.");
+    if(post&&!pick&&g.indoor){ pick={dir:"OVER",tier:"lean",conf:56}; why.push("Dome bowl: indoor bowls went OVER 21–14 (60%) in 2023–25 and 3–0 so far this postseason. That's under the 40-game bar for a stake, so it's a lean."); }
+    else if(post&&!pick&&!g.indoor&&g.weather&&g.weather.gust>=20){ pick={dir:"UNDER",tier:"lean",conf:55}; why.push(`Wind: ${g.weather.gust} mph gusts at an outdoor bowl. Outdoor bowls with 20+ mph gusts went UNDER 17–14 (55%) in 2023–25, a lean at best.`); }
   } else {
     if(f.bothunder&&m.dir==="OVER"&&m.conf>=55){ pick={dir:"OVER",tier:"play",conf:Math.min(62,Math.max(58,m.conf)),rule:"nfl-bothunder"}; why.push(`Both teams' last game went under the total — NFL totals over-correct after that (over hit 55 / 59 / 63% the last three seasons) — and the model agrees at ${m.conf}%.`); }
     else if((f.windy||f.wet)&&!g.indoor&&!(m.conf>=58&&m.dir==="OVER")){ pick={dir:"UNDER",tier:m.conf>=58&&m.dir==="UNDER"?"play":"lean",conf:m.conf>=58&&m.dir==="UNDER"?Math.min(62,m.conf+1):57,half:true,rule:"nfl-weather"}; why.push(`Weather: ${g.weather.gust} mph gusts, ${g.weather.precip}% rain. NFL weather unders are 7–1 this season, but historically swingy (71 / 43 / 61% by year) and the market has usually moved the total already.`); }
     else if(f.bothunder&&!(m.dir==="UNDER"&&m.conf>=55)&&!f.windy){ pick={dir:"OVER",tier:"lean",conf:57}; why.push(`Both teams' last game went under the total. NFL totals over-correct after that: over hit 55 / 59 / 63% the last three seasons. The old board called this strong (58%); it's a lean here because the model doesn't back it (${m.conf}% ${m.dir}) and it's only 2–3 when re-checked on 2026 games.`); }
     else if(m.conf>=58){ pick={dir:m.dir,tier:"play",conf:Math.min(60,m.conf),half:true,rule:"nfl-model58"}; why.push(`The NFL totals model is ${m.conf}% on the ${m.dir}. At 58%+ it's 9–3 this season and was a small winner in each of the last three (55 / 57 / 52%) — $5 until it has a bigger sample.`); }
   }
+  if(g.lg==="nfl"&&pick&&pick.tier==="play"){
+    if(wk18){ pick={dir:pick.dir,tier:"lean",conf:pick.conf}; why.push("<b>Week 18: not staked.</b> Teams that have clinched or are out rest starters, often decided the week of the game, and the model can't see who plays. These spots went 12–7 in 2023–25, but that's the model's own fitting years (in-sample), so it's no reason to take the rest risk."); }
+    else if(post&&m.conf<PLAYOFF_MIN){ pick={dir:pick.dir,tier:"lean",conf:pick.conf}; why.push(`<b>Playoffs: stricter totals.</b> A staked playoff total needs the model at ${PLAYOFF_MIN}%+ (it's ${m.conf}%). Playoff samples are tiny (13 games a year), and the model calls the OVER in most of them. It went 18–16 on those OVERs in 2023–25, its own fitting years.`); }
+  }
   if(pick&&pick.dir==="OVER"&&f.windy){ why.push(`Skipped: ${g.weather.gust} mph gusts argue against an over.`); pick=null; }
   let side=null;
   if(g.lg==="nfl"&&g.spread!=null){ const a=Math.abs(g.spread), dog=g.spread>0?g.home:g.away, favT=g.spread<0?g.home:g.away;
     const o=g.openSpread!=null?Math.abs(g.openSpread):null, crossed=o!=null&&a>o&&[3,7].some(k=>o<k&&a>=k);
     if(crossed){ side={team:dog,line:+a,tier:"lean",conf:56}; why.push(`<b>Side lean:</b> the line moved through ${o<3&&a>=3?"3":"7"} toward the favorite (${o} → ${a}). Dogs getting a key number this way: 58% the last two seasons, 5–1 this season.`); }
-    else if(a>=7&&a<=9.5){ side={team:dog,line:+a,tier:"lean",conf:56}; why.push(`<b>Side lean:</b> NFL dogs of +7 to +9.5 covered 57% the last three seasons and are 5–2 this season.`); }
-    else if(a>=0.5&&a<=2.5){ side={team:favT,line:-a,tier:"lean",conf:55}; why.push(`<b>Side lean:</b> small NFL favorites (0.5–2.5) covered 55% the last three seasons and are 5–1 this season.`); } }
-  if(f.unrfavfcs){ side={team:g.fav,line:-Math.abs(g.spread),tier:"play",conf:60,rule:"fcs-fav"}; why.push(`<b>Side:</b> ${g.fav} is unranked and laying ${Math.abs(g.spread)} to an FCS school. Unranked favorites keep their foot down in these games — the favorite covered 43 / 58 / 59% in 2023–25 (it failed 2023) and 60% (53–36) in 2026.`); }
-  if(!pick&&!side) return {tier:"none",why:why.length?why:["Nothing measured says this line is off — the book's number looks fair."]};
-  if(!pick) return {tier:side.tier==="play"?"play":"none",conf:side.conf,dir:null,side,why};
-  return {...pick,side,why};
+    else if(!post&&a>=7&&a<=9.5){ side={team:dog,line:+a,tier:"lean",conf:56}; why.push(`<b>Side lean:</b> NFL dogs of +7 to +9.5 covered 57% the last three seasons and are 5–2 this season.`); }
+    else if(!post&&a>=0.5&&a<=2.5){ side={team:favT,line:-a,tier:"lean",conf:55}; why.push(`<b>Side lean:</b> small NFL favorites (0.5–2.5) covered 55% the last three seasons and are 5–1 this season.`); } }
+  if(post&&!side&&g.spread!=null&&g.spread!==0&&g.lg==="nfl"){ const dog=g.spread>0?g.home:g.away; side={team:dog,line:Math.abs(g.spread),tier:"lean",conf:55}; why.push(`<b>Side lean:</b> playoff underdogs covered 23–16 (59%) in 2023–25, but 2025 was 6–7. Under the bar for a stake.`); }
+  if(post&&!side&&g.lg==="cfb"&&g.openSpread!=null&&g.spread!=null&&Math.abs(g.spread-g.openSpread)>=2.5){ const mv=g.spread-g.openSpread, toward=mv<0?g.home:g.away, away=toward===g.home?g.away:g.home, ln=away===g.home?g.spread:-g.spread;
+    side={team:away,line:ln,tier:"lean",conf:54}; why.push(`<b>Side lean:</b> the spread moved ${Math.abs(mv)} points toward ${toward} since it opened (${g.openSpread>0?"+":""}${g.openSpread} → ${g.spread>0?"+":""}${g.spread} for ${g.home}). That's usually opt-out or transfer news. In 2023–25 bowls, betting against moves this size went 37–31 (54%), following them went 31–37. A lean: the books mostly price the news right.`); }
+  if(f.unrfavfcs&&!post){ side={team:g.fav,line:-Math.abs(g.spread),tier:"play",conf:60,rule:"fcs-fav"}; why.push(`<b>Side:</b> ${g.fav} is unranked and laying ${Math.abs(g.spread)} to an FCS school. Unranked favorites keep their foot down in these games — the favorite covered 43 / 58 / 59% in 2023–25 (it failed 2023) and 60% (53–36) in 2026.`); }
+  if(!pick&&!side) return {tier:"none",notes,why:why.length?why:["Nothing measured says this line is off — the book's number looks fair."]};
+  if(!pick) return {tier:side.tier==="play"?"play":"none",conf:side.conf,dir:null,side,why,notes};
+  return {...pick,side,why,notes};
+}
+/* Postseason context shown on the game, never staked: what each bowl / playoff factor did in 2023–25 (reports/postseason/RESULTS.md). */
+function postNotes(g){
+  if(!g.post&&!(g.lg==="nfl"&&g.wk===18)) return [];
+  const n=[], r=g.rest||{};
+  if(g.lg==="nfl"&&!g.post) return ["Week 18: some teams rest starters. Nothing is staked this week."];
+  if(g.lg==="cfb"){
+    if(r.home!=null&&r.away!=null) n.push(`Layoff: ${g.away} ${r.away} days, ${g.home} ${r.home} days off. Long layoffs didn't move totals: bowls where both teams had 25+ days off went UNDER 32–35 (48%) in 2023–25. A 7+ day rest edge covered 14–17.`);
+    n.push("Opt-outs and transfers aren't in our data. They show up as line moves, and the closing line already prices them: following a 2.5+ point move went 31–37 ATS in 2023–25 bowls.");
+    if(g.neutral) n.push("Neutral site: bowl favorites covered 59–63 (48%) in 2023–25. No edge either way.");
+    if(g.indoor) n.push("Dome: no weather. Indoor bowls went OVER 21–14 in 2023–25.");
+    else n.push("Outdoors: bowls with 20+ mph gusts went UNDER 17–14 and cold (≤40°F) bowls 9–5 in 2023–25. Both samples are too small to stake.");
+  } else {
+    n.push("Playoffs: every playoff game OVER went 19–18 in 2023–25. The market prices these games tightly.");
+    if(g.indoor) n.push("Dome: no weather. Dome playoff games went OVER 6–2, too few to mean much.");
+    else n.push("Outdoors: playoff weather unders (20+ mph gusts or rain) went 8–7 and cold (≤32°F) unders 8–8 in 2023–25. In the playoffs weather is a lean unless the model is also 60%+ on the UNDER.");
+  }
+  return n;
 }
 function sideResult(g,s){ if(!s||g.state==="pre") return null; if(g.state==="in") return "live"; const cm=(g.hs-g.as)+g.spread; if(cm===0) return "push"; return ((cm>0)===(s.team===g.home))?"win":"loss"; }
 function result(g,v){ if(!v.dir||g.total==null) return null; const t=g.hs+g.as; if(g.state==="post") return t===g.total?"push":((t>g.total)===(v.dir==="OVER")?"win":"loss"); if(g.state==="in") return "live"; return null; }
@@ -46,4 +80,4 @@ function playsOf(g){ const v=verdict(g), out=[];
 /* plain-English names for each staked rule — the History screen groups by these */
 const RULES={"dogimp10":"College · big mismatch OVER","cfb-model58":"College · model 58%+","cfb-model55":"College · model 55–58%",
   "fcs-fav":"College · favorite vs FCS (side)","nfl-bothunder":"NFL · both last games under → OVER","nfl-weather":"NFL · weather UNDER","nfl-model58":"NFL · model 58%+"};
-if(typeof module!=="undefined") module.exports={LATE_WK,RULES,verdict,result,sideResult,playsOf};
+if(typeof module!=="undefined") module.exports={LATE_WK,PLAYOFF_MIN,RULES,verdict,postNotes,result,sideResult,playsOf};
