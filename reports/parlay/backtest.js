@@ -28,6 +28,15 @@ for(const [y,f] of Object.entries(files)){
 }
 console.log("| season | legs | combos (day-weighted) | all legs hit | ROI | same-day pair: joint hit vs independent |\n|---|---|---|---|---|---|");
 for(const [lab,r] of Object.entries(res)) for(const k of [1,2,3,4]){ const x=r[k]; console.log(`| ${lab} | ${k===1?"single":k} | ${x.n} | ${(100*x.hit).toFixed(1)}% | ${(100*x.roi>=0?"+":"")}${(100*x.roi).toFixed(1)}% | ${x.corr?`${(100*x.corr.joint).toFixed(1)}% vs ${(100*x.corr.indep).toFixed(1)}% (${x.corr.pairs} pairs)`:""} |`); }
+// 2026 forward: how sure are those ROIs? Resample whole days (bootstrap, 2000 draws) -> 90% interval
+{ const G26=JSON.parse(fs.readFileSync(path.join(D,"games.json"),"utf8")).games.filter(g=>!g.noLine&&g.state==="post");
+  const P=G26.flatMap(g=>V.playsOf(g).filter(x=>(x.r==="win"||x.r==="loss")&&x.price!=null).map(x=>({gid:g.id,date:g.date,win:x.r==="win",d:dec(x.price)}))).filter(p=>day(p.date)>="2026-09-28");
+  const byDay={}; P.forEach(p=>{ (byDay[day(p.date)]=byDay[day(p.date)]||[]).push(p); }); const days=Object.values(byDay);
+  const dayStat=(L,k)=>{ if(k===1) return [L.length,L.reduce((a,p)=>a+(p.win?p.d:0),0)]; const C=combos(L,k); if(!C.length) return [0,0]; const wt=Math.min(C.length,L.length)/C.length; return [C.length*wt,C.reduce((a,c)=>a+(c.every(x=>x.win)?c.reduce((m,x)=>m*x.d,1):0),0)*wt]; };
+  let seed=7; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  console.log(`\n2026 forward, ${days.length} betting days, ${P.length} priced staked plays. 90% interval of ROI, resampling days:`);
+  for(const k of [1,2,3,4]){ const S=days.map(L=>dayStat(L,k)); const R=[]; for(let i=0;i<2000;i++){ let st=0,rt=0; for(let j=0;j<S.length;j++){ const x=S[Math.floor(rnd()*S.length)]; st+=x[0]; rt+=x[1]; } if(st) R.push((rt-st)/st); }
+    R.sort((a,b)=>a-b); const q=f=>(100*R[Math.floor(f*R.length)]).toFixed(0)+"%"; console.log(`  ${k===1?"singles":k+"-leg"}: ${q(.05)} to ${q(.95)} (median ${q(.5)}); share of draws losing money: ${(100*R.filter(x=>x<0).length/R.length).toFixed(0)}%`); } }
 // TD play vs its own game's total
 const tl=JSON.parse(fs.readFileSync(path.join(D,"tdlog.json"),"utf8")).plays||{};
 const T=Object.values(tl).filter(r=>(r.result==="win"||r.result==="loss")&&GAMES[r.gid]&&GAMES[r.gid].total!=null);
