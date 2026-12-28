@@ -243,14 +243,14 @@ await (async()=>{
   const sum=(hs,as,state="post")=>({header:{competitions:[{status:{type:{state,completed:state==="post",name:"STATUS_FINAL"}},competitors:[{homeAway:"home",score:String(hs)},{homeAway:"away",score:String(as)}]}]}});
   const recs=[
     {gameId:"1",lg:"nfl",type:"total",dir:"UNDER",lineTotal:47.5,kickoff:kick,graded:false,homeAb:"H",awayAb:"A"},
-    {gameId:"1",lg:"nfl",type:"spread",dir:"A",lineSpread:-3.5,kickoff:kick,graded:false,homeAb:"H",awayAb:"A"},
+    {gameId:"1",lg:"nfl",type:"spread",dir:"A",lineSpread:-4.5,kickoff:kick,graded:false,homeAb:"H",awayAb:"A"},
     {gameId:"2",lg:"nfl",type:"total",dir:"OVER",lineTotal:40,kickoff:now-36e5,graded:false},          // kicked off 1 h ago: not due
     {gameId:"3",lg:"cfb",type:"total",dir:"OVER",lineTotal:50,kickoff:kick,graded:false},             // not final yet
     {gameId:"4",lg:"nfl",type:"total",dir:"OVER",lineTotal:40,kickoff:kick,graded:true,result:"loss"}];
   const calls=[];
   const o=await gradeOrphans(recs,{now,fetch1:async u=>{ calls.push(u); return /event=1/.test(u)?sum(24,20):/event=3/.test(u)?sum(0,0,"in"):null; }});
   ok("a final Super Bowl call outside the window gets graded (44 < 47.5 → UNDER wins)", recs[0].graded&&recs[0].result==="win"&&recs[0].finalHome===24);
-  ok("the spread call on the same game is graded the board's way (H 24–20 at H −3.5 → A covers)", recs[1].result==="win");
+  ok("the spread call on the same game is graded the board's way (H 24–20 at H −4.5 → A covers)", recs[1].result==="win");
   ok("games not yet 4 h past kickoff, or not final, stay open", !recs[2].graded&&!recs[3].graded);
   ok("already-graded calls are never touched and each game is fetched once", recs[4].result==="loss"&&calls.length===2&&o.graded.length===2, calls.join(" "));
 })();
