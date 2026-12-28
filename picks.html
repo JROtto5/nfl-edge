@@ -27,6 +27,7 @@ a{color:var(--blue)}
 </style></head><body>
 <h1>🎯 Edge Picks</h1>
 <div class="sub" id="upd">loading…</div>
+<div style="font-size:12.5px;line-height:1.5;color:var(--dim);border:1px solid var(--line,#ffffff1a);border-left:3px solid #7c9cff;border-radius:10px;padding:9px 12px;margin:0 0 14px">The board surfaces where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
 
 <div class="kpis">
   <div class="k"><div class="l">College · proven plays</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
@@ -50,6 +51,7 @@ a{color:var(--blue)}
 </div>
 <div class="note" style="margin:14px 2px">Full board with every signal: <a href="/">nfl-edge-kappa.vercel.app</a> · this page is reference math, nothing is placed · never bet what you can't afford to lose.</div>
 
+<script src="/verdict.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const money=x=>(x<0?"−":"+")+"$"+Math.abs(x).toFixed(0);
@@ -94,27 +96,16 @@ function chart(a,b){
     <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="#6aa8ff" font-size="13" text-anchor="end" font-weight="800">NFL ${money(B.at(-1)?.v??0)}</text>
     <text x="${P}" y="${H-6}" fill="#8a97ab" font-size="11">${new Date(t0).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text><text x="${W-P}" y="${H-6}" fill="#8a97ab" font-size="11" text-anchor="end">today</text></svg>`;
 }
-function verdict(g){
+/* The rules live in /verdict.js, shared with the app and the server's History (this page used to carry
+   its own older copy, which still staked plays the app had demoted). Totals only here; sides are on Today. */
+function pickOf(g){
   if(g.noLine) return null;
-  const m=g.model, f=g.flags, out=[];
-  if(g.lg==="cfb"){
-    if(m.conf>=58) out.push({dir:m.dir,tier:"play",why:`Fitted totals model <b>${m.conf}%</b> ${m.dir} — the strong tier (62.9 / 65.2 / 55.4% out-of-sample).`});
-    else if(m.conf>=55) out.push({dir:m.dir,tier:"lean",why:`Fitted totals model ${m.conf}% ${m.dir} — lean tier.`});
-    if(f.dogimp10){ const same=out.find(o=>o.dir==="OVER"); const why=`Underdog implied to score ~${g.dogImp} — garbage-time points in blowouts (41–20 this season).`; if(same){ same.tier="play"; same.why+=" "+why; } else out.push({dir:"OVER",tier:"play",why}); }
-    if(f.rankclash) out.forEach(o=>{ if(o.dir==="UNDER") o.why+=" Ranked vs ranked agrees (under)."; });
-  } else {
-    if(f.bothunder&&m.dir==="OVER"&&m.conf>=55) out.push({dir:"OVER",tier:"play",why:`Both teams' last game went under (→ OVER 55 / 59 / 63% the last three NFL seasons) and the model agrees at ${m.conf}%.`});
-    else if(m.conf>=58) out.push({dir:m.dir,tier:"lean",why:`NFL model ${m.conf}% ${m.dir}. The NFL model is lean-tier only (≈55% tested) and the NFL board is break-even this year.`});
-  }
-  // wind veto: 20+ mph gusts at kickoff argue UNDER — never back an OVER into it
-  if(f.windy){ const o=out.find(x=>x.dir==="OVER"); if(o) return null; out.forEach(x=>{ x.why+=` ${g.weather.gust} mph gusts forecast agree.`; }); }
-  const dirs=new Set(out.map(o=>o.dir)); if(dirs.size>1) return null;           // contested → skip
-  if(g.lg==="cfb"&&m.conf>=55&&out.length&&m.dir!==out[0].dir) return null;       // model disagrees → skip
-  return out[0]||null;
+  const v=verdict(g); if(!v.dir||(v.tier!=="play"&&v.tier!=="lean")) return null;
+  return {dir:v.dir,tier:v.tier,half:!!v.half,why:v.why.join(" ")};
 }
 function renderPicks(){
   if(!UP) return;
-  const rows=UP.games.map(g=>({g,v:verdict(g)})).filter(x=>x.v&&(FILTER==="leans"||x.v.tier==="play")&&(FILTER==="all"||FILTER==="leans"||x.g.lg===FILTER));
+  const rows=UP.games.map(g=>({g,v:pickOf(g)})).filter(x=>x.v&&(FILTER==="leans"||x.v.tier==="play")&&(FILTER==="all"||FILTER==="leans"||x.g.lg===FILTER));
   if(!rows.length){ $("picks").innerHTML=`<div class="card dim">Nothing qualifies right now — the model only speaks when it's measured to be right. ${UP.games.filter(g=>g.noLine).length} games are still waiting on lines; this re-scans every 20 minutes.</div>`; return; }
   let html="", day="";
   rows.forEach(({g,v})=>{
@@ -125,7 +116,7 @@ function renderPicks(){
     html+=`<div class="card"><div class="pick">
       <div><div class="m"><img src="${g.awayLogo||""}" alt=""> ${g.away} @ <img src="${g.homeLogo||""}" alt=""> ${g.home} · ${et(g.date)} · <span class="tag ${g.lg==="nfl"?"nfl":v.tier}">${g.lg==="nfl"?"NFL ":""}${v.tier.toUpperCase()}</span></div>
         <div class="call">${v.dir} ${g.total} <span class="dim" style="font-size:13px;font-weight:600">${price!=null?(price>0?"+":"")+price:"-110"}</span></div></div>
-      <div class="stake"><b>$${v.tier==="play"?10:5}</b><div class="dim" style="font-size:11px">model ${g.model.conf}% ${g.model.dir}</div></div>
+      <div class="stake"><b>${v.tier==="play"?"$"+(v.half?5:10):"lean"}</b><div class="dim" style="font-size:11px">model ${g.model.conf}% ${g.model.dir}</div></div>
       <div class="why">${v.why}${moved?` Opened ${g.openTotal} → now ${g.total}${good?' <span class="pos">(moved your way)</span>':""}.`:""} Scoring: ${g.away} ${g.form.away.ppg} for / ${g.form.away.pa} against, ${g.home} ${g.form.home.ppg} / ${g.form.home.pa}.</div>
     </div></div>`;
   });

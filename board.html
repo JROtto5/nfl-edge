@@ -58,6 +58,7 @@ header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--
 .live .d{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.3}}
 .tbtn{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px}
+a.tbtn{color:var(--ink)}   /* header links were browser-default blue, unreadable on the dark header */
 .tbtn:hover{border-color:var(--amber)}
 
 .bar{max-width:1360px;margin:0 auto;padding:0 18px 11px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -406,6 +407,7 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
 </nav>
 
 <main>
+  <div class="note" id="honest" style="border-left-color:var(--blue,#5aa0ff)">The board surfaces where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
   <details class="note intro" id="introNote"><summary><b>How to read this</b></summary><div style="margin-top:8px">Each card leads with <b>the call</b>: bet this side, this much, or no bet. A call only appears when a play is <b>STRONG</b> — hard evidence (a QB ruled out, real line movement, a live pace gap, 25+ mph gusts backed by a second signal) or several weighted signals agreeing. Leans are shown as chips so you can see what's brewing, but they are never a bet. Stakes are quarter-Kelly on your bankroll. Reference only — nothing here places a bet, and never bet what you can't afford to lose.</div></details>
   <div id="feedWarn" class="feedwarn" hidden></div>
   <div id="board"><div class="empty"><span class="spin"></span> Loading this week's slate…</div></div>
