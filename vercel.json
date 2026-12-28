@@ -44,6 +44,9 @@
     },
     "api/td.js": {
       "maxDuration": 60
+    },
+    "api/markets.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
