@@ -221,6 +221,8 @@ function render(){
   $("pmOut").innerHTML=`<div class="pm-res">${r.books.map(b=>b.d?`<div class="pm-bk"><span>${b.bk==="DK"?"DraftKings":"FanDuel"}</span><b>${amer(b.d)}</b><small>${W.pays(b.d)} · ${W.bookChance(1/b.d)}</small><em class="${r.p*b.d-1>=0?"pos":"neg"}">${W.ev(r.p*b.d-1)}</em></div>`
       :`<div class="pm-bk off"><span>${b.bk==="DK"?"DraftKings":"FanDuel"}</span><b>—</b><small>${W.missing(b.miss.map(m=>m.lab))}</small></div>`).join("")}</div>
     <div class="kv pm-kv"><div>${W.ourChance}</div><div>${(r.p*100).toFixed(1)}%</div><div>${W.fairOdds}</div><div>${amer(fair)}</div><div>${W.loseRate}</div><div>${Math.round((1-r.p)*10)} ${W.inTen}</div></div>
+    ${(()=>{ const rules=[...new Set(chosen.map(l=>l.rule).filter(Boolean))]; return `<p class="dim pm-bt">${W.rates(rules.map(k=>`${esc(RULES[k]||k)} ${RULE_RATE[k].w}–${RULE_RATE[k].l} (since Sep 27: ${RULE_RATE[k].fw}–${RULE_RATE[k].fl})`).concat(chosen.some(l=>l.kind==="td")?[W.tdRate]:[]))}</p>`; })()}
+    ${chosen.filter(l=>l.rule).some((l,i,a)=>a.findIndex(x=>x.rule===l.rule)!==i)?`<p class="pm-warn">${W.sameRule}</p>`:""}
     ${r.sgp?`<p class="pm-warn">${W.sgp(amer(fair))}</p>`:""}
     <p class="pm-warn">${W.variance}</p>`;
 }
