@@ -34,20 +34,22 @@
   ],
   "shortcuts": [
     {
-      "name": "Tonight",
-      "url": "/#tonight"
-    },
-    {
       "name": "Plays",
+      "short_name": "Plays",
+      "description": "Every play coming up",
       "url": "/#plays"
     },
     {
       "name": "Results",
-      "url": "/#hist"
+      "short_name": "Results",
+      "description": "Graded plays and the season record",
+      "url": "/#results"
     },
     {
-      "name": "TD scorers",
-      "url": "/#td"
+      "name": "Parlay maker",
+      "short_name": "Parlay",
+      "description": "2–4 plays on one ticket",
+      "url": "/#parlay"
     }
   ]
 }
