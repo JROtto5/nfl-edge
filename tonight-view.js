@@ -32,7 +32,8 @@ function mkRow(o){
   const ev=p!=null?p*dec(best.price)-1:null;
   return {...o,best,mf,p,ev,fair:p!=null?fairAm(p):null,books:q.length};
 }
-function gameRows(m){
+function gameRows(m){ const out=gameRowsRaw(m); if(m.state==="in") out.rows.forEach(r=>{ r.live=true; r.p=null; r.ev=null; r.fair=null; r.why=null; }); return out; }
+function gameRowsRaw(m){
   const U=up(), g=((U&&U.games)||[]).find(x=>x.id===m.id)||null;
   const v=g&&!g.noLine?verdict(g):null, plays=g&&!g.noLine?playsOf(g):[];
   const rows=[], dk=m.dk||{}, fd=m.fd||{}, matchup=`${m.away} @ ${m.home}`;
@@ -75,9 +76,10 @@ function gameRows(m){
     rows.push(mkRow({...base,mkt:"prop",sel:`${pr.player} ${side.toLowerCase()} ${pr.line} ${pr.stat.toLowerCase()}`,player:pr.player,quotes:[{book:"FD",line:pr.line,price:side==="Over"?pr.over:pr.under,other:side==="Over"?pr.under:pr.over}],tier:"none",p:null,noModel:true})); }); });
   return {g,v,rows:rows.filter(Boolean)};
 }
+const mnfOf=m=>{ const k=new Date(m.date); return m.lg==="nfl"&&k.getUTCDay()===2&&k.getUTCHours()<6; };
 const TIER_RANK={staked:0,paper:1,lean:2,watch:3,none:4};
 const tierLab=r=>W.tier[r.noModel?"nomodel":r.tier];
-const edgeTxt=r=>r.untested?W.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%";
+const edgeTxt=r=>r.live?"—":r.untested?W.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%";
 const bookTxt=r=>r.books>1?`${r.best.book} ${amer(r.best.price)} <span class="dim">· ${r.quotes.filter(q=>q!==r.best).map(q=>`${q.book} ${amer(q.price)}`).join(" ")}</span>`:`${r.best.book} ${amer(r.best.price)} <span class="dim">· ${W.oneBook}</span>`;
 function rowHtml(r){
   const no=r.tier==="none"||r.noModel;
@@ -85,7 +87,7 @@ function rowHtml(r){
     <div class="tn-sel"><b>${esc(r.sel)}</b><small>${W.mktName[r.mkt]} · ${esc(r.matchup)}</small></div>
     <div class="tn-px">${bookTxt(r)}</div>
     <div class="tn-n"><span><i>${W.ours}</i>${r.untested?"—":pct(r.p)}</span><span><i>${W.fair}</i>${r.untested||r.fair==null?"—":amer(r.fair)}</span><span class="${r.ev>0&&!no?"pos":r.ev<0&&!no?"neg":"dim"}"><i>${W.edge}</i>${edgeTxt(r)}</span></div>
-    <div class="tn-tier"><span class="badge b-${r.noModel?"nomodel":r.tier}">${tierLab(r)}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}</div>
+    <div class="tn-tier"><span class="badge b-${r.live?"live":r.noModel?"nomodel":r.tier}">${r.live?W.liveTier:tierLab(r)}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}</div>
     ${r.why?`<div class="tn-why">${esc(r.why).replace(/&lt;\/?b&gt;/g,"")}</div>`:""}
   </div>`; }
 /* price snapshots we logged (only changes are kept): [total, over, under, home spread, home odds, away odds, home ML, away ML] */
@@ -126,7 +128,8 @@ function render(){
   const all=G.map(m=>({m,...gameRows(m)}));
   const rows=all.flatMap(x=>x.rows).filter(pass);
   // best bets: every staked / paper bet across all games, by edge; then the honest "no edge" list
-  const bets=rows.filter(r=>(r.tier==="staked"||r.tier==="paper")&&!r.untested).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9));
+  const todayIds=new Set(MK.games.filter(m=>etDay(m.date)===etDay(Date.now())&&m.state==="pre").map(m=>m.id));
+  const bets=rows.filter(r=>r.tier==="staked"&&!r.untested&&todayIds.has(r.gid)).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9));
   $("tnBest").innerHTML=bets.length?bets.map(rowHtml).join(""):`<div class="empty"><b>${W.noBets}</b>${W.noBetsWhy}</div>`;
   $("tnBestN").textContent=bets.length;
   // the headline answer for each NFL game today (MNF on a Monday): what we'd do in each market, in one card
@@ -136,7 +139,10 @@ function render(){
       const t=r.noModel||(k==="ml"&&r.tier==="none")?"nomodel":r.tier; return `<div class="tn-hl"><span>${W.mktName[k]}</span><b>${t==="none"?W.heroNone(k,g):esc(r.sel)} <em>${amer(r.best.price)} ${r.best.book}</em></b><span class="badge b-${t}">${W.tier[t]}</span></div>`; };
     const kick=new Date(m.date);
     return `<div class="tn-hero"><div class="tn-ht"><div class="logos"><img src="${(g&&g.awayLogo)||""}" alt=""><img src="${(g&&g.homeLogo)||""}" alt=""></div><div><b>${esc((g&&g.awayName)||m.away)} @ ${esc((g&&g.homeName)||m.home)}</b><small>${m.state==="in"?W.liveNote:kick.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${W.heroSub}</small></div></div>
+      ${(()=>{ const st=R.filter(x=>x.tier==="staked"&&!x.untested).sort((a,b)=>(b.ev??-9)-(a.ev??-9)), ln=R.filter(x=>x.tier==="lean")[0];
+        return `<p class="tn-sum">${st.length?W.sumStaked(st.map(x=>`${esc(x.sel)} ${amer(x.best.price)} ${x.best.book}`).join(" · ")):W.sumNone(mnfOf(m)?"MNF":esc(m.away+" @ "+m.home),ln?`${esc(ln.sel)} ${amer(ln.best.price)} ${ln.best.book}`:null)}</p>`; })()}
       ${["spread","total","ml","td"].map(line).join("")}<p class="tn-hn">${W.heroNote}</p></div>`; }).join("");
+  $("tnHero").classList.toggle("two",heroes.length>1);
   $("tnGames").innerHTML=all.map(({m,g,v,rows:R})=>{ const r=R.filter(pass); if(!r.length&&(F.q||F.mkt!=="all"||F.tier!=="all")) return "";
     const live=m.state==="in", kick=new Date(m.date), tonight=etDay(m.date)===etDay(Date.now());
     const mnf=m.lg==="nfl"&&kick.getUTCDay()===2&&kick.getUTCHours()<6;  // Monday night ET = Tuesday early UTC
@@ -152,7 +158,8 @@ function render(){
       ${ord.length>6?`<button class="tn-more" data-tg="${m.id}">${OPEN.has(m.id)?W.less:W.more(ord.length-6)}</button>`:""}</div>
       ${OPEN.has(m.id)?depthHtml(m,g,v):`<button class="tn-more" data-tg="${m.id}">${W.depth}</button>`}
     </article>`; }).join("")||`<div class="empty"><b>${W.noGames}</b>${W.noGamesWhy}</div>`;
-  $("tnUpd").textContent=W.updated(new Date(MK.generatedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),MK.fanduel);
+  $("tnUpd").textContent=W.books(MK.fanduel);
+  if(!$("vTonight").hidden) $("upd").textContent=WORDS.updatedAt(new Date(MK.generatedAt));
 }
 async function load(){
   try{
