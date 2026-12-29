@@ -164,7 +164,7 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 /* Tonight */
 .pm summary>span:first-child{min-width:0}.pm-in{padding:0 var(--sp-3) var(--sp-3)}
 .pm-warn{font:600 var(--fs-2)/1.5 var(--display);color:var(--dim);background:color-mix(in srgb,var(--live) 9%,transparent);border:1px solid color-mix(in srgb,var(--live) 30%,transparent);border-radius:var(--r-1);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}.pm-warn b{color:var(--ink)}
-#pmLegs{display:grid;gap:6px;margin-bottom:var(--sp-3)}@media (min-width:1024px){#pmLegs{grid-template-columns:1fr 1fr}}
+#pmLegs{display:grid;gap:6px;margin:var(--sp-3) 0}#pmOut>p.dim:only-child{font:700 var(--fs-3) var(--display);margin:0}@media (min-width:1024px){#pmLegs{grid-template-columns:1fr 1fr}}
 .pm-leg{display:flex;gap:var(--sp-3);align-items:center;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--edge);border-radius:var(--r-1);padding:10px var(--sp-3);cursor:pointer}
 .pm-leg.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}.pm-leg:disabled{opacity:.45;cursor:not-allowed}
 .pm-ck{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font:900 var(--fs-3) var(--display);background:var(--surface);border:1px solid var(--edge2)}.pm-leg.on .pm-ck{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -246,7 +246,7 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
   <div id="tnBest"><div class="skel"></div></div>
   <details class="math tn-legend"><summary data-w="tnLegendT"></summary><p class="dim" data-w="tnLegend"></p></details>
   <details class="fold pm" id="pm"><summary><span data-w="pmTitle"></span> <span class="n" id="pmN">0</span></summary>
-    <div class="pm-in"><p class="pm-warn" data-w="pmLead"></p><div id="pmLegs"></div><div id="pmOut"></div><p class="dim pm-bt" data-w="pmBack"></p></div></details>
+    <div class="pm-in"><p class="pm-warn" data-w="pmLead"></p><div id="pmOut" aria-live="polite"></div><div id="pmLegs"></div><p class="dim pm-bt" data-w="pmBack"></p></div></details>
   <div class="sect" data-w="tnGamesT"></div>
   <div id="tnGames"><div class="skel"></div><div class="skel"></div></div>
   <div class="foot" data-w="tnFoot"></div>
@@ -337,7 +337,7 @@ const WORDS={
   tnLegend:"<b>Chance</b> is our number. It is measured only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
   tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
   pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">plays only · higher variance</small>",
-  pmLead:"<b>Higher variance.</b> A parlay doesn't create an edge. It multiplies whatever edge the legs have, and that includes none. Only staked legs, only prices we actually have, 2–4 legs, one book per ticket.",
+  pmLead:"<b>Higher variance.</b> A parlay doesn't create an edge. It multiplies whatever edge the legs have, and that includes none. Only plays (staked legs), only prices we actually have, 2–4 legs, one book per ticket.",
   pmBack:"Back-test (reports/parlay): staked plays at their real posted prices, all 2–4-leg combinations on the same day, different games. Since the rules were set (Sep 28, 26 betting days) singles returned +4.5%, but the 90% range is −14% to +21%, so there's no proven edge. 2-leg tickets: median +17%, range −33% to +84%. 3-leg: −41% to +313%. 4-leg: −55% to +736%. Those ranges are the variance, not a promise. Same-day legs from different games were close to independent: pairs hit together 34.2% of the time vs 34.4% expected.",
   pm:{ ours:TN.chance, tdLeg:"NFL TD play", full:"4 legs max", clashSame:"same game: only a TD + its game's total can share a ticket",
     noLegs:"No staked legs right now", noLegsWhy:"The maker only uses plays a measured rule stakes. Paper plays and leans are left out.",
