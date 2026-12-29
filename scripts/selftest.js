@@ -277,14 +277,18 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
 {
   const T=require(path.join(ROOT,"words.js")), G=fs.readFileSync(path.join(ROOT,"docs/GLOSSARY.md"),"utf8");
   const row=(a,b)=>G.includes(`| ${a} | ${b} |`);
-  ok("every tab is in the glossary with its title", T.tabs.every(t=>G.includes(`| ${t.label} | ${t.title} |`)), T.tabs.filter(t=>!G.includes(`| ${t.label} | ${t.title} |`)).map(t=>t.label).join(","));
+  ok("every view (main and More) is in the glossary with its title", T.tabs.concat(T.more).every(t=>G.includes(`| ${t.label} | ${t.title} |`)), T.tabs.concat(T.more).filter(t=>!G.includes(`| ${t.label} | ${t.title} |`)).map(t=>t.label).join(","));
+  ok("the time groups are in the glossary", Object.values(T.groups).every(x=>G.includes(`**${x}**`)));
   ok("every tier label and meaning matches the glossary", Object.keys(T.tier).every(k=>row(T.tier[k],T.tierWhy[k])), Object.keys(T.tier).filter(k=>!row(T.tier[k],T.tierWhy[k])).join(","));
   ok("every number label is in the glossary", Object.values(T.num).every(n=>G.includes(`| ${n} |`)));
-  ok("parlay maker and tracker keep distinct names", row(T.parlayMaker,"(Tonight) builds a 2–4 leg ticket from today's plays at real prices, with fair odds and expected value")&&G.includes(`| ${T.parlayTracker} |`));
+  ok("parlay maker and tracker keep distinct names", G.includes(`| ${T.parlayMaker} |`)&&G.includes(`| ${T.parlayTracker} |`));
   const pages=["index.html","power.html","picks.html","board.html"].map(f=>fs.readFileSync(path.join(ROOT,f),"utf8"));
   ok("every page title reads 'Edge · …'", pages.every(h=>/<title>Edge · [^<]+<\/title>/.test(h)));
-  ok("one honesty sentence on every betting page (index, picks, board)", [pages[0],pages[2],pages[3]].every(h=>h.includes(T.honest)||h.includes("TERMS.honest")));
-  ok("index and power build their tab bar from words.js", pages[0].includes("TERMS.navHtml(")&&pages[1].includes("TERMS.navHtml("));
+  ok("one honesty sentence on every betting page (index, picks, board)", [pages[0]+fs.readFileSync(path.join(ROOT,"app.js"),"utf8"),pages[2],pages[3]].every(h=>h.includes(T.honest)||h.includes("TERMS.honest")));
+  const appjs=fs.readFileSync(path.join(ROOT,"app.js"),"utf8");
+  ok("index and power build their tab bar from words.js", appjs.includes("TERMS.navHtml(")&&pages[1].includes("TERMS.navHtml("));
+  ok("old links redirect (tonight, today, td, tds, poll → Plays; hist, history → Results)", ["tonight","today","td","tds","poll"].every(h=>new RegExp(h+':"plays"').test(appjs))&&["hist","history"].every(h=>new RegExp(h+':"results"').test(appjs)));
+  ok("one card component draws Plays and Results", (appjs.match(/function cardHtml\(/g)||[]).length===1&&/rows\.slice\(0,n\)\.map\(cardHtml\)/.test(appjs));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

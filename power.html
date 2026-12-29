@@ -74,6 +74,11 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav a{color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;text-decoration:none;white-space:nowrap}
 @media (max-width:480px){nav{gap:0;padding:3px;max-width:calc(100vw - 12px)}nav a{padding:0 9px;font-size:12.5px}}
 nav a.on{background:var(--ink);color:var(--on-ink)}
+nav .more-btn{border:0;background:none;color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;border-radius:99px;cursor:pointer}nav .more-btn.on{background:var(--ink);color:var(--on-ink)}
+.more-wrap{position:relative;display:flex}.more-menu{position:absolute;bottom:calc(100% + 10px);right:0;min-width:240px;background:var(--glass);border:1px solid var(--edge2);border-radius:16px;padding:6px;box-shadow:0 18px 40px -16px #000a;display:grid;gap:2px}
+.more-menu a{display:block!important;padding:10px 12px!important;border-radius:12px;color:var(--ink)!important;min-height:44px}.more-menu a[aria-current],.more-menu a:hover{background:var(--glass2)}
+.more-menu b{display:block;font:800 14px var(--display)}.more-menu small{display:block;font:600 11px var(--display);color:var(--dim)}
+@media (min-width:1024px){.more-menu{bottom:auto;top:calc(100% + 10px)}}
 @media (max-width:380px){.det{padding-left:14px}.mv{width:24px}}
 @media (min-width:1024px){nav{top:10px;bottom:auto;box-shadow:0 8px 24px -14px #0007}body{padding-bottom:32px!important}header{min-height:54px}}
 @media (min-width:1024px){body{max-width:1120px;padding-left:32px;padding-right:32px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:28px;align-items:start}
@@ -113,7 +118,7 @@ nav a.on{background:var(--ink);color:var(--on-ink)}
 <script src="/words.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-$("nav").innerHTML=TERMS.navHtml("poll");
+$("nav").innerHTML=TERMS.navHtml("poll"); TERMS.wireNav($("nav"));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1);
 let D=null, LG=(()=>{ try{ return localStorage.getItem("edge-poll-lg")||"cfb"; }catch(e){ return "cfb"; } })();
@@ -150,7 +155,7 @@ function render(){
   $("more").innerHTML=rest.length?`<details class="fold"><summary>${LG==="cfb"?"Next 15 · also receiving votes":"Ranks 6–32 · the rest of the league"}</summary><div class="list">${rest.map(t=>row(t,L,lo,hi)).join("")}</div></details>`:"";
   const ago=Math.max(0,Math.round((Date.now()-new Date(D.generatedAt))/6e4));
   $("upd").textContent=ago<1?"just now":`${ago}m ago`;
-  $("foot").innerHTML=`${L.games} games · ${L.marketRows} betting lines · home field fitted at ${L.hfa} pts · <a href="/#plays">this week's plays</a>`;
+  $("foot").innerHTML=`${L.games} games · ${L.marketRows} betting lines · home field fitted at ${L.hfa} pts · <a href="/#plays">Plays</a>`;
 }
 document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{ LG=b.dataset.lg; try{ localStorage.setItem("edge-poll-lg",LG); }catch(e){} render(); window.scrollTo({top:0,behavior:"smooth"}); });
 async function load(){ let d=null;
