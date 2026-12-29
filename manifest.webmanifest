@@ -1,7 +1,7 @@
 {
   "name": "Edge",
   "short_name": "Edge",
-  "description": "Live NFL & college football betting edges \u2014 weather, injuries, line movement and market gaps, updating on their own.",
+  "description": "Live NFL & college football betting edges — weather, injuries, line movement and market gaps, updating on their own.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -30,6 +30,24 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tonight",
+      "url": "/#tonight"
+    },
+    {
+      "name": "Plays",
+      "url": "/#plays"
+    },
+    {
+      "name": "Results",
+      "url": "/#hist"
+    },
+    {
+      "name": "TD scorers",
+      "url": "/#td"
     }
   ]
 }

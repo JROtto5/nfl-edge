@@ -273,6 +273,20 @@ console.log("\n— postseason rules (reports/postseason/RESULTS.md) —");
   ok("bowl: the FCS-favorite side rule never fires", V.playsOf(bowl({spread:-24,flags:{...base().flags,unrfavfcs:true}})).length===0);
 }
 
+console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via words.js) —");
+{
+  const T=require(path.join(ROOT,"words.js")), G=fs.readFileSync(path.join(ROOT,"docs/GLOSSARY.md"),"utf8");
+  const row=(a,b)=>G.includes(`| ${a} | ${b} |`);
+  ok("every tab is in the glossary with its title", T.tabs.every(t=>G.includes(`| ${t.label} | ${t.title} |`)), T.tabs.filter(t=>!G.includes(`| ${t.label} | ${t.title} |`)).map(t=>t.label).join(","));
+  ok("every tier label and meaning matches the glossary", Object.keys(T.tier).every(k=>row(T.tier[k],T.tierWhy[k])), Object.keys(T.tier).filter(k=>!row(T.tier[k],T.tierWhy[k])).join(","));
+  ok("every number label is in the glossary", Object.values(T.num).every(n=>G.includes(`| ${n} |`)));
+  ok("parlay maker and tracker keep distinct names", row(T.parlayMaker,"(Tonight) builds a 2–4 leg ticket from today's plays at real prices, with fair odds and expected value")&&G.includes(`| ${T.parlayTracker} |`));
+  const pages=["index.html","power.html","picks.html","board.html"].map(f=>fs.readFileSync(path.join(ROOT,f),"utf8"));
+  ok("every page title reads 'Edge · …'", pages.every(h=>/<title>Edge · [^<]+<\/title>/.test(h)));
+  ok("one honesty sentence on every betting page (index, picks, board)", [pages[0],pages[2],pages[3]].every(h=>h.includes(T.honest)||h.includes("TERMS.honest")));
+  ok("index and power build their tab bar from words.js", pages[0].includes("TERMS.navHtml(")&&pages[1].includes("TERMS.navHtml("));
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });

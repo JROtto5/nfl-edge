@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edge</title><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<title>Edge · Plays</title><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -136,9 +136,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 /* bottom nav (a frame) */
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:99px;z-index:20;
   background:var(--frame);border:1px solid var(--edge2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 34px -14px #0009}
-nav button{border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:11px 20px;border-radius:99px;cursor:pointer}
-@media (max-width:480px){nav{gap:0;padding:4px;max-width:calc(100vw - 16px)}nav button{padding:10px 12px;font-size:var(--fs-2)}}
-nav button.on{background:var(--ink);color:var(--bg)}
+nav button,nav a{border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;cursor:pointer;text-decoration:none;white-space:nowrap}
+@media (max-width:480px){nav{gap:0;padding:3px;max-width:calc(100vw - 12px)}nav button,nav a{padding:0 9px;font-size:var(--fs-2)}}
+nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:var(--r-2);background:var(--surface);border:1px solid var(--edge);margin-bottom:var(--sp-3)}
 .seg button{flex:1;border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:10px 8px;border-radius:12px;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg)}.seg em{font-style:normal;font-family:var(--mono);opacity:.6;margin-left:4px}
@@ -224,7 +224,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
 <div class="honest" id="honest"><span id="honestTxt" data-w="honest"></span></div>
 
 <section id="vTonight" hidden>
-  <div class="tn-head"><div><div class="sect" style="margin:0" data-w="tnTitle"></div><div class="dim tn-upd" id="tnUpd"></div></div></div>
+  <div class="tn-head"><div class="dim tn-upd" id="tnUpd"></div></div>
   <div class="tn-tools">
     <input id="tnQ" type="search" autocomplete="off" spellcheck="false" data-ph="tnSearch">
     <div class="tn-chips" id="tnMkt"></div>
@@ -292,19 +292,22 @@ nav button.on{background:var(--ink);color:var(--bg)}
   <div class="foot" id="tdFoot"></div>
 </section>
 
-<nav><button data-v="tonight">Tonight</button><button data-v="board" class="on">Today</button><button data-v="hist">History</button><button data-v="td">TDs</button><button data-v="poll" onclick="location.href='/power'">Poll</button></nav>
+<nav id="nav" aria-label="Sections"></nav>
 
+<script src="/words.js"></script>
 <script src="/verdict.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+$("nav").innerHTML=TERMS.navHtml("board",true);
+const TAB=Object.fromEntries(TERMS.tabs.map(t=>[t.id,t])), TT=TERMS.tier, TN=TERMS.num;
 /* ---- one source of words for Today + History (the TDs tab keeps its own, unchanged this round) ---- */
 const WORDS={
-  subBoard:"today's plays", subHist:"season results", subTD:"touchdown scorers", loading:"loading…", offlineShort:"offline · retrying", offline:"Can't reach the server. Retrying shortly",
-  honest:"Edge shows where the line and the conditions disagree. It does not claim to beat the book.",
-  honestFwd:(rec,pl)=>`Edge shows where the line and the conditions disagree. It does not claim to beat the book: since its rules were set on Sep 27, the plays are <b>${rec}</b> (${pl}).`,
+  subBoard:TAB.board.sub, subHist:TAB.hist.sub, subTD:TAB.td.sub, loading:"loading…", offlineShort:"offline · retrying", offline:"Can't reach the server. Retrying shortly",
+  honest:TERMS.honest,
+  honestFwd:(rec,pl)=>`${TERMS.honest.replace(/\.$/,"")}: since its rules were set on Sep 27, the plays are <b>${rec}</b> (${pl}).`,
   statSeason:"season $", statRecord:"record", statPlays:"plays · 7d",
   pinned:"Strongest plays this week",
-  heroC:"Best college play", heroN:"Best NFL play", rated:"RATED", measured:"HIT RATE", hitShort:"hit rate", leanTag:"LEAN", ratedShort:"rated", ratedChip:c=>`rated ${c}%`,
+  heroC:"Best college play", heroN:"Best NFL play", rated:"MODEL", measured:TN.chance.toUpperCase(), hitShort:TN.chance, leanTag:TT.lean.toUpperCase(), ratedShort:TN.model, ratedChip:c=>`${TN.model} ${c}%`,
   dayPlays:l=>l==="Today"?"Today's plays":`${l} plays`,
   noPlays:"<b>No plays yet</b>A game only gets a play when a measured rule says the line is off. Lines are still posting, so check back.",
   leans:"Leans <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">shown, not staked</small>", others:"Every other game", noneNow:"None right now.",
@@ -317,37 +320,37 @@ const WORDS={
   noGraded:"No graded plays yet.", postseason:"Postseason", playoffs:"Playoffs",
   phaseBowls:(n,c)=>`${n} bowl${n>1?"s":""} to play${c?` · ${c} CFP`:""}: college model calls are leans, nothing new staked`,
   phaseNflPost:r=>`NFL ${r}: staked totals need the model at 60%+`, phase18:"NFL week 18: nothing staked (rest risk)", updatedAt:d=>"updated "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),
-  subTonight:"tonight's markets", tnTitle:"Tonight · every market we can price", tnSearch:"Search a team or player",
-  tnBestT:"Staked bets today", tnLegendT:"How to read ours · fair · edge ▾", tnGamesT:"Every game · every market",
-  tnLegend:"<b>Ours</b> is a measured number only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
+  subTonight:TAB.tonight.sub, tnSearch:"Search a team or player",
+  tnBestT:"Plays today", tnLegendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge}`, tnGamesT:"Every game · every market",
+  tnLegend:"<b>Chance</b> is our number. It is measured only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
   tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
-  pmTitle:"Parlay maker <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">staked legs only · higher variance</small>",
+  pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">staked legs only · higher variance</small>",
   pmLead:"<b>Higher variance.</b> A parlay doesn't create an edge. It multiplies whatever edge the legs have, and that includes none. Only staked legs, only prices we actually have, 2–4 legs, one book per ticket.",
   pmBack:"Back-test (reports/parlay): staked plays at their real posted prices, all 2–4-leg combinations on the same day, different games. Since the rules were set (Sep 28, 26 betting days) singles returned +4.5%, but the 90% range is −14% to +21%, so there's no proven edge. 2-leg tickets: median +17%, range −33% to +84%. 3-leg: −41% to +313%. 4-leg: −55% to +736%. Those ranges are the variance, not a promise. Same-day legs from different games were close to independent: pairs hit together 34.2% of the time vs 34.4% expected.",
-  pm:{ ours:"ours", tdLeg:"NFL TD play", full:"4 legs max", clashSame:"same game: only a TD + its game's total can share a ticket",
+  pm:{ ours:TN.chance, tdLeg:"NFL TD play", full:"4 legs max", clashSame:"same game: only a TD + its game's total can share a ticket",
     noLegs:"No staked legs right now", noLegsWhy:"The maker only uses plays a measured rule stakes. Paper plays and leans are left out.",
     pick:n=>n?"Add at least one more leg.":"Tap 2–4 legs.", pays:d=>`$10 pays $${(10*d).toFixed(2)}`, bookChance:p=>`book says ${(p*100).toFixed(1)}%`,
     ev:x=>`${x>=0?"+":"−"}${Math.abs(x*100).toFixed(1)}% expected`, missing:L=>`no price we have for: ${L.map(x=>String(x).replace(/[<>&]/g,"")).join(", ")} (FanDuel is loaded for games in the next 30 hours)`,
     ourChance:"Our chance all legs hit", fairOdds:"Fair price at our chance", loseRate:"You lose this ticket about", inTen:"times in 10",
     sgp:f=>`<b>Same-game parlay.</b> A TD and its game's total move together. On 255 graded NFL TD plays the scorer hit 32.4% when the game went OVER and 23.0% UNDER, and our chance above includes that. The book knows this too: its same-game parlay price will be shorter than the product shown here, which you'd only get on a regular parlay, and books don't allow same-game legs there. Only bet it if the book's SGP price is longer than ${f} (our fair price).`,
     variance:"Every leg has to win. Small stakes only. Nothing here is a bet placed.",
-    rates:L=>`“Ours” per leg comes from: ${L.join(" · ")}. Each rate is pulled toward 50%, because 2023–25 is in-sample for the model. If the legs are weaker than that, the expected number above is too high.`,
+    rates:L=>`“Chance” per leg comes from: ${L.join(" · ")}. Each rate is pulled toward 50%, because 2023–25 is in-sample for the model. If the legs are weaker than that, the expected number above is too high.`,
     tdRate:"NFL TD plays: the TD model's chance (since 11-14 it ran slightly low: shown 29.7%, hit 34.8%)",
     sameRule:"<b>Same rule, same week.</b> These legs share one rule, so they win and lose more as a block. Pairs from the same rule in the same NFL week hit together 42.2% vs 40.3% if independent (256 pairs), and whole weeks swing: 7–0 one week, 1–4 another. Our chance above doesn't add that link, which leaves it about right on average but hides how lumpy the results are." },
   tn:{
     all:"All", allTiers:"Every tier", noPrice:"no price yet", heroSub:"our call, market by market",
     heroNone:(k,g)=>k==="total"&&g&&g.model?`No edge · model ${g.model.conf}% ${g.model.dir}, under our bar`:k==="ml"?"No model for moneylines":k==="td"?"No TD play · best price":"No edge · best price",
-    heroNote:"Tap a market below for every price. Staked = a measured rule fires; Lean = shown, not staked; No edge = the book's price looks fair to us.", mnf:"MNF", college:"College", tonight:"Today", liveNote:"In progress · prices are live", nStaked:n=>`${n} staked`, nPaper:n=>`${n} paper`,
+    heroNote:`Tap a market below for every price. ${TT.staked} = ${TERMS.tierWhy.staked}; ${TT.lean} = ${TERMS.tierWhy.lean}; ${TT.none} = ${TERMS.tierWhy.none}.`, mnf:"MNF", college:"College", tonight:"Today", liveNote:"In progress · prices are live", nStaked:n=>`${n} play${n>1?"s":""}`, nPaper:n=>`${n} paper`,
     mktName:{spread:"Spread",total:"Total",ml:"Moneyline",td:"TD scorer",prop:"Player prop"},
-    tier:{staked:"Staked",paper:"Paper ($0)",lean:"Lean",watch:"Watch",none:"No edge",nomodel:"No model"},
-    ours:"ours", fair:"fair", edge:"edge", oneBook:"1 book", untested:"untested",
-    whyRule:r=>`${RULES[r]||r}: ${RULE_RATE[r]?`${RULE_RATE[r].w}–${RULE_RATE[r].l} graded 2023–26 (${RULE_RATE[r].fw}–${RULE_RATE[r].fl} since Sep 27). Ours is that rate pulled toward 50%, because 2023–25 is in-sample for the model.`:"no graded record yet."}`,
+    tier:TT,
+    ours:TN.chance, fair:TN.fair, edge:TN.edge, oneBook:"1 book", untested:"untested",
+    whyRule:r=>`${RULES[r]||r}: ${RULE_RATE[r]?`${RULE_RATE[r].w}–${RULE_RATE[r].l} graded 2023–26 (${RULE_RATE[r].fw}–${RULE_RATE[r].fl} since Sep 27). Chance is that rate pulled toward 50%, because 2023–25 is in-sample for the model.`:"no graded record yet."}`,
     whyLean:t=>`Lean, not staked. ${String(t||"").replace(/<[^>]+>/g,"")}`,
     whyWatch:"Watch: the TD model is more than 12 points above FanDuel's price. Gaps that big have lost money (the book usually knows something), so it isn't a play.",
     whyNone:(p,n)=>`No edge we can measure. Best price here is ${p}${n>1?" (the better of two books)":" (one book only)"}.`,
-    whyNoModel:p=>`No model for this prop. FanDuel ${p}; ours is FanDuel's own no-vig number.`,
-    noBets:"No staked bets today", noBetsWhy:"Nothing in today's games clears a measured rule. Leans and every price are in the game cards below. Later games (and paper plays) are there too.",
-    liveTier:"Live · not rated", sumStaked:t=>`Staked: ${t}`, sumNone:(g,l)=>`No staked bet on ${g} tonight${l?`; best lean: ${l}`:""}.`, books:fd=>`DraftKings + FanDuel${fd&&Object.values(fd).includes("unavailable")?" (FanDuel partly unavailable)":""} · live games are shown, not rated`,
+    whyNoModel:p=>`No model for this prop. FanDuel ${p}; chance is FanDuel's own no-vig number.`,
+    noBets:"No plays today", noBetsWhy:"Nothing in today's games clears a measured rule. Leans, paper plays and every price are in the game cards below.",
+    liveTier:TT.live, sumStaked:t=>`${TT.staked}: ${t}`, sumNone:(g,l)=>`No play on ${g} tonight${l?`; best lean: ${l}`:""}.`, books:fd=>`DraftKings + FanDuel${fd&&Object.values(fd).includes("unavailable")?" (FanDuel partly unavailable)":""} · live games are shown, not rated`,
     noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.",
     more:n=>`Show ${n} more markets ▾`, less:"Show fewer ▴", depth:"Lines, model, weather, injuries ▾",
     dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only so far. Every price change is now logged, so history fills in from here.", logged:n=>`Prices we logged (${n} changes, newest first)`, loggedNote:h=>`Total · ${h} spread · ${h} moneyline at each change. Logged every few minutes from Dec 28.`,
@@ -515,7 +518,7 @@ async function loadHistory(){
 let rz=0; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(!$("vHist").hidden&&LOG) LOG.then(d=>{ $("chart").innerHTML=chartSvg(d.plays||[]); }).catch(()=>{}); },150); });
 function setView(v){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
   $("vBoard").hidden=v!=="board"; $("vHist").hidden=v!=="hist"; $("vTD").hidden=v!=="td"; $("vTonight").hidden=v!=="tonight"; $("honest").hidden=v==="td";
-  $("sub").textContent={board:WORDS.subBoard,hist:WORDS.subHist,td:WORDS.subTD,tonight:WORDS.subTonight}[v]; window.scrollTo({top:0});
+  $("sub").textContent=TAB[v].sub; document.title=TERMS.pageTitle(TAB[v].title); window.scrollTo({top:0});
   if(history.replaceState) history.replaceState(null,"",v==="board"?location.pathname+location.search:"#"+v);
   if(v==="hist") loadHistory(); if(v==="td") loadTD(); if(v==="tonight"&&window.Tonight) Tonight.load(); }
 document.querySelectorAll("nav button[data-v=board],nav button[data-v=hist],nav button[data-v=td],nav button[data-v=tonight]").forEach(b=>b.onclick=()=>{ window.__userNav=1; setView(b.dataset.v); });
@@ -591,10 +594,10 @@ loadUp(); strip(); setInterval(()=>{ loadUp(); LOG=null; strip(); if(!$("vTD").h
 function TN_BOOT(){
   const tn=WORDS.tn, chips=(id,k,list)=>{ $(id).innerHTML=list.map(([v,l],i)=>`<button data-k="${k}" data-v="${v}" class="${i?"":"on"}">${l}</button>`).join(""); };
   chips("tnMkt","mkt",[["all",tn.all],["spread",tn.mktName.spread],["total",tn.mktName.total],["ml",tn.mktName.ml],["td",tn.mktName.td],["prop",tn.mktName.prop]]);
-  chips("tnTier","tier",[["all",tn.allTiers],["bets",tn.tier.staked+" + "+tn.tier.paper],["lean",tn.tier.lean],["watch",tn.tier.watch],["noedge",tn.tier.none]]);
+  chips("tnTier","tier",[["all",tn.allTiers],["bets",TT.staked+"s + paper"],["lean",tn.tier.lean],["watch",tn.tier.watch],["noedge",tn.tier.none]]);
   $("tnQ").placeholder=WORDS.tnSearch;
   const h=location.hash.slice(1);
-  if(["hist","td","tonight"].includes(h)) setView(h);
+  if(["hist","td","tonight"].includes(h)) setView(h); else if(h==="plays") setView("board");
   else if(!h&&!$("vBoard").hidden) fetch("/api/markets").then(r=>r.json()).then(d=>{ const et=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
     if((d.games||[]).some(g=>g.lg==="nfl"&&et(g.date)===et(Date.now()))&&!$("vBoard").hidden&&!location.hash&&!window.__userNav) setView("tonight"); }).catch(()=>{});
 }
