@@ -81,10 +81,10 @@ const TIER_RANK={staked:0,paper:1,lean:2,watch:3,none:4};
 const tierLab=r=>W.tier[r.noModel?"nomodel":r.tier];
 const edgeTxt=r=>r.live?"—":r.untested?W.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%";
 const bookTxt=r=>r.books>1?`${r.best.book} ${amer(r.best.price)} <span class="dim">· ${r.quotes.filter(q=>q!==r.best).map(q=>`${q.book} ${amer(q.price)}`).join(" ")}</span>`:`${r.best.book} ${amer(r.best.price)} <span class="dim">· ${W.oneBook}</span>`;
-function rowHtml(r){
-  const no=r.tier==="none"||r.noModel;
+function rowHtml(r,inGame){
+  const no=!(r.tier==="staked"||r.tier==="paper")||r.noModel;   // edge is coloured only on rows we stake or track
   return `<div class="tn-row t-${r.noModel?"nomodel":r.tier}">
-    <div class="tn-sel"><b>${esc(r.sel)}</b><small>${W.mktName[r.mkt]} · ${esc(r.matchup)}</small></div>
+    <div class="tn-sel"><b>${esc(r.sel)}</b><small>${W.mktName[r.mkt]}${inGame===true?"":" · "+esc(r.matchup)}</small></div>
     <div class="tn-px">${bookTxt(r)}</div>
     <div class="tn-n"><span><i>${W.ours}</i>${r.untested?"—":pct(r.p)}</span><span><i>${W.fair}</i>${r.untested||r.fair==null?"—":amer(r.fair)}</span><span class="${r.ev>0&&!no?"pos":r.ev<0&&!no?"neg":"dim"}"><i>${W.edge}</i>${edgeTxt(r)}</span></div>
     <div class="tn-tier"><span class="badge b-${r.live?"live":r.noModel?"nomodel":r.tier}">${r.live?W.liveTier:tierLab(r)}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}</div>
@@ -154,7 +154,7 @@ function render(){
         <small>${live?W.liveNote:`${tonight?W.tonight:kick.toLocaleDateString([], {weekday:"short"})} · ${kick.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`}${g&&g.note?" · "+esc(g.note):""} · ${m.lg==="nfl"?"NFL":W.college}</small></div>
         <div class="tn-cnt">${(()=>{ const ns=ord.filter(x=>x.tier==="staked").length, np=ord.filter(x=>x.tier==="paper").length;
           return ns||np?[ns?`<span class="badge b-staked">${W.nStaked(ns)}</span>`:"",np?`<span class="badge b-paper">${W.nPaper(np)}</span>`:""].join(" "):`<span class="badge b-none">${W.tier.none}</span>`; })()}</div></header>
-      <div class="tn-rows">${shown.map(rowHtml).join("")||`<p class="dim" style="padding:var(--sp-3)">${W.nothingFilter}</p>`}
+      <div class="tn-rows">${shown.map(r=>rowHtml(r,true)).join("")||`<p class="dim" style="padding:var(--sp-3)">${W.nothingFilter}</p>`}
       ${ord.length>6?`<button class="tn-more" data-tg="${m.id}">${OPEN.has(m.id)?W.less:W.more(ord.length-6)}</button>`:""}</div>
       ${OPEN.has(m.id)?depthHtml(m,g,v):`<button class="tn-more" data-tg="${m.id}">${W.depth}</button>`}
     </article>`; }).join("")||`<div class="empty"><b>${W.noGames}</b>${W.noGamesWhy}</div>`;

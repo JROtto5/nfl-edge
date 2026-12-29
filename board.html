@@ -322,7 +322,8 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
   .dish{width:32px;height:32px;font-size:17px}
   .win{font-size:13px}
   .live{font-size:11px;padding:5px 10px}
-  .tbtn{padding:5px 9px;font-size:12px}
+  .tbtn{padding:5px 8px;font-size:12px}
+  .hrow{gap:6px}
   .hrow{flex-wrap:wrap;row-gap:7px}
   .hrow .live{order:5;flex:1 1 100%}   /* status gets its own full-width row instead of squeezing the buttons off */
   .seg button{padding:7px 11px;font-size:12px}
@@ -349,6 +350,15 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
   .bottomnav button{font-size:11px;padding:8px 1px}
   .grid-wrap,.lines{max-width:100%}
   footer{padding:0 12px 34px}
+}
+/* touch screens: every control is at least 44 px tall (the hit area grows; the type stays the same) */
+@media (pointer:coarse){
+  .tbtn,.seg button,.chk,.bottomnav button{min-height:44px}
+  .tbtn{display:inline-flex;align-items:center}
+  .chk{padding-top:0;padding-bottom:0}
+  .whyd summary,.pwhy summary,.more summary{min-height:44px;display:flex;align-items:center;margin-top:0}
+  details.note.intro summary{min-height:44px;display:flex;align-items:center}
+  .note a{display:inline-block;padding:12px 0;margin:-12px 0}
 }
 /* very small phones */
 @media (max-width:380px){
