@@ -43,7 +43,7 @@ a{color:var(--blue)}
 <div class="seg"><button data-f="all" class="on">All</button><button data-f="cfb">College</button><button data-f="nfl">NFL</button><button data-f="leans">+ Leans</button></div>
 <div id="picks"><div class="card dim">Scanning every game with a line…</div></div>
 
-<h2>Track record by signal · $10 a bet</h2>
+<h2>Track record by signal · $10 a play</h2>
 <div class="card" style="padding:4px 8px"><table id="groups"></table></div>
 
 <h2>How picks are chosen</h2>
@@ -127,7 +127,7 @@ function renderPicks(){
   const waiting=UP.games.filter(g=>g.noLine).length;
   $("picks").innerHTML=html+(waiting?`<div class="note" style="margin:6px 2px">${waiting} upcoming games have no line posted yet — they'll appear as books open them.</div>`:"");
 }
-async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ $("picks").innerHTML='<div class="card neg">Couldn\'t reach the scanner — retrying.</div>'; } }
+async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ $("picks").innerHTML='<div class="card dim" style="text-align:center;padding:24px 16px"><b style="display:block;color:var(--ink);font-size:17px;margin-bottom:4px">The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ FILTER=b.dataset.f; document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b)); renderPicks(); }));
 const recFail=()=>{ $("upd").textContent="record didn't load · retrying"; ["kC","kN"].forEach(id=>$(id).textContent="—"); ["kCs","kNs"].forEach(id=>$(id).textContent=""); };
 loadRecord().catch(recFail); loadUpcoming(); setInterval(()=>{ loadRecord().catch(recFail); loadUpcoming(); },5*60e3);

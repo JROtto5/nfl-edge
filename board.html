@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Edge · Board</title>
 <meta name="description" content="Live NFL + college football betting edges from weather, injuries and model-vs-market gaps. Auto-updating.">
-<meta name="theme-color" content="#0a0e14">
+<meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -15,33 +15,33 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
 :root{
-  --bg:#0a0e14; --bg2:#0e141d; --panel:#121a24; --panel2:#18222e; --line:#22303f;
-  --ink:#e6edf5; --dim:#8ba0b6; --mute:#5b6f85;
-  --amber:#ffb020; --cyan:#2fd4d4; --green:#31c97a; --red:#ff5a52; --violet:#a98bff;
+  --bg:#080b12; --bg2:#0d1220; --panel:#111725; --panel2:#172033; --line:#222c40;
+  --ink:#eef2f8; --dim:#93a0b5; --mute:#66718a;
+  --amber:#ffb547; --cyan:#7c9cff; --green:#2fe39a; --red:#ff5d70; --violet:#a98bff;
   --shadow:0 12px 34px rgba(0,0,0,.5); --r:12px;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#eef1f5; --bg2:#e6ebf1; --panel:#ffffff; --panel2:#f3f6fa; --line:#d3dce7;
-    --ink:#111a24; --dim:#4d6076; --mute:#7d8fa3;
-    --amber:#b06f00; --cyan:#0f8f8f; --green:#0d8f52; --red:#c0362f; --violet:#6b4fd0;
+    --bg:#f4f6fa; --bg2:#eef1f7; --panel:#ffffff; --panel2:#f6f8fb; --line:#dfe4ee;
+    --ink:#0d1322; --dim:#556074; --mute:#7c869a;
+    --amber:#a86300; --cyan:#3554d1; --green:#0a8a57; --red:#cf2339; --violet:#6b4fd0;
     --shadow:0 12px 30px rgba(30,45,70,.13);
   }
 }
 :root[data-theme="light"]{
-  --bg:#eef1f5; --bg2:#e6ebf1; --panel:#ffffff; --panel2:#f3f6fa; --line:#d3dce7;
-  --ink:#111a24; --dim:#4d6076; --mute:#7d8fa3;
-  --amber:#b06f00; --cyan:#0f8f8f; --green:#0d8f52; --red:#c0362f; --violet:#6b4fd0;
+  --bg:#f4f6fa; --bg2:#eef1f7; --panel:#ffffff; --panel2:#f6f8fb; --line:#dfe4ee;
+  --ink:#0d1322; --dim:#556074; --mute:#7c869a;
+  --amber:#a86300; --cyan:#3554d1; --green:#0a8a57; --red:#cf2339; --violet:#6b4fd0;
   --shadow:0 12px 30px rgba(30,45,70,.13);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:"Inter Tight",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-h1,h2,h3,.disp{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.02em}
+h1,h2,h3,.disp{font-family:"Inter Tight",system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
 button{font-family:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 img{max-width:100%}
@@ -52,8 +52,8 @@ header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--
 .dish{width:38px;height:38px;border-radius:10px;background:radial-gradient(circle at 32% 28%,var(--amber),#9a5f00);display:grid;place-items:center;font-size:20px;flex:none}
 .brand h1{margin:0;font-size:25px;line-height:1;text-transform:uppercase}
 .brand .sub{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.16em;margin-top:3px}
-.win{font-family:"Barlow Condensed";font-weight:600;font-size:15px;color:var(--amber);white-space:nowrap}
-.win small{display:block;font-family:Inter;font-weight:500;font-size:10px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.win{font-family:"Inter Tight";font-weight:600;font-size:15px;color:var(--amber);white-space:nowrap}
+.win small{display:block;font-family:"Inter Tight";font-weight:500;font-size:10px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
 .live{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-size:12px;color:var(--dim);white-space:nowrap}
 .live .d{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.3}}
@@ -74,7 +74,7 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 /* min(360px,100%) is the key: on a phone the track collapses to the viewport
    instead of demanding 360px and forcing the whole page to scroll sideways. */
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
-.sech{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-family:"Barlow Condensed";font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:19px}
+.sech{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-family:"Inter Tight";font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:19px}
 .sech:first-child{margin-top:4px}
 .sech .cnt{font-family:"JetBrains Mono";font-size:12px;color:var(--mute);font-weight:500}
 .sech::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -86,10 +86,10 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 .tm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
 .tm img{width:22px;height:22px;object-fit:contain;flex:none}
 .tm .rec{font-size:11px;color:var(--mute);font-weight:400}
-.tm .rnk{font-family:"Barlow Condensed";font-weight:700;font-size:12px;color:var(--amber);flex:none}
+.tm .rnk{font-family:"Inter Tight";font-weight:700;font-size:12px;color:var(--amber);flex:none}
 .tm.fav{color:var(--amber)}
 .when{text-align:right;font-size:11.5px;color:var(--dim);white-space:nowrap}
-.when .st{font-family:"Barlow Condensed";font-weight:600;font-size:14px;color:var(--ink);text-transform:uppercase}
+.when .st{font-family:"Inter Tight";font-weight:600;font-size:14px;color:var(--ink);text-transform:uppercase}
 .when .st.livegame{color:var(--red)}
 .lines{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:9px;overflow:hidden}
 .ln{background:var(--bg2);padding:8px 6px;text-align:center}
@@ -98,14 +98,14 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 /* projected line block */
 .proj{border:1px solid color-mix(in srgb,var(--cyan) 34%,var(--line));background:color-mix(in srgb,var(--cyan) 6%,var(--bg2));border-radius:10px;padding:9px 11px}
 .projhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
-.projhead .pl{font-family:"Barlow Condensed";font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--cyan)}
+.projhead .pl{font-family:"Inter Tight";font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--cyan)}
 .pconf{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--mute)}
 .pconf.high{color:var(--green);border-color:color-mix(in srgb,var(--green) 50%,transparent)}
 .pconf.medium{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
 .projrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .pcell{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
 .pcell .pk{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.pcell .pv{font-family:"Barlow Condensed";font-weight:700;font-size:19px;line-height:1.1;margin-top:1px}
+.pcell .pv{font-family:"Inter Tight";font-weight:700;font-size:19px;line-height:1.1;margin-top:1px}
 .pcell .pm{font-family:"JetBrains Mono";font-size:10.5px;color:var(--dim);margin-top:2px}
 .pcell .nomkt{color:var(--violet)}
 .pedges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
@@ -131,7 +131,7 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 .edge.strong{border-color:color-mix(in srgb,var(--amber) 60%,transparent);background:color-mix(in srgb,var(--amber) 9%,var(--bg2))}
 .edge.stacked{border-color:color-mix(in srgb,var(--green) 60%,transparent);background:color-mix(in srgb,var(--green) 10%,var(--bg2))}
 .edge.conflict{border-color:color-mix(in srgb,var(--violet) 60%,transparent);background:color-mix(in srgb,var(--violet) 10%,var(--bg2))}
-.edge .tag{font-family:"Barlow Condensed";font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;flex:none;margin-top:1px}
+.edge .tag{font-family:"Inter Tight";font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;flex:none;margin-top:1px}
 .edge.strong .tag{background:var(--amber);color:#241a02}
 .edge.lean .tag{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
 .edge .body{min-width:0}
@@ -144,7 +144,7 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 /* top plays */
 .toprow{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:9px;box-shadow:var(--shadow)}
 .toprow:nth-child(2){border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
-.topnum{font-family:"Barlow Condensed";font-weight:700;font-size:26px;color:var(--amber);width:30px;text-align:center;flex:none}
+.topnum{font-family:"Inter Tight";font-weight:700;font-size:26px;color:var(--amber);width:30px;text-align:center;flex:none}
 .topbody{min-width:0;flex:1}
 .topplay{font-weight:700;font-size:15.5px}
 .topgame{font-size:12px;color:var(--dim);margin-top:2px}
@@ -265,19 +265,19 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .bestchip.good{border-color:var(--green);color:var(--ink)}
 .bestchip .src{font-size:10px;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin-left:auto}
-.topsupport .tsn{font-family:"Barlow Condensed";font-weight:700;font-size:22px;color:var(--green)}
+.topsupport .tsn{font-family:"Inter Tight";font-weight:700;font-size:22px;color:var(--green)}
 .topsupport .tsl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 /* track record */
 .tkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .tk{background:var(--panel);padding:14px 8px;text-align:center}
-.tk .tn{font-family:"Barlow Condensed";font-weight:700;font-size:24px}
+.tk .tn{font-family:"Inter Tight";font-weight:700;font-size:24px}
 .tk .tl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:2px}
 .trow{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:0}
 .tbody{min-width:0}
 .tplay{font-weight:600;font-size:14px}
 .tsub{font-size:12px;color:var(--dim);margin-top:2px}
-.rbadge{flex:none;font-family:"Barlow Condensed";font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-top:1px}
+.rbadge{flex:none;font-family:"Inter Tight";font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-top:1px}
 .rbadge.win{background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green)}
 .rbadge.loss{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red)}
 .rbadge.push{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
@@ -387,15 +387,15 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
   <div class="bar">
     <div class="seg" id="viewSeg">
       <button data-view="board" data-on="1">Board</button>
-      <button data-view="best">🏆 Best Bets</button>
-      <button data-view="top">★ Top Plays</button>
+      <button data-view="best">Best plays</button>
+      <button data-view="top">Top calls</button>
       <button data-view="props">Props</button>
       <button data-view="track">Results</button>
       <button data-view="parlay">Parlay tracker</button>
-      <button data-view="ticket">🎟 Ticket</button>
-      <button data-view="alerts">🔔 Alerts <span class="badge" id="bellBadge" style="display:none"></span></button>
-      <button data-view="data">⊞ Data</button>
-      <button data-view="ext">🔒 Private</button>
+      <button data-view="ticket">Ticket</button>
+      <button data-view="alerts">Alerts <span class="badge" id="bellBadge" style="display:none"></span></button>
+      <button data-view="data">Data</button>
+      <button data-view="ext">Private</button>
     </div>
     <div class="seg" id="leagueSeg">
       <button data-lg="all" data-on="1">All</button>
@@ -405,16 +405,16 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
     <div class="seg" id="sortSeg">
       <button data-sort="time" data-on="1">⏱ Kickoff order</button>
       <button data-sort="edge">🔥 Best edges</button>
-      <button data-sort="best">🏆 Best bets</button>
+      <button data-sort="best">Best plays</button>
     </div>
     <label class="chk"><input type="checkbox" id="edgesOnly" checked> Edges only</label>
     <label class="chk"><input type="checkbox" id="outdoorOnly"> Outdoor only</label>
-    <label class="chk"><input type="checkbox" id="betsOnly"> Bets only</label>
+    <label class="chk"><input type="checkbox" id="betsOnly"> Plays only</label>
   </div>
 </header>
 <div id="modal" class="modal" hidden></div>
 <nav class="bottomnav" id="bottomNav">
-  <button data-view="board">Board</button><button data-view="best">🏆 Bets</button><button data-view="top">★ Top</button><button data-view="ticket">🎟 Ticket</button><button data-view="track">Results</button><button data-view="alerts">🔔</button>
+  <button data-view="board">Board</button><button data-view="best">Plays</button><button data-view="top">Top</button><button data-view="ticket">Ticket</button><button data-view="track">Results</button><button data-view="alerts">Alerts</button>
 </nav>
 
 <main>
@@ -1211,7 +1211,7 @@ function callBox(g){
     </div>`;
   }
   const E=edgesFor(g);
-  if(E.some(e=>e.dir)) return `<div class="callbox nobet"><div class="cb1">◦ No bet <span class="cb3">— leans only, nothing strong enough to stake</span></div></div>`;
+  if(E.some(e=>e.dir)) return `<div class="callbox nobet"><div class="cb1">◦ No play <span class="cb3">— leans only, nothing strong enough to stake</span></div></div>`;
   return "";
 }
 function bestChip(b){
@@ -1416,7 +1416,7 @@ function renderTicket(){
       <div class="tk"><div class="tn">$${risk}</div><div class="tl">Open risk</div></div></div>
     <div class="note">Tap <b>Bet this</b> on any call to put it here. The line and price freeze at that moment; each item shows live covering/trailing, grades itself at final with real P&amp;L, and fires a <b>SWEAT</b> alert when it's inside a touchdown in the 4th. Device-only — your ticket is nobody's business.</div>
     ${watch.length?`<div class="sech">🔥 Games to watch <span class="cnt">${watch.length} close late</span></div>${watch.map(x=>`<div class="trow watchrow"><span class="rbadge ${x.st.ok?"win":"loss"} live">${x.st.ok?"covering":"trailing"} by ${x.dist}</span><div class="tbody"><div class="tplay">${x.r.playText||x.r.label}</div><div class="tsub">${x.st.txt}</div></div></div>`).join("")}`:""}
-    ${open.length?`<div class="sech">Open <span class="cnt">${open.length}</span></div>${open.map(row).join("")}`:'<div class="empty">Nothing on the ticket yet.<br><br><button class="tbtn" data-view="top">★ Go to Top Plays</button></div>'}
+    ${open.length?`<div class="sech">Open <span class="cnt">${open.length}</span></div>${open.map(row).join("")}`:'<div class="empty">Nothing on the ticket yet.<br><br><button class="tbtn" data-view="top">Go to Top calls</button></div>'}
     ${settled.length?`<div class="sech" style="margin-top:18px">Settled <span class="cnt">${settled.length}</span></div>${settled.slice().reverse().map(row).join("")}`:""}
     <details class="adv" style="margin-top:16px"><summary>➕ Add a parlay (your price — boosts welcome)</summary>
       <div class="note" style="margin-top:8px">Pick 2–4 legs from this week's games, enter the odds your book gave you and the stake. Lines freeze now; it grades when every leg is final.</div>
@@ -2732,7 +2732,7 @@ function renderTrackRecord(){
       <div class="tk"><div class="tn">${clv?`${clv.beat}/${clv.n}`:"—"}</div><div class="tl">Beat close</div></div>
       <div class="tk"><div class="tn">${clv?(clv.avg>0?"+":"")+clv.avg.toFixed(2):"—"}</div><div class="tl">Avg CLV (pts)</div></div>
     </div>
-    <div class="note"><b>What this is:</b> every <b>STRONG</b> call this board has made — the same plays that appear in ★ Top Plays — logged the moment it appeared with the line frozen, and graded when the game went final. Leans are never logged. It lives on this device, so it only contains what this phone has watched.</div>
+    <div class="note"><b>What this is:</b> every <b>STRONG</b> call this board has made — the same plays that appear in Top calls — logged the moment it appeared with the line frozen, and graded when the game went final. Leans are never logged. It lives on this device, so it only contains what this phone has watched.</div>
     <div class="sech" style="margin-top:16px">Calls <span class="cnt">${pending} open · ${graded.length} graded</span></div>
     ${rows||'<div class="empty">No calls logged yet this week — check back once games are closer to kickoff.</div>'}
     <details class="adv"><summary>Advanced: closing line value · signal audit · 2025 backtests</summary>
@@ -2977,7 +2977,7 @@ function render(){
     const open=gs.filter(g=>g.state!=="post"); const strongs=open.map(g=>bestPlay(g)).filter(Boolean); const bets=strongs.filter(b=>!b.cut);
     const stake=bets.reduce((a,b)=>a+(b.stake.dollars||0),0); const lv=open.filter(g=>g.state==="in").length;
     const wl=watchList();
-    return `${wl.length?`<div class="watchbar">🔥 <b>${wl.length}</b> close late: ${wl.slice(0,3).map(x=>`${x.r.awayAb} @ ${x.r.homeAb} (${x.st.ok?"covering":"trailing"} by ${x.dist})`).join(" · ")}</div>`:""}<div class="strip"><div><b>${bets.length}</b> bet${bets.length===1?"":"s"}${strongs.length>bets.length?`<span class="cap">+${strongs.length-bets.length} strong, no stake</span>`:""}</div><div><b>$${stake}</b> total stake${exposureFactor<1?`<span class="cap">capped at ${Math.round(WEEKLY_EXPOSURE_CAP*100)}% of bankroll</span>`:""}</div><div><b>${lv}</b> live</div><div><b>${open.length-bets.length}</b> no-bet</div></div>`;
+    return `${wl.length?`<div class="watchbar">🔥 <b>${wl.length}</b> close late: ${wl.slice(0,3).map(x=>`${x.r.awayAb} @ ${x.r.homeAb} (${x.st.ok?"covering":"trailing"} by ${x.dist})`).join(" · ")}</div>`:""}<div class="strip"><div><b>${bets.length}</b> play${bets.length===1?"":"s"}${strongs.length>bets.length?`<span class="cap">+${strongs.length-bets.length} strong, no stake</span>`:""}</div><div><b>$${stake}</b> total stake${exposureFactor<1?`<span class="cap">capped at ${Math.round(WEEKLY_EXPOSURE_CAP*100)}% of bankroll</span>`:""}</div><div><b>${lv}</b> live</div><div><b>${open.length-bets.length}</b> no play</div></div>`;
   })();
   if(state.sort==="best"){
     // Best bets of the week: only games with a STRONG directional play, ranked by
@@ -2985,7 +2985,7 @@ function render(){
     // separately so a 52% "strong" never sits next to a 57% one as an equal.
     const rated=gs.map(g=>({g,b:bestPlay(g)})).filter(x=>x.b&&x.g.state!=="post").sort((a,b)=>b.b.p-a.b.p);
     const top=rated.filter(x=>x.b.p>=BEST_MIN_PROB).map(x=>x.g), rest=rated.filter(x=>x.b.p<BEST_MIN_PROB).map(x=>x.g);
-    box.innerHTML=strip+(rated.length?sec("🏆 Best bets of the week",top)+sec("Strong, but thin margin over break-even",rest)
+    box.innerHTML=strip+(rated.length?sec("Best plays of the week",top)+sec("Strong, but thin margin over break-even",rest)
       :'<div class="empty">No strong directional play qualifies yet — check back as weather firms up and injury reports land.</div>');
     updateLive(); return;
   }
