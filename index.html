@@ -149,7 +149,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .skel{height:84px;border-radius:var(--r-2);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:var(--sp-2)}
 @keyframes sk{to{background-position:-200% 0}}
 /* Tonight */
-.pm summary{flex-wrap:wrap}.pm-in{padding:0 var(--sp-3) var(--sp-3)}
+.pm summary>span:first-child{min-width:0}.pm-in{padding:0 var(--sp-3) var(--sp-3)}
 .pm-warn{font:600 var(--fs-2)/1.5 var(--display);color:var(--dim);background:color-mix(in srgb,var(--live) 9%,transparent);border:1px solid color-mix(in srgb,var(--live) 30%,transparent);border-radius:var(--r-1);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}.pm-warn b{color:var(--ink)}
 #pmLegs{display:grid;gap:6px;margin-bottom:var(--sp-3)}@media (min-width:1024px){#pmLegs{grid-template-columns:1fr 1fr}}
 .pm-leg{display:flex;gap:var(--sp-3);align-items:center;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--edge);border-radius:var(--r-1);padding:10px var(--sp-3);cursor:pointer}
@@ -318,10 +318,13 @@ const WORDS={
   pm:{ ours:"ours", tdLeg:"NFL TD play", full:"4 legs max", clashSame:"same game: only a TD + its game's total can share a ticket",
     noLegs:"No staked legs right now", noLegsWhy:"The maker only uses plays a measured rule stakes. Paper plays and leans are left out.",
     pick:n=>n?"Add at least one more leg.":"Tap 2–4 legs.", pays:d=>`$10 pays $${(10*d).toFixed(2)}`, bookChance:p=>`book says ${(p*100).toFixed(1)}%`,
-    ev:x=>`${x>=0?"+":"−"}${Math.abs(x*100).toFixed(1)}% expected`, missing:L=>`doesn't price: ${L.map(x=>String(x).replace(/[<>&]/g,"")).join(", ")}`,
+    ev:x=>`${x>=0?"+":"−"}${Math.abs(x*100).toFixed(1)}% expected`, missing:L=>`no price we have for: ${L.map(x=>String(x).replace(/[<>&]/g,"")).join(", ")} (FanDuel is loaded for games in the next 30 hours)`,
     ourChance:"Our chance all legs hit", fairOdds:"Fair price at our chance", loseRate:"You lose this ticket about", inTen:"times in 10",
     sgp:f=>`<b>Same-game parlay.</b> A TD and its game's total move together. On 255 graded NFL TD plays the scorer hit 32.4% when the game went OVER and 23.0% UNDER, and our chance above includes that. The book knows this too: its same-game parlay price will be shorter than the product shown here, which you'd only get on a regular parlay, and books don't allow same-game legs there. Only bet it if the book's SGP price is longer than ${f} (our fair price).`,
-    variance:"Every leg has to win. Small stakes only. Nothing here is a bet placed." },
+    variance:"Every leg has to win. Small stakes only. Nothing here is a bet placed.",
+    rates:L=>`“Ours” per leg comes from: ${L.join(" · ")}. Each rate is pulled toward 50%, because 2023–25 is in-sample for the model. If the legs are weaker than that, the expected number above is too high.`,
+    tdRate:"NFL TD plays: the TD model's chance (since 11-14 it ran slightly low: shown 29.7%, hit 34.8%)",
+    sameRule:"<b>Same rule, same week.</b> These legs share one rule, so they win and lose more as a block. Pairs from the same rule in the same NFL week hit together 42.2% vs 40.3% if independent (256 pairs), and whole weeks swing: 7–0 one week, 1–4 another. Our chance above doesn't add that link, which leaves it about right on average but hides how lumpy the results are." },
   tn:{
     all:"All", allTiers:"Every tier", noPrice:"no price yet", heroSub:"our call, market by market",
     heroNone:(k,g)=>k==="total"&&g&&g.model?`No edge · model ${g.model.conf}% ${g.model.dir}, under our bar`:k==="ml"?"No model for moneylines":k==="td"?"No TD play · best price":"No edge · best price",
