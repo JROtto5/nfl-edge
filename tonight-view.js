@@ -131,7 +131,7 @@ function render(){
   const todayIds=new Set(MK.games.filter(m=>etDay(m.date)===etDay(Date.now())&&m.state==="pre").map(m=>m.id));
   const bets=rows.filter(r=>r.tier==="staked"&&!r.untested&&todayIds.has(r.gid)).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9));
   $("tnBest").innerHTML=bets.length?bets.map(rowHtml).join(""):`<div class="empty"><b>${W.noBets}</b>${W.noBetsWhy}</div>`;
-  $("tnBestN").textContent=bets.length;
+  $("tnBestN").textContent=bets.length||"";
   // the headline answer for each NFL game today (MNF on a Monday): what we'd do in each market, in one card
   const heroes=all.filter(x=>x.m.lg==="nfl"&&etDay(x.m.date)===etDay(Date.now())&&x.m.state!=="post");
   $("tnHero").innerHTML=heroes.map(({m,g,v,rows:R})=>{ const pick=k=>{ const r=R.filter(x=>x.mkt===k&&!x.noModel).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9))[0]; return r; };
