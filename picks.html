@@ -1,33 +1,37 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edge · Picks</title><meta name="theme-color" content="#0a0e14">
+<title>Edge · Picks</title><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0e14;--panel:#111826;--bg2:#182233;--line:#243044;--ink:#e8edf5;--dim:#8a97ab;--green:#3ddc84;--red:#ff5d5d;--amber:#f5b942;--blue:#6aa8ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;padding:max(14px,env(safe-area-inset-top)) 12px calc(60px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+:root{--bg:#080b12;--panel:#111725;--bg2:#172033;--line:#243044;--ink:#eef2f8;--dim:#93a0b5;--green:#2fe39a;--red:#ff5d70;--amber:#ffb547;--blue:#7c9cff;
+  --display:"Inter Tight",-apple-system,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6fa;--panel:#fff;--bg2:#eef1f7;--line:#dfe4ee;--ink:#0d1322;--dim:#556074;--green:#0a8a57;--red:#cf2339;--amber:#a86300;--blue:#3554d1;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--display);font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 12px calc(60px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 h1{font-size:24px;margin:0;letter-spacing:.01em}.sub{color:var(--dim);font-size:12px;margin:2px 0 14px}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:22px 0 8px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
-.k .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}.k .v{font:800 28px/1.1 ui-monospace,monospace;margin:4px 0}.k .s{font-size:12px;color:var(--dim)}
+.k .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}.k .v{font:800 28px/1.1 var(--mono);margin:4px 0}.k .s{font-size:12px;color:var(--dim)}
 .pos{color:var(--green)}.neg{color:var(--red)}.dim{color:var(--dim)}.amb{color:var(--amber)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}td.n{text-align:right;font-family:ui-monospace,monospace;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}td.n{text-align:right;font-family:var(--mono);font-weight:700}
 .day{font-weight:800;margin:16px 0 6px;font-size:14px}
 .pick{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .pick .m{font-size:12px;color:var(--dim)}.pick .m img{width:18px;height:18px;vertical-align:-4px}
 .pick .call{font:800 18px/1.2 inherit}.pick .why{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
 .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:7px;border:1px solid}
 .tag.play{color:var(--green);border-color:var(--green)}.tag.lean{color:var(--amber);border-color:var(--amber)}.tag.nfl{color:var(--blue);border-color:var(--blue)}
-.stake{text-align:right}.stake b{font:800 20px ui-monospace,monospace}
-.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--dim);font:700 13px inherit;padding:8px;border-radius:9px}.seg button.on{color:var(--ink);border-color:var(--ink)}
+.stake{text-align:right}.stake b{font:800 20px var(--mono)}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--dim);font:700 13px var(--display);min-height:44px;padding:0 8px;border-radius:9px;cursor:pointer}.seg button.on{color:var(--ink);border-color:var(--ink)}
 svg{display:block;width:100%;height:auto}
 .note{font-size:12px;color:var(--dim);line-height:1.5}
 a{color:var(--blue)}
 </style></head><body>
 <h1>🎯 Picks</h1>
 <div class="sub" id="upd">loading…</div>
-<div style="font-size:12.5px;line-height:1.5;color:var(--dim);border:1px solid var(--line,#ffffff1a);border-left:3px solid #7c9cff;border-radius:10px;padding:9px 12px;margin:0 0 14px">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
+<div style="font-size:12.5px;line-height:1.5;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:9px 12px;margin:0 0 14px">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
 
 <div class="kpis">
   <div class="k"><div class="l">College · proven plays</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
@@ -90,11 +94,11 @@ function chart(a,b){
   const t0=Math.min(...all.map(p=>p.t)),t1=Math.max(...all.map(p=>p.t)); const lo=Math.min(0,...all.map(p=>p.v)),hi=Math.max(10,...all.map(p=>p.v));
   const W=700,H=200,P=28; const x=t=>P+(W-2*P)*(t-t0)/Math.max(1,t1-t0), y=v=>H-P-(H-2*P)*(v-lo)/(hi-lo);
   const path=S=>S.length?"M"+[[S[0].t,0],...S.map(p=>[p.t,p.v])].map(([t,v])=>`${x(t).toFixed(1)},${y(v).toFixed(1)}`).join("L"):"";
-  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="#243044" stroke-dasharray="4 4"/>
-    <path d="${path(A)}" fill="none" stroke="#3ddc84" stroke-width="3"/><path d="${path(B)}" fill="none" stroke="#6aa8ff" stroke-width="2.5"/>
-    <text x="${W-P}" y="${y(A.at(-1)?.v??0)-6}" fill="#3ddc84" font-size="13" text-anchor="end" font-weight="800">College ${money(A.at(-1)?.v??0)}</text>
-    <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="#6aa8ff" font-size="13" text-anchor="end" font-weight="800">NFL ${money(B.at(-1)?.v??0)}</text>
-    <text x="${P}" y="${H-6}" fill="#8a97ab" font-size="11">${new Date(t0).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text><text x="${W-P}" y="${H-6}" fill="#8a97ab" font-size="11" text-anchor="end">today</text></svg>`;
+  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
+    <path d="${path(A)}" fill="none" stroke="var(--green)" stroke-width="3"/><path d="${path(B)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <text x="${W-P}" y="${y(A.at(-1)?.v??0)-6}" fill="var(--green)" font-size="13" text-anchor="end" font-weight="800">College ${money(A.at(-1)?.v??0)}</text>
+    <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="var(--blue)" font-size="13" text-anchor="end" font-weight="800">NFL ${money(B.at(-1)?.v??0)}</text>
+    <text x="${P}" y="${H-6}" fill="var(--dim)" font-size="11">${new Date(t0).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text><text x="${W-P}" y="${H-6}" fill="var(--dim)" font-size="11" text-anchor="end">today</text></svg>`;
 }
 /* The rules live in /verdict.js, shared with the app and the server's History (this page used to carry
    its own older copy, which still staked plays the app had demoted). Totals only here; sides are on Today. */

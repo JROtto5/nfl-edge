@@ -187,15 +187,16 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 #tnQ:focus{border-color:var(--accent)}
 .tn-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tn-chips::-webkit-scrollbar{display:none}
 .tn-chips button{flex:none;font:800 var(--fs-2) var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);padding:7px 12px;border-radius:99px;cursor:pointer}
+@media (pointer:coarse){.tn-chips button,.days button,.seg button{min-height:44px}#tnQ{min-height:46px}.tn-more{min-height:44px}.fold summary,.math summary{min-height:44px;display:flex;align-items:center}.foot a{display:inline-block;padding:12px 2px;margin:-12px 0}}
 .tn-chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .tn-legend{font-size:var(--fs-2);margin:var(--sp-2) var(--sp-1) var(--sp-4)}.tn-legend b{color:var(--ink)}
 #tnBest{display:grid;gap:var(--sp-2)}
-.tn-row{display:grid;grid-template-columns:1fr auto;gap:6px var(--sp-3);align-items:center;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--edge2);border-radius:var(--r-1);padding:var(--sp-3)}
+.tn-row{display:grid;grid-template-columns:1fr auto auto;gap:6px var(--sp-3);align-items:center;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--edge2);border-radius:var(--r-1);padding:var(--sp-3)}
 .tn-row.t-staked{border-left-color:var(--win)}.tn-row.t-paper{border-left-color:var(--accent)}.tn-row.t-lean{border-left-color:var(--live)}.tn-row.t-watch{border-left-color:var(--live)}
-.tn-sel b{font:800 var(--fs-4)/1.2 var(--display)}.tn-sel small{display:block;font:600 var(--fs-1) var(--display);color:var(--dim);margin-top:2px}
-.tn-px{grid-column:1;font:800 var(--fs-3) var(--mono)}.tn-px .dim{font:600 var(--fs-1) var(--display)}
-.tn-tier{grid-column:2;grid-row:1;text-align:right;display:flex;gap:6px;align-items:center;justify-content:flex-end}.tn-tier .stake{margin:0}
-.tn-n{grid-column:2;grid-row:2;display:flex;gap:var(--sp-3);font:800 var(--fs-3) var(--mono);text-align:right}
+.tn-sel{grid-column:1/3;min-width:0}.tn-sel b{font:800 var(--fs-4)/1.2 var(--display)}.tn-sel small{display:block;font:600 var(--fs-1) var(--display);color:var(--dim);margin-top:2px}
+.tn-px{grid-column:1;grid-row:2;font:800 var(--fs-3) var(--mono)}.tn-px .dim{font:600 var(--fs-1) var(--display)}
+.tn-tier{grid-column:3;grid-row:1;text-align:right;display:flex;gap:6px;align-items:center;justify-content:flex-end}.tn-tier .stake{margin:0}
+.tn-n{grid-column:2/4;grid-row:2;justify-content:flex-end;display:flex;gap:var(--sp-3);font:800 var(--fs-3) var(--mono);text-align:right}
 .tn-n i{display:block;font:700 9.5px var(--display);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .tn-why{grid-column:1/-1;font:600 var(--fs-2)/1.45 var(--display);color:var(--dim)}
 .badge{display:inline-block;font:900 10px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--surface2);color:var(--dim);white-space:nowrap}
@@ -321,7 +322,7 @@ const WORDS={
   phaseBowls:(n,c)=>`${n} bowl${n>1?"s":""} to play${c?` · ${c} CFP`:""}: college model calls are leans, nothing new staked`,
   phaseNflPost:r=>`NFL ${r}: staked totals need the model at 60%+`, phase18:"NFL week 18: nothing staked (rest risk)", updatedAt:d=>"updated "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),
   subTonight:TAB.tonight.sub, tnSearch:"Search a team or player",
-  tnBestT:"Plays today", tnLegendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge}`, tnGamesT:"Every game · every market",
+  tnBestT:"Plays today", tnLegendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge} ▾`, tnGamesT:"Every game · every market",
   tnLegend:"<b>Chance</b> is our number. It is measured only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
   tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
   pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">staked legs only · higher variance</small>",
