@@ -156,7 +156,8 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .tn-hl>span:first-child{font:800 var(--fs-1) var(--display);letter-spacing:.1em;text-transform:uppercase;color:#8d98ad}
 .tn-hl b{font:800 var(--fs-3) var(--display)}.tn-hl em{font:800 var(--fs-2) var(--mono);font-style:normal;color:#b9c3d4;margin-left:6px;white-space:nowrap}.tn-hl b.dim{color:#8d98ad}
 .tn-hn{font:600 var(--fs-1)/1.45 var(--display);color:#b9c3d4;margin:var(--sp-2) 0 0}
-@media (min-width:1024px){#tnHero{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}#tnHero .tn-hero{margin:0 0 var(--sp-4)}}
+@media (min-width:1024px){#tnHero.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}#tnHero.two .tn-hero{margin:0 0 var(--sp-4)}#tnHero:not(.two) .tn-hl{grid-template-columns:140px 1fr auto}}
+.tn-sum{font:800 var(--fs-4)/1.35 var(--display);margin:0 0 var(--sp-2)}.b-live{background:color-mix(in srgb,var(--live) 18%,transparent);color:var(--live)}
 
 .tn-head{display:flex;justify-content:space-between;align-items:end;margin:0 var(--sp-1) var(--sp-3)}
 .tn-upd{font:600 var(--fs-1) var(--display);margin-top:4px}
@@ -290,15 +291,15 @@ const WORDS={
   recent:"Recent plays", more:"Show older plays",
   legendLine:"Running $ (replay of today's rules)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number.",
-  noGraded:"No graded plays yet.",
+  noGraded:"No graded plays yet.", updatedAt:d=>"updated "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),
   subTonight:"tonight's markets", tnTitle:"Tonight · every market we can price", tnSearch:"Search a team or player",
-  tnBestT:"Best bets tonight", tnLegendT:"How to read ours · fair · edge ▾", tnGamesT:"Every game · every market",
+  tnBestT:"Staked bets today", tnLegendT:"How to read ours · fair · edge ▾", tnGamesT:"Every game · every market",
   tnLegend:"<b>Ours</b> is a measured number only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
   tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
   tn:{
     all:"All", allTiers:"Every tier", noPrice:"no price yet", heroSub:"our call, market by market",
     heroNone:(k,g)=>k==="total"&&g&&g.model?`No edge · model ${g.model.conf}% ${g.model.dir}, under our bar`:k==="ml"?"No model for moneylines":k==="td"?"No TD play · best price":"No edge · best price",
-    heroNote:"Tap a market below for every price. Staked = a measured rule fires; Lean = shown, not staked; No edge = the book's price looks fair to us.", mnf:"MNF", college:"College", tonight:"Tonight", liveNote:"In progress · prices are live", nStaked:n=>`${n} staked`, nPaper:n=>`${n} paper`,
+    heroNote:"Tap a market below for every price. Staked = a measured rule fires; Lean = shown, not staked; No edge = the book's price looks fair to us.", mnf:"MNF", college:"College", tonight:"Today", liveNote:"In progress · prices are live", nStaked:n=>`${n} staked`, nPaper:n=>`${n} paper`,
     mktName:{spread:"Spread",total:"Total",ml:"Moneyline",td:"TD scorer",prop:"Player prop"},
     tier:{staked:"Staked",paper:"Paper ($0)",lean:"Lean",watch:"Watch",none:"No edge",nomodel:"No model"},
     ours:"ours", fair:"fair", edge:"edge", oneBook:"1 book", untested:"untested",
@@ -307,7 +308,8 @@ const WORDS={
     whyWatch:"Watch: the TD model is more than 12 points above FanDuel's price. Gaps that big have lost money (the book usually knows something), so it isn't a play.",
     whyNone:(p,n)=>`No edge we can measure. Best price here is ${p}${n>1?" (the better of two books)":" (one book only)"}.`,
     whyNoModel:p=>`No model for this prop. FanDuel ${p}; ours is FanDuel's own no-vig number.`,
-    noBets:"No staked bets tonight", noBetsWhy:"Nothing on tonight's board clears a measured rule. The game cards below show every market and price.",
+    noBets:"No staked bets today", noBetsWhy:"Nothing in today's games clears a measured rule. Leans and every price are in the game cards below. Later games (and paper plays) are there too.",
+    liveTier:"Live · not rated", sumStaked:t=>`Staked: ${t}`, sumNone:(g,l)=>`No staked bet on ${g} tonight${l?`; best lean: ${l}`:""}.`, books:fd=>`DraftKings + FanDuel${fd&&Object.values(fd).includes("unavailable")?" (FanDuel partly unavailable)":""} · live games are shown, not rated`,
     noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.",
     more:n=>`Show ${n} more markets ▾`, less:"Show fewer ▴", depth:"Lines, model, weather, injuries ▾",
     dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only so far. Every price change is now logged, so history fills in from here.", logged:n=>`Prices we logged (${n} changes, newest first)`, loggedNote:h=>`Total · ${h} spread · ${h} moneyline at each change. Logged every few minutes from Dec 28.`,
@@ -386,7 +388,7 @@ function renderBoard(){
   const leans=gs.filter(isLean), rest=gs.filter(g=>!playsOf(g).length&&!isLean(g));
   $("nLeans").textContent=leans.length; $("leans").innerHTML=leans.map(miniHtml).join("")||`<div class="dim" style="padding:var(--sp-3)">${WORDS.noneNow}</div>`;
   $("nAll").textContent=rest.length; $("others").innerHTML=rest.map(miniHtml).join("");
-  $("upd").textContent="updated "+tm(UP.generatedAt); $("pulse").classList.add("ok"); document.querySelectorAll("#vBoard .fold").forEach(f=>f.hidden=false);
+  if($("vTonight").hidden) $("upd").textContent=WORDS.updatedAt(new Date(UP.generatedAt)); $("pulse").classList.add("ok"); document.querySelectorAll("#vBoard .fold").forEach(f=>f.hidden=false);
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".gauge .val").forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
 }
 document.addEventListener("click",e=>{
