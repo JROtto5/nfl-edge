@@ -26,7 +26,7 @@
   --frame:rgba(255,255,255,.82);color-scheme:light;}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:radial-gradient(900px 500px at 15% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%) no-repeat,var(--bg);min-height:100%}
-body{margin:0 auto;color:var(--ink);font:500 var(--fs-4)/1.45 var(--display);min-height:100vh;overflow-x:hidden;max-width:640px;
+body{margin:0 auto;color:var(--ink);font:500 var(--fs-4)/1.45 var(--display);font-variant-numeric:tabular-nums;min-height:100vh;overflow-x:hidden;max-width:640px;
   padding:calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-4) calc(104px + env(safe-area-inset-bottom))}
 @media (min-width:1024px){body{max-width:1120px;padding-left:var(--sp-6);padding-right:var(--sp-6)}.days{margin-left:calc(-1*var(--sp-6));margin-right:calc(-1*var(--sp-6));padding-left:var(--sp-6);padding-right:var(--sp-6)}}
 .pos{color:var(--win)}.neg{color:var(--loss)}.dim{color:var(--dim)}
@@ -112,6 +112,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .mini .r{font:800 var(--fs-2) var(--mono);text-align:right}.mini .r small{display:block;font:700 10px var(--display);color:var(--dim);letter-spacing:.08em}
 .empty{text-align:center;padding:var(--sp-6) var(--sp-5);color:var(--dim);background:var(--surface);border:1px dashed var(--edge2);border-radius:var(--r-2)}
 .empty b{display:block;font:900 var(--fs-5) var(--display);color:var(--ink);margin-bottom:6px}
+.empty.note-card{text-align:left;padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3)}.empty.note-card b{font-size:var(--fs-4)}
+.fold-body{padding:0 var(--sp-4) var(--sp-4);font-size:var(--fs-3);color:var(--dim);line-height:1.55}.fine{font-size:var(--fs-2);margin:var(--sp-3) 0 0}
+.hero .td-name{font-size:clamp(26px,7.4vw,38px)}.td-px{text-align:right;flex:none}.td-px b{display:block;font:800 var(--fs-7) var(--mono)}.td-px span{font:700 var(--fs-2) var(--display);color:#b9c3d4}
+.td-why{margin-top:var(--sp-3);font:600 var(--fs-3)/1.5 var(--display);color:#ffffffe0}.td-why h4{margin:0;font:800 var(--fs-1) var(--display);letter-spacing:.14em;text-transform:uppercase;color:#ffffffaa}
 /* history */
 .hgrid{display:grid;gap:var(--sp-3)}
 @media (min-width:1024px){.hgrid{grid-template-columns:1.6fr 1fr;align-items:start}.hgrid .wide{grid-column:1/-1}}
@@ -139,6 +143,8 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sp-3) +
 nav button,nav a{border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;cursor:pointer;text-decoration:none;white-space:nowrap}
 @media (max-width:480px){nav{gap:0;padding:3px;max-width:calc(100vw - 12px)}nav button,nav a{padding:0 9px;font-size:var(--fs-2)}}
 nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
+/* desktop: the tab bar sits at the top, centred in the header; sticky bars sit below it */
+@media (min-width:1024px){nav{top:10px;bottom:auto;box-shadow:0 8px 24px -14px #0007}body{padding-bottom:var(--sp-6)}header{min-height:54px}.days,.tn-tools{top:70px}}
 .seg{display:flex;gap:4px;padding:4px;border-radius:var(--r-2);background:var(--surface);border:1px solid var(--edge);margin-bottom:var(--sp-3)}
 .seg button{flex:1;border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:10px 8px;border-radius:12px;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg)}.seg em{font-style:normal;font-family:var(--mono);opacity:.6;margin-left:4px}
@@ -189,6 +195,7 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 .tn-chips button{flex:none;font:800 var(--fs-2) var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);padding:7px 12px;border-radius:99px;cursor:pointer}
 @media (pointer:coarse){.tn-chips button,.days button,.seg button{min-height:44px}#tnQ{min-height:46px}.tn-more{min-height:44px}.fold summary,.math summary{min-height:44px;display:flex;align-items:center}.foot a{display:inline-block;padding:12px 2px;margin:-12px 0}}
 .tn-chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.tn-count{font:700 var(--fs-2) var(--display)}.tn-clear{display:block;margin:var(--sp-3) auto 0;min-height:44px;padding:0 var(--sp-4);border-radius:99px;border:1px solid var(--edge2);background:var(--surface2);color:var(--ink);font:800 var(--fs-3) var(--display);cursor:pointer}
 .tn-legend{font-size:var(--fs-2);margin:var(--sp-2) var(--sp-1) var(--sp-4)}.tn-legend b{color:var(--ink)}
 #tnBest{display:grid;gap:var(--sp-2)}
 .tn-row{display:grid;grid-template-columns:1fr auto auto;gap:6px var(--sp-3);align-items:center;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--edge2);border-radius:var(--r-1);padding:var(--sp-3)}
@@ -230,6 +237,7 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
     <input id="tnQ" type="search" autocomplete="off" spellcheck="false" data-ph="tnSearch">
     <div class="tn-chips" id="tnMkt"></div>
     <div class="tn-chips" id="tnTier"></div>
+    <div class="tn-count dim" id="tnCount" role="status" aria-live="polite" hidden></div>
   </div>
   <div id="tnHero"></div>
   <div class="sect"><span data-w="tnBestT"></span> <span class="n dim" id="tnBestN"></span></div>
@@ -287,8 +295,8 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
   <div class="sect" id="tdSect">Anytime TD plays</div>
   <div id="tdPlays"></div>
   <details class="fold"><summary>Every game · who scores <span class="n" id="tdNG">0</span></summary><div class="list" id="tdGames"></div></details>
-  <details class="fold"><summary>How the TD model works</summary><div class="in" style="padding:0 18px 16px;font-size:14px;color:var(--dim);line-height:1.55" id="tdHow"></div></details>
-  <div class="hcard" style="margin-top:14px"><div class="hl">TD play history · graded at the FanDuel price we logged</div><div id="tdHist"></div></div>
+  <details class="fold"><summary>How the TD model works</summary><div class="in fold-body" id="tdHow"></div></details>
+  <div class="hcard" style="margin-top:var(--sp-3)"><div class="hl">TD play history · graded at the FanDuel price we logged</div><div id="tdHist"></div></div>
   <div class="hcard"><div class="hl">Backtest · every 2026 game, only info known before kickoff</div><div id="tdBT"></div></div>
   <div class="foot" id="tdFoot"></div>
 </section>
@@ -299,6 +307,7 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 <script src="/verdict.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const getJSON=u=>fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(u+" HTTP "+r.status); return r.json(); });
 $("nav").innerHTML=TERMS.navHtml("board",true);
 const TAB=Object.fromEntries(TERMS.tabs.map(t=>[t.id,t])), TT=TERMS.tier, TN=TERMS.num;
 /* ---- one source of words for Today + History (the TDs tab keeps its own, unchanged this round) ---- */
@@ -325,7 +334,7 @@ const WORDS={
   tnBestT:"Plays today", tnLegendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge} ▾`, tnGamesT:"Every game · every market",
   tnLegend:"<b>Chance</b> is our number. It is measured only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
   tnFoot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. Picks only. Nothing here is a bet placed.",
-  pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">staked legs only · higher variance</small>",
+  pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">plays only · higher variance</small>",
   pmLead:"<b>Higher variance.</b> A parlay doesn't create an edge. It multiplies whatever edge the legs have, and that includes none. Only staked legs, only prices we actually have, 2–4 legs, one book per ticket.",
   pmBack:"Back-test (reports/parlay): staked plays at their real posted prices, all 2–4-leg combinations on the same day, different games. Since the rules were set (Sep 28, 26 betting days) singles returned +4.5%, but the 90% range is −14% to +21%, so there's no proven edge. 2-leg tickets: median +17%, range −33% to +84%. 3-leg: −41% to +313%. 4-leg: −55% to +736%. Those ranges are the variance, not a promise. Same-day legs from different games were close to independent: pairs hit together 34.2% of the time vs 34.4% expected.",
   pm:{ ours:TN.chance, tdLeg:"NFL TD play", full:"4 legs max", clashSame:"same game: only a TD + its game's total can share a ticket",
@@ -352,7 +361,7 @@ const WORDS={
     whyNoModel:p=>`No model for this prop. FanDuel ${p}; chance is FanDuel's own no-vig number.`,
     noBets:"No plays today", noBetsWhy:"Nothing in today's games clears a measured rule. Leans, paper plays and every price are in the game cards below.",
     liveTier:TT.live, sumStaked:t=>`${TT.staked}: ${t}`, sumNone:(g,l)=>`No play on ${g} tonight${l?`; best lean: ${l}`:""}.`, books:fd=>`DraftKings + FanDuel${fd&&Object.values(fd).includes("unavailable")?" (FanDuel partly unavailable)":""} · live games are shown, not rated`,
-    noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.",
+    noGames:"No games today or tonight", noGamesWhy:"The next slate shows up here once it's within 30 hours.", nothingFilter:"Nothing in this game matches the filter.", noMatch:q=>q?`Nothing matches “${q}”`:"Nothing matches these filters", noMatchWhy:"Search covers teams, players and markets in today's and tonight's games.", clear:"Clear search and filters", nMatch:n=>`${n} market${n===1?"":"s"} match`,
     more:n=>`Show ${n} more markets ▾`, less:"Show fewer ▴", depth:"Lines, model, weather, injuries ▾",
     dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only so far. Every price change is now logged, so history fills in from here.", logged:n=>`Prices we logged (${n} changes, newest first)`, loggedNote:h=>`Total · ${h} spread · ${h} moneyline at each change. Logged every few minutes from Dec 28.`,
     dModel:"Model vs market", modelSays:"Totals model", marketSays:"Market (DK, no-vig)", verdictIs:"Our call", fwd:"since Sep 27", tdRec:"TD plays, all graded",
@@ -455,7 +464,7 @@ const winAmt=r=>r.price!=null&&r.price>0?r.amt*r.price/100:r.amt*100/Math.abs(r.
 const pl=rs=>rs.reduce((a,r)=>a+(isW(r)?winAmt(r):isL(r)?-r.amt:0),0), rt=rs=>`${rs.filter(isW).length}–${rs.filter(isL).length}`;
 const hit=rs=>{ const n=rs.filter(r=>isW(r)||isL(r)).length; return n?Math.round(100*rs.filter(isW).length/n):0; };
 const ruleOf=r=>r.rule||(r.kind==="side"?"fcs-fav":r.lg==="nfl"?"nfl-model58":"cfb-model55");
-async function getLog(){ if(!LOG) LOG=fetch("/api/applog",{cache:"no-store"}).then(r=>r.json()).catch(e=>{ LOG=null; throw e; }); return LOG; }
+async function getLog(){ if(!LOG) LOG=getJSON("/api/applog").catch(e=>{ LOG=null; throw e; }); return LOG; }
 async function strip(){ try{ const d=await getLog(), P=d.plays||[];
   const v=pl(P), el=$("sPL"); el.className="v "+(v>=0?"pos":"neg"); el.textContent=money(v);
   $("sRec").textContent=rt(P);
@@ -552,12 +561,12 @@ function renderTD(){
   const b=plays[0];
   if(b){ const g=gm(b.gid), t=g.teams.find(t=>t.team===b.team), opp=b.team===g.home?g.away:g.home;
     $("tdBest").innerHTML=`<div class="hero" style="--c1:#b04dff;--c2:#34f5a0;cursor:default"><div class="tag">★ Best ${lg==="nfl"?"NFL":"college"} TD play</div>
-      <div class="row"><div><div class="pick" style="font-size:clamp(26px,7.4vw,38px)">${esc2(b.n)}</div><div class="match" style="margin-top:8px"><img src="${b.team===g.home?g.homeLogo:g.awayLogo}" alt="">${esc2(b.team)} ${b.team===g.home?"vs":"@"} ${esc2(opp)} · ${kick(g.date)}</div></div>
-      <div style="text-align:right;flex:none"><div style="font:800 30px var(--mono)">${amer(b.price)}</div><div class="dim" style="font:700 12px var(--display)">FanDuel · ${b.paper?"paper, no stake":"$"+TD.rule.stake}</div></div></div>
+      <div class="row"><div><div class="pick td-name">${esc2(b.n)}</div><div class="match" style="margin-top:8px"><img src="${b.team===g.home?g.homeLogo:g.awayLogo}" alt="">${esc2(b.team)} ${b.team===g.home?"vs":"@"} ${esc2(opp)} · ${kick(g.date)}</div></div>
+      <div class="td-px"><b>${amer(b.price)}</b><span>FanDuel · ${b.paper?"paper, no stake":"$"+TD.rule.stake}</span></div></div>
       <div class="meta"><span class="chip">Model <b>${b.p}%</b></span><span class="chip">Needs <b>${b.imp}%</b></span><span class="chip">Edge <b>+${b.edge}</b></span><span class="chip">EV <b>+$${(b.ev*TD.rule.stake).toFixed(2)}</b></span></div>
-      <div style="margin-top:14px;font:600 14px/1.5 var(--display);color:#ffffffe0"><div style="font:800 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#ffffffaa">Why</div>${whyList(b)}</div><details class="math"><summary>Show the math ▾</summary>${tdSteps(b,g,t)}</details></div>`;
+      <div class="td-why"><h4>Why</h4>${whyList(b)}</div><details class="math"><summary>Show the math ▾</summary>${tdSteps(b,g,t)}</details></div>`;
   } else $("tdBest").innerHTML="";
-  const paperNote=lg==="cfb"&&TD.rule.staked&&!TD.rule.staked.cfb?`<div class="empty" style="text-align:left;padding:14px 16px;margin-bottom:12px"><b style="font-size:15px">College TD plays are paper only</b>Since Dec 28 they're tracked at $0. On 348 graded college plays the chance we showed averaged 35% and they hit 24%. FanDuel's own price was the better guess. NFL plays are still staked.</div>`:"";
+  const paperNote=lg==="cfb"&&TD.rule.staked&&!TD.rule.staked.cfb?`<div class="empty note-card"><b>College TD plays are paper only</b>Since Dec 28 they're tracked at $0. On 348 graded college plays the chance we showed averaged 35% and they hit 24%. FanDuel's own price was the better guess. NFL plays are still staked.</div>`:"";
   $("tdBest").innerHTML=paperNote+$("tdBest").innerHTML;
   $("tdSect").textContent=plays.length>1?`More ${lg==="nfl"?"NFL":"college"} TD plays · best first`:plays.length?"":"Anytime TD plays";
   $("tdPlays").innerHTML=plays.length?plays.slice(1).map((p,i)=>{ const g=gm(p.gid), t=g.teams.find(t=>t.team===p.team), opp=p.team===g.home?g.away:g.home;
@@ -584,22 +593,23 @@ function renderTD(){
   $("tdBT").innerHTML=bt?(()=>{ const pct=x=>Math.round(100*x.hit/Math.max(1,x.n));
     return `<div class="split" style="margin-bottom:10px"><div><div class="v">${pct(bt.top)}%</div><div class="s">model's #1 pick per team scored (${bt.top.hit}/${bt.top.n}). Model said ${bt.top.pred}%.</div></div><div><div class="v">${pct(bt.over50)}%</div><div class="s">players rated 50%+ scored (${bt.over50.hit}/${bt.over50.n})</div></div></div>
     <div class="kv">${bt.bins.filter(x=>x.n).map(x=>`<div>Model said ${Math.round(x.lo*100)}–${Math.round(x.hi*100)}% <span class="dim">(${x.n})</span></div><div>${x.hit}% scored</div>`).join("")}</div>
-    <p class="dim" style="font-size:12.5px;margin:12px 0 0">${bt.players.toLocaleString()} player-games. When "% scored" matches what the model said, the model is honest.${lg==="nfl"?" NFL is only a few weeks in, so these numbers are still noisy.":""} FanDuel doesn't publish past prices, so this proves accuracy, not profit. Profit is tracked in the history above.</p>`; })():"";
+    <p class="dim fine">${bt.players.toLocaleString()} player-games. When "% scored" matches what the model said, the model is honest.${lg==="nfl"?" NFL is only a few weeks in, so these numbers are still noisy.":""} FanDuel doesn't publish past prices, so this proves accuracy, not profit. Profit is tracked in the history above.</p>`; })():"";
   $("tdFoot").innerHTML=`FanDuel feed: ${TD.fanduel[lg]} · updated ${new Date(TD.generatedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;
 }
 document.querySelectorAll("#tdSeg button").forEach(b=>b.onclick=()=>{ TDLG=b.dataset.lg; try{ localStorage.setItem("edge-td-lg",TDLG); }catch(e){} renderTD(); });
-async function loadTD(){ try{ TD=await (await fetch("/api/td",{cache:"no-store"})).json(); renderTD(); }catch(e){ $("tdPlays").innerHTML='<div class="empty"><b>Reconnecting…</b></div>'; } }
-async function loadUp(){ try{ UP=await (await fetch("/api/upcoming",{cache:"no-store"})).json(); renderBoard(); }catch(e){ $("upd").textContent=WORDS.offlineShort; $("pulse").classList.remove("ok"); if(!UP){ $("hero").innerHTML=`<div class="empty"><b>Can't load the slate</b>${WORDS.offline}.</div>`; $("games").innerHTML=""; $("days").hidden=true; document.querySelectorAll("#vBoard .fold").forEach(f=>f.hidden=true); } } }
+async function loadTD(){ if(!TD) $("tdPlays").innerHTML='<div class="skel"></div><div class="skel"></div>';
+  try{ TD=await getJSON("/api/td"); document.querySelectorAll("#vTD .fold,#vTD .hcard").forEach(x=>x.hidden=false); renderTD(); }catch(e){ if(!TD){ $("tdBest").innerHTML=""; $("tdPlays").innerHTML=`<div class="empty"><b>TD plays didn't load</b>${WORDS.offline}.</div>`; document.querySelectorAll("#vTD .fold,#vTD .hcard").forEach(x=>x.hidden=true); } setTimeout(()=>{ if(!$("vTD").hidden) loadTD(); },30e3); } }
+async function loadUp(){ try{ UP=await getJSON("/api/upcoming"); renderBoard(); }catch(e){ $("upd").textContent=WORDS.offlineShort; $("pulse").classList.remove("ok"); if(!UP){ $("hero").innerHTML=`<div class="empty"><b>Can't load the slate</b>${WORDS.offline}.</div>`; $("games").innerHTML=""; $("days").hidden=true; document.querySelectorAll("#vBoard .fold").forEach(f=>f.hidden=true); } } }
 loadUp(); strip(); setInterval(()=>{ loadUp(); LOG=null; strip(); if(!$("vTD").hidden) loadTD(); if(!$("vTonight").hidden&&window.Tonight) Tonight.load(); },3*60e3);
 /* opens on Tonight when there's an NFL game today (ET) — e.g. Monday night — unless a tab was asked for */
 function TN_BOOT(){
   const tn=WORDS.tn, chips=(id,k,list)=>{ $(id).innerHTML=list.map(([v,l],i)=>`<button data-k="${k}" data-v="${v}" class="${i?"":"on"}">${l}</button>`).join(""); };
   chips("tnMkt","mkt",[["all",tn.all],["spread",tn.mktName.spread],["total",tn.mktName.total],["ml",tn.mktName.ml],["td",tn.mktName.td],["prop",tn.mktName.prop]]);
   chips("tnTier","tier",[["all",tn.allTiers],["bets",TT.staked+"s + paper"],["lean",tn.tier.lean],["watch",tn.tier.watch],["noedge",tn.tier.none]]);
-  $("tnQ").placeholder=WORDS.tnSearch;
+  $("tnQ").placeholder=WORDS.tnSearch+(matchMedia("(pointer:fine)").matches?"   ( / )":""); $("tnQ").setAttribute("aria-keyshortcuts","/"); $("tnQ").setAttribute("aria-label",WORDS.tnSearch);
   const h=location.hash.slice(1);
   if(["hist","td","tonight"].includes(h)) setView(h); else if(h==="plays") setView("board");
-  else if(!h&&!$("vBoard").hidden) fetch("/api/markets").then(r=>r.json()).then(d=>{ const et=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
+  else if(!h&&!$("vBoard").hidden) getJSON("/api/markets").then(d=>{ const et=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
     if((d.games||[]).some(g=>g.lg==="nfl"&&et(g.date)===et(Date.now()))&&!$("vBoard").hidden&&!location.hash&&!window.__userNav) setView("tonight"); }).catch(()=>{});
 }
 setInterval(()=>{ const h=document.querySelector(".hero .tag"); if(h&&UP) renderBoard(); },60e3);

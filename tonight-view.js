@@ -126,7 +126,7 @@ function render(){
   const today=etDay(Date.now()), nflT=g=>g.lg==="nfl"&&etDay(g.date)===today?0:1;
   const G=MK.games.slice().sort((a,b)=>nflT(a)-nflT(b)||(a.state==="in"?0:1)-(b.state==="in"?0:1)||new Date(a.date)-new Date(b.date));
   const all=G.map(m=>({m,...gameRows(m)}));
-  const rows=all.flatMap(x=>x.rows).filter(pass);
+  const rows=all.flatMap(x=>x.rows).filter(pass), filtering=!!(F.q||F.mkt!=="all"||F.tier!=="all");
   // best bets: every staked / paper bet across all games, by edge; then the honest "no edge" list
   const todayIds=new Set(MK.games.filter(m=>etDay(m.date)===etDay(Date.now())&&m.state==="pre").map(m=>m.id));
   const bets=rows.filter(r=>r.tier==="staked"&&!r.untested&&todayIds.has(r.gid)).sort((a,b)=>TIER_RANK[a.tier]-TIER_RANK[b.tier]||(b.ev??-9)-(a.ev??-9));
@@ -157,21 +157,29 @@ function render(){
       <div class="tn-rows">${shown.map(r=>rowHtml(r,true)).join("")||`<p class="dim" style="padding:var(--sp-3)">${W.nothingFilter}</p>`}
       ${ord.length>6?`<button class="tn-more" data-tg="${m.id}">${OPEN.has(m.id)?W.less:W.more(ord.length-6)}</button>`:""}</div>
       ${OPEN.has(m.id)?depthHtml(m,g,v):`<button class="tn-more" data-tg="${m.id}">${W.depth}</button>`}
-    </article>`; }).join("")||`<div class="empty"><b>${W.noGames}</b>${W.noGamesWhy}</div>`;
+    </article>`; }).join("")||(filtering?`<div class="empty"><b>${W.noMatch(esc(F.q))}</b>${W.noMatchWhy} <button class="tn-clear" data-clear="1">${W.clear}</button></div>`:`<div class="empty"><b>${W.noGames}</b>${W.noGamesWhy}</div>`);
+  $("tnCount").textContent=filtering?W.nMatch(rows.length):""; $("tnCount").hidden=!filtering;
   $("tnUpd").textContent=W.books(MK.fanduel);
   if(!$("vTonight").hidden) $("upd").textContent=WORDS.updatedAt(new Date(MK.generatedAt));
 }
 async function load(){
   try{
-    const [m,t]=await Promise.all([fetch("/api/markets",{cache:"no-store"}).then(r=>r.json()),fetch("/api/td",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)]);
-    MK=m; TDD=t; window.__MK=m; window.__TDD=t; if(!up()) await loadUp(); render(); if(window.Parlay) Parlay.render();
-  }catch(e){ $("tnGames").innerHTML=`<div class="empty"><b>${W.offline}</b>${WORDS.offline}.</div>`; $("tnBest").innerHTML=""; }
+    const [m,t]=await Promise.all([getJSON("/api/markets"),getJSON("/api/td").catch(()=>null)]);
+    if(!m||!Array.isArray(m.games)) throw new Error("markets: no games list"); MK=m; TDD=t; $("tnBestN").parentElement.hidden=false; $("pm").hidden=false; window.__MK=m; window.__TDD=t; if(!up()) await loadUp(); render(); if(window.Parlay) Parlay.render();
+  }catch(e){ if(!MK){ $("tnGames").innerHTML=`<div class="empty"><b>${W.offline}</b>${WORDS.offline}.</div>`; $("tnBest").innerHTML=""; $("tnBestN").parentElement.hidden=true; $("pm").hidden=true; } setTimeout(()=>{ if(!$("vTonight").hidden) load(); },30e3); }
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tg]"); if(t&&t.closest("#vTonight")){ const id=t.dataset.tg; OPEN.has(id)?OPEN.delete(id):OPEN.add(id); render(); return; }
   const c=e.target.closest("#vTonight .tn-chips button"); if(c){ F[c.dataset.k]=c.dataset.v; c.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===c)); render(); }
 });
-let qt=0; document.addEventListener("input",e=>{ if(e.target.id!=="tnQ") return; clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim(); render(); },120); });
+let qt=0; document.addEventListener("input",e=>{ if(e.target.id!=="tnQ") return; clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim(); render(); },80); });
+/* keyboard: "/" jumps to the search from any tab, Esc clears it */
+const clearQ=()=>{ $("tnQ").value=""; F.q=""; render(); };
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||""))&&!e.target.isContentEditable){
+    e.preventDefault(); if($("vTonight").hidden&&typeof setView==="function"){ window.__userNav=1; setView("tonight"); } $("tnQ").focus(); $("tnQ").select(); }
+  else if(e.key==="Escape"&&e.target.id==="tnQ"){ if($("tnQ").value) clearQ(); else $("tnQ").blur(); } });
+document.addEventListener("click",e=>{ if(e.target.closest("[data-clear]")){ clearQ(); F.mkt="all"; F.tier="all"; document.querySelectorAll("#vTonight .tn-chips").forEach(c=>c.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===0))); render(); } });
 window.Tonight={load,render};
 })();
 /* ---------- Parlay maker: only staked legs, only prices we actually have, 2–4 legs ----------
