@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Edge Board</title>
+<title>Edge · Board</title>
 <meta name="description" content="Live NFL + college football betting edges from weather, injuries and model-vs-market gaps. Auto-updating.">
 <meta name="theme-color" content="#0a0e14">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Edge Board">
+<meta name="apple-mobile-web-app-title" content="Edge">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -364,10 +364,11 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
   <div class="hrow">
     <div class="brand">
       <div class="dish">📡</div>
-      <div><h1>The Edge Board</h1><div class="sub">Live Weather · Injury · Market Edges</div></div>
+      <div><h1>Edge Board</h1><div class="sub">Live Weather · Injury · Market Edges</div></div>
     </div>
     <div class="win" id="winLabel">—<small>Betting week</small></div>
     <div class="live"><span class="d"></span><span id="liveTxt">connecting…</span></div>
+    <a class="tbtn" href="/" style="text-decoration:none;font-weight:800">← Edge</a>
     <a class="tbtn" href="/picks" style="text-decoration:none;font-weight:800">🎯 Picks</a>
     <a class="tbtn" href="/intro" title="Watch the intro" style="text-decoration:none">▶ Intro</a>
     <button class="tbtn" id="themeBtn" title="Theme">◑</button>
@@ -380,7 +381,7 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
       <button data-view="top">★ Top Plays</button>
       <button data-view="props">Props</button>
       <button data-view="track">Results</button>
-      <button data-view="parlay">Parlay Builder</button>
+      <button data-view="parlay">Parlay tracker</button>
       <button data-view="ticket">🎟 Ticket</button>
       <button data-view="alerts">🔔 Alerts <span class="badge" id="bellBadge" style="display:none"></span></button>
       <button data-view="data">⊞ Data</button>
@@ -407,7 +408,7 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
 </nav>
 
 <main>
-  <div class="note" id="honest" style="border-left-color:var(--blue,#5aa0ff)">The board surfaces where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
+  <div class="note" id="honest" style="border-left-color:var(--blue,#5aa0ff)">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
   <details class="note intro" id="introNote"><summary><b>How to read this</b></summary><div style="margin-top:8px">Each card leads with <b>the call</b>: bet this side, this much, or no bet. A call only appears when a play is <b>STRONG</b> — hard evidence (a QB ruled out, real line movement, a live pace gap, 25+ mph gusts backed by a second signal) or several weighted signals agreeing. Leans are shown as chips so you can see what's brewing, but they are never a bet. Stakes are quarter-Kelly on your bankroll. Reference only — nothing here places a bet, and never bet what you can't afford to lose.</div></details>
   <div id="feedWarn" class="feedwarn" hidden></div>
   <div id="board"><div class="empty"><span class="spin"></span> Loading this week's slate…</div></div>

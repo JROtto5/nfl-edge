@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edge Power Poll</title><meta name="theme-color" content="#07090f">
+<title>Edge · Power poll</title><meta name="theme-color" content="#07090f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -74,14 +74,15 @@ details.fold[open]>summary{margin-bottom:10px}
 @keyframes sh{to{background-position:-200% 0}}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:99px;z-index:20;
   background:rgba(18,23,35,.72);border:1px solid var(--edge2);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 18px 40px -12px #000c}
-nav a{color:var(--dim);font:800 14px var(--display);padding:12px 20px;border-radius:99px;text-decoration:none}
+nav a{color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;text-decoration:none;white-space:nowrap}
+@media (max-width:480px){nav{gap:0;padding:3px;max-width:calc(100vw - 12px)}nav a{padding:0 9px;font-size:12.5px}}
 nav a.on{background:var(--ink);color:#07090f}
 @media (max-width:380px){.det{padding-left:14px}.mv{width:24px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div class="aura"><i></i><i></i><i></i></div><div class="grain"></div>
 <header>
-  <div class="brand"><a class="mark" href="/">E</a><div><h1>Power Poll</h1><small id="sub">neutral-field rankings</small></div></div>
+  <div class="brand"><a class="mark" href="/">E</a><div><h1>Power poll</h1><small id="sub">neutral-field rankings</small></div></div>
   <div class="pulse"><i></i><span id="upd">loading</span></div>
 </header>
 
@@ -107,10 +108,12 @@ nav a.on{background:var(--ink);color:#07090f}
 </div>
 <div class="foot" id="foot"></div>
 
-<nav><a href="/">Today</a><a href="/#hist" id="histLink">History</a><a href="/power" class="on">Poll</a></nav>
+<nav id="nav" aria-label="Sections"></nav>
 
+<script src="/words.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+$("nav").innerHTML=TERMS.navHtml("poll");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1);
 let D=null, LG=(()=>{ try{ return localStorage.getItem("edge-poll-lg")||"cfb"; }catch(e){ return "cfb"; } })();
@@ -147,7 +150,7 @@ function render(){
   $("more").innerHTML=rest.length?`<details class="fold"><summary>${LG==="cfb"?"Next 15 · also receiving votes":"Ranks 6–32 · the rest of the league"}</summary><div class="list">${rest.map(t=>row(t,L,lo,hi)).join("")}</div></details>`:"";
   const ago=Math.max(0,Math.round((Date.now()-new Date(D.generatedAt))/6e4));
   $("upd").textContent=ago<1?"just now":`${ago}m ago`;
-  $("foot").innerHTML=`${L.games} games · ${L.marketRows} betting lines · home field fitted at ${L.hfa} pts · <a href="/">back to today's plays</a>`;
+  $("foot").innerHTML=`${L.games} games · ${L.marketRows} betting lines · home field fitted at ${L.hfa} pts · <a href="/#plays">this week's plays</a>`;
 }
 document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{ LG=b.dataset.lg; try{ localStorage.setItem("edge-poll-lg",LG); }catch(e){} render(); window.scrollTo({top:0,behavior:"smooth"}); });
 async function load(){ try{ const r=await fetch("/api/power",{cache:"no-store"}); const d=await r.json(); if(d.leagues){ D=d; render(); } else $("upd").textContent="rebuilding"; }catch(e){ $("upd").textContent="reconnecting"; } }
