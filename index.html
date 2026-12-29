@@ -124,6 +124,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .hgrid .hcard{margin:0}
 .hl{font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:var(--sp-2)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.tots{align-items:start;gap:var(--sp-4)}.tots .big{font-size:clamp(32px,9vw,56px)}.tots-s{margin-top:var(--sp-2);font:600 var(--fs-2) var(--display)}.tots .hl{min-height:2.7em;display:flex;align-items:flex-end;margin-bottom:var(--sp-1)}.tots .fwd{border-left:1px solid var(--edge);padding-left:var(--sp-4)}
 .split .v{font:800 var(--fs-6)/1 var(--mono);letter-spacing:-.03em}.split .s{font:600 var(--fs-2) var(--display);color:var(--dim);margin-top:6px}
 .hrow{display:flex;align-items:center;gap:var(--sp-3);padding:10px 0;border-bottom:1px solid var(--edge)}.hrow:last-child{border:0}
 .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:900 var(--fs-2) var(--display);flex:none}
@@ -196,8 +197,9 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
 @media (pointer:coarse){.tn-chips button,.days button,.seg button{min-height:44px}#tnQ{min-height:46px}.tn-more{min-height:44px}.fold summary,.math summary{min-height:44px;display:flex;align-items:center}.foot a{display:inline-block;padding:12px 2px;margin:-12px 0}}
 .tn-chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .tn-count{font:700 var(--fs-2) var(--display)}.tn-clear{display:block;margin:var(--sp-3) auto 0;min-height:44px;padding:0 var(--sp-4);border-radius:99px;border:1px solid var(--edge2);background:var(--surface2);color:var(--ink);font:800 var(--fs-3) var(--display);cursor:pointer}
+#tnBestN:empty,#tnBestN.zero{display:none}
 .tn-legend{font-size:var(--fs-2);margin:var(--sp-2) var(--sp-1) var(--sp-4)}.tn-legend b{color:var(--ink)}
-#tnBest{display:grid;gap:var(--sp-2)}
+#tnBest{display:grid;gap:var(--sp-2)}@media (min-width:1024px){#tnBest{grid-template-columns:1fr 1fr}#tnBest>.empty{grid-column:1/-1}}
 .tn-row{display:grid;grid-template-columns:1fr auto auto;gap:6px var(--sp-3);align-items:center;background:var(--surface);border:1px solid var(--edge);border-left:4px solid var(--edge2);border-radius:var(--r-1);padding:var(--sp-3)}
 .tn-row.t-staked{border-left-color:var(--win)}.tn-row.t-paper{border-left-color:var(--accent)}.tn-row.t-lean{border-left-color:var(--live)}.tn-row.t-watch{border-left-color:var(--live)}
 .tn-sel{grid-column:1/3;min-width:0}.tn-sel b{font:800 var(--fs-4)/1.2 var(--display)}.tn-sel small{display:block;font:600 var(--fs-1) var(--display);color:var(--dim);margin-top:2px}
@@ -269,9 +271,9 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
   <div class="hgrid">
     <div class="hcard wide">
       <div class="hl" data-w="histTitle"></div>
-      <div class="split" style="align-items:end">
-        <div><div class="big" id="hTot">—</div><div class="dim" id="hTots" style="margin-top:var(--sp-2);font-weight:600"></div></div>
-        <div><div class="hl" data-w="fwdTitle" style="margin-bottom:6px"></div><div class="v" id="hFwd" style="font:800 var(--fs-6)/1 var(--mono)">—</div><div class="dim" id="hFwds" style="margin-top:6px;font-size:var(--fs-2);font-weight:600"></div></div>
+      <div class="split tots">
+        <div><div class="hl" data-w="replayTitle"></div><div class="big" id="hTot">—</div><div class="dim tots-s" id="hTots"></div></div>
+        <div class="fwd"><div class="hl" data-w="fwdTitle"></div><div class="big" id="hFwd">—</div><div class="dim tots-s" id="hFwds"></div></div>
       </div>
       <div class="chart" id="chart" style="margin-top:var(--sp-4)"></div>
       <div class="legend" id="legend"></div>
@@ -321,8 +323,8 @@ const WORDS={
   dayPlays:l=>l==="Today"?"Today's plays":`${l} plays`,
   noPlays:"<b>No plays yet</b>A game only gets a play when a measured rule says the line is off. Lines are still posting, so check back.",
   leans:"Leans <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">shown, not staked</small>", others:"Every other game", noneNow:"None right now.",
-  histTitle:"Every play today's rules would have made · 2026",
-  fwdTitle:"Since the rules were set (Sep 27)",
+  histTitle:"Every play today's rules would have made · 2026", replayTitle:"Whole season",
+  fwdTitle:"Since Sep 27 · fair test",
   byRule:"By rule", college:"College", planTitle:"Your plan · 60%+ only vs the whole 55%+ pool · since Oct 3",
   recent:"Recent plays", more:"Show older plays",
   legendLine:"Running $ (replay of today's rules)", legendTuned:"Games the rules were chosen on: not a fair test",
@@ -410,7 +412,7 @@ function heroHtml(x,label){ const g=x.g, c1=col(g.awayColor,"#1b4dff"), c2=col(g
     <div class="row"><div style="min-width:0"><div class="pick">${x.lab}${stateTag(x.r)}</div>
       <div class="match"><img src="${g.awayLogo||""}" alt=""> ${g.awayName||g.away} <span class="dim">@</span> <img src="${g.homeLogo||""}" alt=""> ${g.homeName||g.home}</div></div>
       <div class="gauge"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="45" fill="none" stroke-width="8" data-off="${off}"/></svg><div class="num"><div><b>${mp(x)!=null?(mp(x)*100).toFixed(0):Math.round(x.conf)}%</b><span>${mp(x)!=null?WORDS.measured:WORDS.rated}</span></div></div></div></div>
-    <div class="meta">${g.note?`<span class="chip">${evtShort(g.note)}</span>`:""}<span class="chip">${whenTxt(g)}</span><span class="chip">Stake <b>$${x.amt}</b></span>${mp(x)!=null?`<span class="chip">${WORDS.ratedChip(Math.round(x.conf))}</span>`:""}<span class="chip">${x.price!=null?(x.price>0?"+":"")+x.price:"-110"}</span>${g.lg==="nfl"?'<span class="chip">NFL</span>':""}</div>
+    <div class="meta">${g.note?`<span class="chip">${evtShort(g.note)}</span>`:""}<span class="chip">${whenTxt(g)}</span><span class="chip">Stake <b>$${x.amt}</b> at <b>${x.price!=null?(x.price>0?"+":"")+x.price:"-110"}</b></span>${mp(x)!=null?`<span class="chip">${WORDS.ratedChip(Math.round(x.conf))}</span>`:""}${g.lg==="nfl"?'<span class="chip">NFL</span>':""}</div>
     <div class="an"><div>${analysis(g)}</div></div></div>`; }
 function cardHtml(x,i){ const g=x.g;
   return `<div class="card ${x.r==="win"?"win":x.r==="loss"?"loss":""}" style="--c1:${col(g.awayColor,"#7c9cff")};--c2:${col(g.homeColor,"#7c9cff")}">
@@ -503,9 +505,9 @@ async function loadHistory(){
   const P=d.plays||[];
   const v=pl(P); const tot=$("hTot"); tot.className="big "+(v>=0?"pos":"neg"); tot.textContent=money(v);
   const risked=P.reduce((a,r)=>a+r.amt,0);
-  $("hTots").textContent=`${rt(P)} · ${hit(P)}% hit · ${Math.round(100*v/Math.max(1,risked))}% return on $${risked.toLocaleString()} staked`;
+  $("hTots").textContent=`${rt(P)} · ${hit(P)}% hit · ${Math.round(100*v/Math.max(1,risked))}% return on $${risked.toLocaleString()} staked · includes the games the rules were tuned on`;
   const F=P.filter(r=>new Date(r.date)>=FWD_FROM), fv=pl(F);
-  $("hFwd").textContent=money(fv); $("hFwd").className="v "+(fv>=0?"pos":"neg");
+  $("hFwd").textContent=money(fv); $("hFwd").className="big "+(fv>=0?"pos":"neg");
   $("hFwds").textContent=`${rt(F)} · ${hit(F)}% hit · $${F.reduce((a,r)=>a+r.amt,0).toLocaleString()} staked`;
   $("chart").innerHTML=chartSvg(P);
   $("legend").innerHTML=`<span><i style="background:var(--accent)"></i>${WORDS.legendLine}</span><span><i style="background:var(--surface2);border:1px solid var(--edge2)"></i>${WORDS.legendTuned}</span>`;
