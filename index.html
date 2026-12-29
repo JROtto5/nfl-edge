@@ -51,7 +51,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .sect{font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:var(--sp-2) var(--sp-1) var(--sp-2)}
 /* pinned strongest plays (heroes) — dark featured cards in both themes */
 .heroes{display:grid;gap:var(--sp-3);margin-bottom:var(--sp-4)}
-@media (min-width:1024px){.heroes{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.heroes{grid-template-columns:1fr 1fr}.heroes:has(>.hero:only-child){grid-template-columns:1fr}}
 .hero{position:relative;border-radius:var(--r-3);padding:var(--sp-4) var(--sp-4) var(--sp-4);overflow:hidden;border:1px solid rgba(255,255,255,.14);cursor:pointer;isolation:isolate;color:#eef2f8;
   background:linear-gradient(135deg,var(--c1,#1b4dff) 0%,transparent 60%),linear-gradient(315deg,var(--c2,#2fe39a) 0%,transparent 60%),#0c111c}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c111c55,#0c111ce6 60%)}
@@ -137,6 +137,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:99px;z-index:20;
   background:var(--frame);border:1px solid var(--edge2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 34px -14px #0009}
 nav button{border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:11px 20px;border-radius:99px;cursor:pointer}
+@media (max-width:480px){nav{gap:0;padding:4px;max-width:calc(100vw - 16px)}nav button{padding:10px 12px;font-size:var(--fs-2)}}
 nav button.on{background:var(--ink);color:var(--bg)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:var(--r-2);background:var(--surface);border:1px solid var(--edge);margin-bottom:var(--sp-3)}
 .seg button{flex:1;border:0;background:none;color:var(--dim);font:800 var(--fs-3) var(--display);padding:10px 8px;border-radius:12px;cursor:pointer}
@@ -148,6 +149,11 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .math summary{cursor:pointer;font:800 var(--fs-2) var(--display);color:var(--dim);margin-top:6px}
 .skel{height:84px;border-radius:var(--r-2);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:var(--sp-2)}
 @keyframes sk{to{background-position:-200% 0}}
+.phase{display:flex;flex-wrap:wrap;gap:6px var(--sp-2);align-items:center;font:600 var(--fs-2)/1.4 var(--display);color:var(--dim);margin:0 0 var(--sp-3)}
+.phase b{font:900 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--ink);padding:4px 9px;border-radius:99px}
+.phase span{background:var(--surface);border:1px solid var(--edge);padding:4px 10px;border-radius:99px}
+.evt-tag{display:inline-block;font:800 10px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--surface2);border:1px solid var(--edge);padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.mini .t small .evt-tag{display:table;margin:3px 0 2px}.evt-tag.cfp{color:var(--ink);border-color:var(--edge2)}
 /* Tonight */
 .pm summary>span:first-child{min-width:0}.pm-in{padding:0 var(--sp-3) var(--sp-3)}
 .pm-warn{font:600 var(--fs-2)/1.5 var(--display);color:var(--dim);background:color-mix(in srgb,var(--live) 9%,transparent);border:1px solid color-mix(in srgb,var(--live) 30%,transparent);border-radius:var(--r-1);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}.pm-warn b{color:var(--ink)}
@@ -241,6 +247,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
     <div class="stat"><div class="v" id="sRec">—</div><div class="l" data-w="statRecord"></div></div>
     <div class="stat"><div class="v" id="sN">—</div><div class="l" data-w="statPlays"></div></div>
   </div>
+  <div class="phase" id="phase" hidden></div>
   <div class="sect" id="heroSect" data-w="pinned" hidden></div>
   <div class="heroes" id="hero"><div class="skel"></div></div>
   <div class="days" id="days" hidden></div>
@@ -297,7 +304,7 @@ const WORDS={
   honestFwd:(rec,pl)=>`Edge shows where the line and the conditions disagree. It does not claim to beat the book: since its rules were set on Sep 27, the plays are <b>${rec}</b> (${pl}).`,
   statSeason:"season $", statRecord:"record", statPlays:"plays · 7d",
   pinned:"Strongest plays this week",
-  heroC:"Best college play", heroN:"Best NFL play", rated:"RATED",
+  heroC:"Best college play", heroN:"Best NFL play", rated:"RATED", measured:"HIT RATE", hitShort:"hit rate", leanTag:"LEAN", ratedShort:"rated", ratedChip:c=>`rated ${c}%`,
   dayPlays:l=>l==="Today"?"Today's plays":`${l} plays`,
   noPlays:"<b>No plays yet</b>A game only gets a play when a measured rule says the line is off. Lines are still posting, so check back.",
   leans:"Leans <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">shown, not staked</small>", others:"Every other game", noneNow:"None right now.",
@@ -307,7 +314,9 @@ const WORDS={
   recent:"Recent plays", more:"Show older plays",
   legendLine:"Running $ (replay of today's rules)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number.",
-  noGraded:"No graded plays yet.", updatedAt:d=>"updated "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),
+  noGraded:"No graded plays yet.", postseason:"Postseason", playoffs:"Playoffs",
+  phaseBowls:(n,c)=>`${n} bowl${n>1?"s":""} to play${c?` · ${c} CFP`:""}: college model calls are leans, nothing new staked`,
+  phaseNflPost:r=>`NFL ${r}: staked totals need the model at 60%+`, phase18:"NFL week 18: nothing staked (rest risk)", updatedAt:d=>"updated "+d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),
   subTonight:"tonight's markets", tnTitle:"Tonight · every market we can price", tnSearch:"Search a team or player",
   tnBestT:"Staked bets today", tnLegendT:"How to read ours · fair · edge ▾", tnGamesT:"Every game · every market",
   tnLegend:"<b>Ours</b> is a measured number only for staked rules (their graded hit rate, pulled toward 50%) and TD plays (the TD model). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books' prices. <b>No edge</b> rows show the best price we have and nothing more. <b>Fair</b> = the price that breaks even at our number. <b>Edge</b> = expected profit per $1 at the best price shown.",
@@ -359,6 +368,10 @@ const tm=d=>new Date(d).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}
 const dayKey=d=>{ const x=new Date(d); return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; };
 const dayLabel=d=>{ const k=dayKey(d), t=new Date(); if(k===dayKey(t)) return "Today"; const tm=new Date(t); tm.setDate(t.getDate()+1); if(k===dayKey(tm)) return "Tomorrow"; return new Date(d).toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"}); };
 const col=(c,f)=>c?"#"+c:f;
+/* "College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl" -> "CFP quarterfinal · Fiesta Bowl"; sponsors dropped */
+const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)[^]*?(?: at the (?:[A-Z][\w'&.-]* )*?([A-Z][\w'.-]* Bowl))?/.exec(n);
+  if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+m[2]:""}`; const b=/([A-Z][\w'.ʻ-]*(?: [A-Z][\w'.ʻ-]*)? Bowl)/.exec(n); if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return b?b[1]:n; };
+const evtTag=g=>g.note?`<span class="evt-tag${/College Football Playoff|Wild Card|Divisional|Championship|Super Bowl/.test(g.note)?" cfp":""}">${evtShort(g.note)}</span>`:"";
 let UP=null, DAY=null, LOG=null;
 
 function analysis(g){ const v=verdict(g), f=g.form||{home:{},away:{}}, w=g.weather, moved=g.openTotal!=null&&g.openTotal!==g.total;
@@ -375,25 +388,27 @@ const whenTxt=g=>g.state==="pre"?`${dayLabel(g.date)==="Today"?"":dayLabel(g.dat
 const stateTag=r=>r==="live"?'<span class="state live">LIVE</span>':r==="win"?'<span class="state win">WON</span>':r==="loss"?'<span class="state loss">LOST</span>':"";
 function countdown(d){ const ms=new Date(d)-Date.now(); if(ms<=0) return "kicking off"; const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4); return h>=24?`in ${Math.floor(h/24)}d ${h%24}h`:`in ${h}h ${m}m`; }
 
+/* the rule's measured hit rate (same "ours" as Tonight and the parlay maker), or null */
+const mp=x=>x.rule&&typeof ruleP==="function"?ruleP(x.rule):null;
 function heroHtml(x,label){ const g=x.g, c1=col(g.awayColor,"#1b4dff"), c2=col(g.homeColor,"#2fe39a");
-  const off=283-283*Math.min(1,Math.max(0,(x.conf-50)/15));   // 50% → empty, 65% → full
+  const off=283-283*Math.min(1,Math.max(0,((mp(x)!=null?mp(x)*100:x.conf)-50)/15));   // 50% → empty, 65% → full
   return `<div class="hero" style="--c1:${c1}aa;--c2:${c2}aa" data-g="${g.id}">
     <span class="tag">${label}${x.r?"":" · "+countdown(g.date)}</span>
     <div class="row"><div style="min-width:0"><div class="pick">${x.lab}${stateTag(x.r)}</div>
       <div class="match"><img src="${g.awayLogo||""}" alt=""> ${g.awayName||g.away} <span class="dim">@</span> <img src="${g.homeLogo||""}" alt=""> ${g.homeName||g.home}</div></div>
-      <div class="gauge"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="45" fill="none" stroke-width="8" data-off="${off}"/></svg><div class="num"><div><b>${Math.round(x.conf)}%</b><span>${WORDS.rated}</span></div></div></div></div>
-    <div class="meta"><span class="chip">${whenTxt(g)}</span><span class="chip">Stake <b>$${x.amt}</b></span><span class="chip">${x.price!=null?(x.price>0?"+":"")+x.price:"-110"}</span>${g.lg==="nfl"?'<span class="chip">NFL</span>':""}</div>
+      <div class="gauge"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="45" fill="none" stroke-width="8" data-off="${off}"/></svg><div class="num"><div><b>${mp(x)!=null?(mp(x)*100).toFixed(0):Math.round(x.conf)}%</b><span>${mp(x)!=null?WORDS.measured:WORDS.rated}</span></div></div></div></div>
+    <div class="meta">${g.note?`<span class="chip">${evtShort(g.note)}</span>`:""}<span class="chip">${whenTxt(g)}</span><span class="chip">Stake <b>$${x.amt}</b></span>${mp(x)!=null?`<span class="chip">${WORDS.ratedChip(Math.round(x.conf))}</span>`:""}<span class="chip">${x.price!=null?(x.price>0?"+":"")+x.price:"-110"}</span>${g.lg==="nfl"?'<span class="chip">NFL</span>':""}</div>
     <div class="an"><div>${analysis(g)}</div></div></div>`; }
 function cardHtml(x,i){ const g=x.g;
   return `<div class="card ${x.r==="win"?"win":x.r==="loss"?"loss":""}" style="--c1:${col(g.awayColor,"#7c9cff")};--c2:${col(g.homeColor,"#7c9cff")}">
     <div class="top"><div class="logos"><img src="${g.awayLogo||""}" alt=""><img src="${g.homeLogo||""}" alt=""></div>
-      <div class="body"><div class="pick">${x.lab}${stateTag(x.r)}</div><div class="sub">${g.away} @ ${g.home} · ${whenTxt(g)}${g.lg==="nfl"?" · NFL":""}</div><div class="bar"><i style="--w:${Math.max(4,Math.min(100,(x.conf-50)/15*100))}%"></i></div></div>
-      <div class="right"><div class="c">${Math.round(x.conf)}%</div><div class="stake">$${x.amt}</div></div></div>
+      <div class="body"><div class="pick">${x.lab}${stateTag(x.r)}</div><div class="sub">${evtTag(g)}${g.away} @ ${g.home} · ${whenTxt(g)}${g.lg==="nfl"?" · NFL":""}</div><div class="bar"><i style="--w:${Math.max(4,Math.min(100,((mp(x)!=null?mp(x)*100:x.conf)-50)/15*100))}%"></i></div></div>
+      <div class="right"><div class="c">${mp(x)!=null?(mp(x)*100).toFixed(0):Math.round(x.conf)}%</div><div class="s">${mp(x)!=null?WORDS.hitShort:WORDS.ratedShort}</div><div class="stake">$${x.amt}</div></div></div>
     <div class="an"><div>${analysis(g)}</div></div></div>`; }
 function miniHtml(g){ const v=verdict(g);
   return `<div class="mini"><div class="top"><div class="logos"><img src="${g.awayLogo||""}" alt=""><img src="${g.homeLogo||""}" alt=""></div>
-    <div class="t">${g.away} @ ${g.home}<small>${whenTxt(g)}${g.lg==="nfl"?" · NFL":""}</small></div>
-    <div class="r">${[v.tier==="lean"&&v.dir?`${v.dir} ${g.total}<small>LEAN ${Math.round(v.conf)}%</small>`:"",v.side&&v.side.tier==="lean"?`${v.side.team} ${v.side.line>0?"+":""}${v.side.line}<small>LEAN ${v.side.conf}%</small>`:""].filter(Boolean).join("<br>")||(g.noLine?`<small>NO LINE</small>`:`<small>NO PLAY</small>`)}</div></div>
+    <div class="t">${g.away} @ ${g.home}<small>${evtTag(g)}${whenTxt(g)}${g.lg==="nfl"?" · NFL":""}</small></div>
+    <div class="r">${[v.tier==="lean"&&v.dir?`${v.dir} ${g.total}<small>${WORDS.leanTag}</small>`:"",v.side&&v.side.tier==="lean"?`${v.side.team} ${v.side.line>0?"+":""}${v.side.line}<small>${WORDS.leanTag}</small>`:""].filter(Boolean).join("<br>")||(g.noLine?`<small>NO LINE</small>`:`<small>NO PLAY</small>`)}</div></div>
     <div class="an"><div>${analysis(g)}</div></div></div>`; }
 
 function renderBoard(){
@@ -404,6 +419,10 @@ function renderBoard(){
   const dayMap=new Map(); all.forEach(x=>{ const k=dayKey(x.g.date); if(!dayMap.has(k)) dayMap.set(k,{label:dayLabel(x.g.date),list:[]}); dayMap.get(k).list.push(x); });
   if(!DAY||!dayMap.has(DAY)) DAY=[...dayMap.keys()][0]||null;
   $("sN").textContent=upcoming.length;
+  const bowls=gs.filter(g=>g.lg==="cfb"&&g.post&&g.state!=="post"), cfp=bowls.filter(g=>/College Football Playoff/.test(g.note||"")), nfl=gs.filter(g=>g.lg==="nfl"&&g.state!=="post");
+  const nflPost=nfl.filter(g=>g.post), nfl18=nfl.some(g=>!g.post&&g.wk===18);
+  const parts=[bowls.length?WORDS.phaseBowls(bowls.length,cfp.length):"",nflPost.length?WORDS.phaseNflPost(evtShort(nflPost[0].note)||WORDS.playoffs):nfl18?WORDS.phase18:""].filter(Boolean);
+  $("phase").innerHTML=parts.length?`<b>${WORDS.postseason}</b>${parts.map(x=>`<span>${x}</span>`).join("")}`:""; $("phase").hidden=!parts.length;
   $("days").innerHTML=[...dayMap.entries()].map(([k,d])=>`<button data-day="${k}" class="${k===DAY?"on":""}">${d.label}<em>${d.list.length}</em></button>`).join("");
   $("days").hidden=!dayMap.size;
   const list=DAY?dayMap.get(DAY).list.slice().sort((a,b)=>b.conf-a.conf):[];
