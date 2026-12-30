@@ -6,7 +6,7 @@ const TERMS={
   /* two main views; everything else lives under More */
   tabs:[
     {id:"plays",   label:"Plays",   href:"/#plays",   title:"Plays",   sub:"every play coming up"},
-    {id:"results", label:"Results", href:"/#results", title:"Results", sub:"graded plays · season record"}
+    {id:"results", label:"Results", href:"/#results", title:"Results", sub:"season record"}
   ],
   more:[
     {id:"parlay", label:"Parlay maker", href:"/#parlay", title:"Parlay maker", sub:"2–4 plays on one ticket"},
