@@ -138,8 +138,8 @@ const empty=T.bestBets();
 T.renderBest();
 const html=els.board?els.board.innerHTML:"";
 ok("with no market numbers, nothing qualifies", empty.rows.length===0, `${empty.rows.length} rows`);
-ok('it says "Nothing worth betting" instead of padding the list',
-   /Nothing worth betting in nfl today/i.test(html)&&!/class="toprow bbrow"/.test(html));
+ok('it says "No Board call" instead of padding the list',
+   /No Board call in nfl today/i.test(html)&&!/class="toprow bbrow"/.test(html));
 ok("it explains the bar it failed, and does not blame missing data",
    /clears the bar/.test(html)&&/not a gap in the data/.test(html));
 T.state.games=gamesBackup; T.state.league="all"; T.invalidateEdges(); T.recomputeExposure();
