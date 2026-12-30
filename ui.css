@@ -1,5 +1,9 @@
 /* Edge shared UI: the design tokens and the one play card. Used by index (Plays, Results), picks and board.
    Change the card here, not in a page. */
+/* Self-hosted fonts (SIL OFL 1.1, see /fonts). Preloaded by every page, so text paints once in the right font
+   instead of swapping after first paint and pushing the page around. Latin only; other glyphs fall back per character. */
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:500 900;font-display:swap;src:url(/fonts/inter-tight-latin.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin.woff2) format("woff2")}
 /* ---- scales first: type, space, radius. Status colours keep one meaning each:
    --win = won / profit, --loss = lost / losing, --live = in progress. --accent is neutral (ratings, links, bars). ---- */
 :root{

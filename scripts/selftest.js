@@ -311,6 +311,7 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
     const cases={"Old El Paso Sun Bowl":"Sun Bowl","Liberty Mutual Music City Bowl":"Music City Bowl","Snoop Dogg Arizona Bowl":"Arizona Bowl","College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential":"CFP quarterfinal · Rose Bowl","College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl":"CFP quarterfinal · Fiesta Bowl","AFC Wild Card Playoffs":"AFC Wild Card"};
     const bad=Object.entries(cases).filter(([k,v])=>ctx.evtShort(k)!==v);
     ok("bowl and playoff names drop the sponsor (Sun Bowl, not Paso Sun Bowl)", !bad.length, bad.map(([k])=>`${k} → ${ctx.evtShort(k)}`).join("; ")); }
+  ok("index's before-paint Results subtitle matches words.js", pages[0].includes(`textContent="${T.tabs[1].sub}"`));
   ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 

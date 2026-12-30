@@ -3,9 +3,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* Power poll uses Edge's tokens, type scale and tab bar (ui.css). Only page layout lives here. */
 :root{--soft:color-mix(in srgb,var(--ink) 82%,var(--dim));--track:var(--surface2)}
@@ -65,6 +64,8 @@ details.fold[open]>summary{margin-bottom:10px}
 .empty{padding:var(--sp-5);text-align:center;color:var(--dim)}.empty b{display:block;color:var(--ink);font:900 var(--fs-5) var(--display);margin-bottom:6px}
 .empty button{margin-top:var(--sp-3);min-height:44px;padding:0 var(--sp-4);border-radius:99px;border:1px solid var(--edge2);background:var(--surface2);color:var(--ink);font:800 var(--fs-3) var(--display);cursor:pointer}
 .skel{height:56px;border-bottom:1px solid var(--edge);background:linear-gradient(90deg,var(--surface),var(--surface2),var(--surface));background-size:200% 100%;animation:sh 1.4s infinite}
+/* loading: the hero and list hold their space so the explainer below never shows and then jumps away */
+.hero-skel{height:236px;border-radius:var(--r-3);margin-bottom:var(--sp-4);border:0}.loading{min-height:100vh}
 @keyframes sh{to{background-position:-200% 0}}
 @media (max-width:380px){.det{padding-left:var(--sp-3)}.mv{width:24px}}
 @media (min-width:1024px){body{max-width:1120px;padding:calc(var(--sp-3) + 64px) var(--sp-6) var(--sp-6);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:28px;align-items:start}
@@ -78,8 +79,8 @@ details.fold[open]>summary{margin-bottom:10px}
 </header>
 
 <div class="seg" id="seg" role="group" aria-label="League"><button type="button" data-lg="cfb" class="on" aria-pressed="true">College · Top 25</button><button type="button" data-lg="nfl" aria-pressed="false">NFL · Top 5</button></div>
-<div id="hero"></div>
-<div id="poll"><div class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+<div id="hero"><div class="skel hero-skel"></div></div>
+<div id="poll"><div class="list loading"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
 <div id="more"></div>
 
 <div class="how" id="how">
