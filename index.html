@@ -99,7 +99,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 @media (min-width:1024px){.tools{top:70px;margin-left:0;margin-right:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-2);border:1px solid var(--edge);grid-template-columns:minmax(280px,380px) 1fr;align-items:center}.tools #chipB,.tools #qCount{grid-column:1/-1}}
 @media (max-width:1023px){.tools{position:static}}  /* phones: search + chips would pin a third of the screen; they scroll away, and the Plays/Results tab jumps back up */
 #q{width:100%;min-height:44px;font:600 var(--fs-4) var(--display);color:var(--ink);background:var(--surface);border:1px solid var(--edge2);border-radius:99px;padding:0 16px;outline:none}
-#q:focus{border-color:var(--accent)}
+#q:focus{border-color:var(--accent)}#q:focus-visible{box-shadow:0 0 0 2px var(--accent)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}@media (max-width:640px){.chips{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:56px}}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:36px;font:800 var(--fs-2) var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);padding:0 12px;border-radius:99px;cursor:pointer}
 .chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
@@ -119,6 +119,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
   <div class="brand"><div class="mark">E</div><div><h1>Edge</h1><small id="sub">every play coming up</small></div></div>
   <div class="pulse" id="pulse"><i></i><span id="upd" data-w="loading">loading</span></div>
 </header>
+<nav id="nav" aria-label="Sections"></nav>  <!-- early in the page so keyboard and screen-reader order matches the desktop layout (it is fixed, so this doesn't move it) -->
 <script>/* the Results subtitle wraps to two lines on phones: set it before first paint so the page doesn't jump (words.js: tabs[1].sub) */
 if(/^#(results|hist|history)$/.test(location.hash)) document.getElementById("sub").textContent="graded plays · season record";</script>
 <div class="honest" id="honest"><span id="honestTxt" data-w="honest">Edge shows where the line and the conditions disagree. It does not claim to beat the book.</span></div>
@@ -164,7 +165,6 @@ if(/^#(results|hist|history)$/.test(location.hash)) document.getElementById("sub
     <div class="pm-in"><p class="pm-warn" data-w="pmLead"></p><div id="pmOut" aria-live="polite"></div><div id="pmLegs"></div><p class="dim pm-bt" data-w="pmBack"></p></div></details>
 </section>
 
-<nav id="nav" aria-label="Sections"></nav>
 
 <script src="/words.js"></script>
 <script src="/verdict.js"></script>
