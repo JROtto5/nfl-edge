@@ -74,10 +74,12 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav a{color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px;text-decoration:none;white-space:nowrap}
 @media (max-width:480px){nav{gap:0;padding:3px;max-width:calc(100vw - 12px)}nav a{padding:0 9px;font-size:12.5px}}
 nav a.on{background:var(--ink);color:var(--on-ink)}
-nav .more-btn{border:0;background:none;color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;border-radius:99px;cursor:pointer}nav .more-btn.on{background:var(--ink);color:var(--on-ink)}
-.more-wrap{position:relative;display:flex}.more-menu{position:absolute;bottom:calc(100% + 10px);right:0;min-width:240px;background:var(--glass);border:1px solid var(--edge2);border-radius:16px;padding:6px;box-shadow:0 18px 40px -16px #000a;display:grid;gap:2px}
+[hidden]{display:none!important}
+nav .more-btn{border:0;background:none;color:var(--dim);font:800 14px var(--display);padding:0 18px;min-height:44px;border-radius:99px;cursor:pointer;white-space:nowrap}
+@media (max-width:480px){nav .more-btn{padding:0 9px;font-size:12.5px}}nav .more-btn.on{background:var(--ink);color:var(--on-ink)}
+.more-wrap{position:relative;display:flex}.more-menu{position:absolute;bottom:calc(100% + 10px);right:0;min-width:240px;background:var(--bg);border:1px solid var(--edge2);border-radius:16px;padding:6px;box-shadow:0 18px 40px -16px #000a;display:grid;gap:2px}
 .more-menu a{display:block!important;padding:10px 12px!important;border-radius:12px;color:var(--ink)!important;min-height:44px}.more-menu a[aria-current],.more-menu a:hover{background:var(--glass2)}
-.more-menu b{display:block;font:800 14px var(--display)}.more-menu small{display:block;font:600 11px var(--display);color:var(--dim)}
+.more-menu b{display:block;font:800 14px var(--display)}.more-menu small{display:block;font:600 12px var(--display);color:var(--dim)}
 @media (min-width:1024px){.more-menu{bottom:auto;top:calc(100% + 10px)}}
 @media (max-width:380px){.det{padding-left:14px}.mv{width:24px}}
 @media (min-width:1024px){nav{top:10px;bottom:auto;box-shadow:0 8px 24px -14px #0007}body{padding-bottom:32px!important}header{min-height:54px}}
