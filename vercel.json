@@ -68,6 +68,11 @@
       "source": "/poll",
       "destination": "/power",
       "permanent": false
+    },
+    {
+      "source": "/tonight",
+      "destination": "/#plays",
+      "permanent": false
     }
   ]
 }

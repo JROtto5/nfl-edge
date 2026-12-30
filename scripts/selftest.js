@@ -314,6 +314,7 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   ok("index's before-paint Results subtitle matches words.js", pages[0].includes(`textContent="${T.tabs[1].sub}"`));
   { const m=/const NFL_CITY=(\{[^}]+\})/.exec(appjs); const C=m?Function("return "+m[1])():{};
     ok("search knows all 32 NFL cities (\"kansas city\", \"miami\" find the Chiefs and Dolphins)", Object.keys(C).length===32&&/kansas city/i.test(C.KC)&&/miami/i.test(C.MIA)&&/NFL_CITY\[r\.home\]/.test(appjs)); }
+  ok("/tonight (the Sep 6 ticket tracker) redirects to Plays instead of serving a stale page", (JSON.parse(fs.readFileSync(path.join(ROOT,"vercel.json"),"utf8")).redirects||[]).some(r=>r.source==="/tonight"&&r.destination==="/#plays"));
   ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 
