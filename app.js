@@ -45,13 +45,13 @@ const WORDS={
   dWhy:"Why", dLines:"Line history (open → now)", noMove:"no move", lineNote:"Open and current only so far. Every price change is logged from Dec 28, so history fills in from here.",
   logged:n=>`Prices we logged (${n} changes, newest first)`, loggedNote:h=>`Total · ${h} spread · ${h} moneyline at each change.`,
   dModel:"Model vs market", modelSays:"Totals model", marketSays:"Market (DK, no-vig)", verdictIs:"Our call", fwd:"since Sep 27",
-  modelNote:lg=>lg==="nfl"?"NFL totals model: 58%+ tier 22–12 on 2026 games it never saw; below 58% it was a coin flip.":"College totals model: no better than a coin flip on 2026 games. Context only.",
+  modelNote:lg=>lg==="nfl"?"NFL totals model: 58%+ tier 22–12 on 2026 games it never saw; below 58% it was a coin flip.":"College totals model: near a coin flip. Its raw number runs about 2.5× too sure (on held-out games a raw 60% hit about 54%), so the % shown is calibrated. Context only.",
   dWeather:"Weather", dome:v=>`Indoors${v?` (${v})`:""}: no weather.`, wx:w=>`${w.temp??"—"}°F${w.gust!=null?` · gusts ${w.gust} mph`:""}${w.precip!=null?` · ${w.precip}% rain`:""}${w.text?` · ${w.text}`:""}`,
   dInj:"Injuries (Out · Doubtful · Questionable)", noInj:"None listed.", dContext:"Context · info, not staked", dNumbers:"The numbers",
   /* results */
   rsTitle:"Graded plays · newest first", rsNone:"No graded plays match.",
-  histTitle:"Every play today's rules would have made · 2026", replayTitle:"Whole season", fwdTitle:"Since Sep 27 · fair test",
-  byRule:"By rule", college:"College", planTitle:"Your plan · 60%+ only vs the whole 55%+ pool · since Oct 3", tdTitle:"TD picks · graded at the FanDuel price we logged",
+  histTitle:"Game plays · 2026", replayTitle:"Replay · whole season", fwdTitle:"Since Sep 27 · the fair test",
+  byRule:"By rule · replay, whole season", byLeague:"By league · since Sep 27", college:"College", planTitle:"Your plan · model 60%+ (raw) vs every play · since Sep 27", tdTitle:"TD picks · graded at the FanDuel price we logged",
   tdPaperNote:"College TD picks are paper ($0) since Dec 28: on 348 graded college picks the chance we showed averaged 35% and they hit 24%. NFL TD picks are still staked at $5.",
   legendLine:"Running $ (replay of today's rules, game plays)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number. TD picks are graded at the FanDuel price we logged; a player who doesn't play is void.",
@@ -90,6 +90,7 @@ const whenTxt=d=>{ const t=new Date(d), n=new Date(); const same=t.toDateString(
   return `${same?"Today":t.toDateString()===tmr.toDateString()?"Tomorrow":t.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} ${tm(d)}`; };
 const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)[^]*?(?: at the (?:[A-Z][\w'&.-]* )*?([A-Z][\w'.-]* Bowl))?/.exec(n);
   if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+m[2]:""}`; const b=/([A-Z][\w'.ʻ-]*(?: [A-Z][\w'.ʻ-]*)? Bowl)/.exec(n); if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return b?b[1]:n; };
+const modelTxt=(lg,m)=>m?`${calConf(lg,m.conf)}% ${m.dir}${lg==="cfb"?` <span class="dim">(raw ${m.conf}%)</span>`:""}`:"—";
 const ruleOf=r=>r.rule||(r.kind==="side"?"fcs-fav":r.lg==="nfl"?"nfl-model58":"cfb-model55");
 
 let UP=null, MK=null, TDD=null, LOG=null, VIEW="plays";
@@ -177,7 +178,7 @@ function cardHtml(r){
   const sub=[MKT[r.mkt],`${esc(r.matchup)}`,r.live?WORDS.liveNote:whenTxt(r.date),r.note?esc(evtShort(r.note)):"",r.lg==="nfl"?"NFL":""].filter(Boolean).join(" · ");
   const nums=r.result
     ?[`<span><i>${TN.price}</i>${r.best?`${r.best.book} ${amer(r.best.price)}`:"—"}</span>`,
-      `<span><i>${r.mkt==="td"?TN.chance:TN.model}</i>${r.mkt==="td"?pct(r.p):r.conf!=null?r.conf+"%":"—"}</span>`,
+      `<span><i>${r.mkt==="td"?TN.chance:TN.model}</i>${r.mkt==="td"?pct(r.p):r.conf!=null?calConf(r.lg,r.conf)+"%":"—"}</span>`,
       `<span><i>stake</i>$${r.stake||0}</span>`,
       `<span class="${r.pl>0?"pos":r.pl<0?"neg":"dim"}"><i>result</i>${r.pl>0?"+$"+r.pl.toFixed(0):r.pl<0?"−$"+Math.abs(r.pl).toFixed(0):"$0"}</span>`]
     :[`<span><i>${TN.price}</i>${r.best.book} ${amer(r.best.price)} ${r.books>1?`<small>${r.quotes.filter(q=>q!==r.best).map(q=>`${q.book} ${amer(q.price)}`).join(" ")}</small>`:`<small>${WORDS.oneBook}</small>`}</span>`,
@@ -206,7 +207,7 @@ function depthHtml(r){
       <div>${MKT.ml} ${esc(m.home)} (DK)</div><div>${mv(dk.ml&&dk.ml.openHome,dk.ml&&dk.ml.home,amer)}</div></div>
       ${S.length<2?`<p class="dim tn-note">${WORDS.lineNote}</p>`:`<h4>${WORDS.logged(S.length)}</h4><div class="kv">${S.slice(-6).reverse().map(x=>`<div>${new Date(x.t).toLocaleTimeString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}</div><div>DK ${fh(x.dk)}<br>FD ${fh(x.fd)}</div>`).join("")}</div><p class="dim tn-note">${WORDS.loggedNote(esc(m.home))}</p>`}</div>`);
     const mfair=dk.total?noVig(dk.total.over,dk.total.under):null, rr=v&&v.rule?RULE_RATE[v.rule]:null;
-    blocks.push(`<div><h4>${WORDS.dModel}</h4><div class="kv"><div>${WORDS.modelSays}</div><div>${g&&g.model?`${g.model.conf}% ${g.model.dir}`:"—"}</div>
+    blocks.push(`<div><h4>${WORDS.dModel}</h4><div class="kv"><div>${WORDS.modelSays}</div><div>${modelTxt(m.lg,g&&g.model)}</div>
       <div>${WORDS.marketSays}</div><div>${mfair!=null?`${pct(mfair)} OVER`:"—"}</div>
       <div>${WORDS.verdictIs}</div><div>${v?(v.tier==="play"?TT.staked:v.tier==="lean"?TT.lean:TT.none):"—"}</div>
       ${rr?`<div>${esc(RULES[v.rule]||v.rule)}</div><div>${rr.w}–${rr.l} · ${WORDS.fwd} ${rr.fw}–${rr.fl}</div>`:""}</div>${g&&g.model?`<p class="dim tn-note">${WORDS.modelNote(m.lg)}</p>`:""}</div>`);
@@ -216,7 +217,7 @@ function depthHtml(r){
     blocks.push(`<div><h4>${WORDS.dNumbers}</h4><div class="kv">
       <div>${MKT.total}</div><div>${g.total}${moved?` <span class="dim">(opened ${g.openTotal})</span>`:""}</div>
       <div>${MKT.spread}</div><div>${g.spread>0?esc(g.away):esc(g.home)} ${-Math.abs(g.spread)}</div>
-      <div>${WORDS.modelSays}</div><div>${g.model.conf}% ${g.model.dir}</div>
+      <div>${WORDS.modelSays}</div><div>${modelTxt(g.lg,g.model)}</div>
       <div>${esc(g.away)} pts for / against</div><div>${f.away.ppg??"—"} / ${f.away.pa??"—"}</div>
       <div>${esc(g.home)} pts for / against</div><div>${f.home.ppg??"—"} / ${f.home.pa??"—"}</div>
       <div>Last game vs its total</div><div>${esc(g.away)} ${f.away.lastOU==="O"?"over":f.away.lastOU==="U"?"under":"—"} · ${esc(g.home)} ${f.home.lastOU==="O"?"over":f.home.lastOU==="U"?"under":"—"}</div>
@@ -307,9 +308,9 @@ function chartSvg(P){
 }
 function renderSummary(){
   if(!LOG) return; const P=LOG.plays||[];
-  const v=pl(P), tot=$("hTot"); tot.className="big "+(v>=0?"pos":"neg"); tot.textContent=money(v);
+  const v=pl(P), tot=$("hTot"); tot.className="mid "+(v>=0?"pos":"neg"); tot.textContent=money(v);
   const risked=P.reduce((a,r)=>a+r.amt,0);
-  $("hTots").textContent=`${rt(P)} · ${hit(P)}% hit · ${Math.round(100*v/Math.max(1,risked))}% return on $${risked.toLocaleString()} staked · includes the games the rules were tuned on`;
+  $("hTots").textContent=`${rt(P)} · ${hit(P)}% hit · ${Math.round(100*v/Math.max(1,risked))}% return on $${risked.toLocaleString()} · includes the games the rules were tuned on, so not a fair test`;
   const F2=P.filter(r=>new Date(r.date)>=FWD_FROM), fv=pl(F2);
   $("hFwd").textContent=money(fv); $("hFwd").className="big "+(fv>=0?"pos":"neg");
   $("hFwds").textContent=`${rt(F2)} · ${hit(F2)}% hit · $${F2.reduce((a,r)=>a+r.amt,0).toLocaleString()} staked`;
@@ -318,12 +319,14 @@ function renderSummary(){
   const row=(l,rs,note)=>{ const x=pl(rs), n=rs.filter(r=>isW(r)||isL(r)).length; return `<div class="hrow"><div class="dot ${n?(x>=0?"w":"l"):"p"}">${n?(x>=0?"▲":"▼"):"·"}</div><div class="t">${l}<small>${n?`${rt(rs)} · ${hit(rs)}% hit`:"no graded plays yet"}${note?" · "+note:""}</small></div><div class="m ${x>=0?"pos":"neg"}">${money(x)}</div></div>`; };
   const groups={}; P.forEach(r=>{ (groups[ruleOf(r)]=groups[ruleOf(r)]||[]).push(r); });
   $("bysig").innerHTML=Object.entries(groups).sort((a,b)=>pl(b[1])-pl(a[1])).map(([k,rs])=>{ const f=rs.filter(r=>new Date(r.date)>=FWD_FROM); return row(RULES[k]||k,rs,f.length?`since Sep 27 ${rt(f)}`:""); }).join("");
-  const C=P.filter(r=>r.lg==="cfb"), N=P.filter(r=>r.lg==="nfl"), set=(id,rs)=>{ const x=pl(rs); $(id).textContent=money(x); $(id).className="v "+(x>=0?"pos":"neg"); $(id+"s").textContent=`${rt(rs)} · ${hit(rs)}% hit`; };
-  set("hC",C); set("hN",N);
-  const PLAN_START=new Date("2026-10-03T04:00:00Z"), since=P.filter(r=>new Date(r.date)>=PLAN_START), hiP=since.filter(r=>r.conf>=60), loP=since.filter(r=>r.conf<60);
+  /* one number, one meaning: the big figure is the fair test (since Sep 27); the replay is labelled as such */
+  const set=(id,lg)=>{ const rs=F2.filter(r=>r.lg===lg), all=P.filter(r=>r.lg===lg), x=pl(rs); $(id).textContent=money(x); $(id).className="v "+(x>=0?"pos":"neg");
+    $(id+"s").textContent=`${rt(rs)} · ${hit(rs)}% hit · replay, whole season ${money(pl(all))} (${rt(all)})`; };
+  set("hC","cfb"); set("hN","nfl");
+  const since=F2, hiP=since.filter(r=>r.conf>=60), loP=since.filter(r=>r.conf<60);
   const nG=since.filter(r=>isW(r)||isL(r)).length, xh=pl(hiP), xa=pl(since);
-  $("plan").innerHTML=row("60%+ only (your plan)",hiP,`${hiP.length} plays`)+row("55–59% (the extra plays)",loP,`${loP.length} plays`)+row("Everything 55%+",since,`${since.length} plays`)
-    +`<div class="dim" style="font-size:var(--fs-2);margin-top:var(--sp-2)">${nG<30?`Verdict after 30 graded plays (${nG} so far). Small samples swing hard, so don't switch on a good or bad weekend.`:xh<0&&xa<0?"Neither is making money since Oct 3. Bet less, not more, until the offseason re-fit.":xa-xh>20&&pl(loP)>0?"The broader pool is earning more. The 55–59% plays are adding profit.":"Sticking to 60%+ is holding up. The extra plays aren't adding enough to be worth the risk."}</div>`;
+  $("plan").innerHTML=row("Model 60%+ only (your plan)",hiP,`${hiP.length} plays`)+row("Under 60% (the extra plays)",loP,`${loP.length} plays`)+row("Every play",since,`${since.length} plays`)
+    +`<div class="dim" style="font-size:var(--fs-2);margin-top:var(--sp-2)">${nG<30?`Verdict after 30 graded plays (${nG} so far). Small samples swing hard, so don't switch on a good or bad weekend.`:xh<0&&xa<0?"Neither is making money since Sep 27. Bet less, not more, until the offseason re-fit.":xa-xh>20&&pl(loP)>0?"The broader pool is earning more. The 55–59% plays are adding profit.":"Sticking to 60%+ is holding up. The extra plays aren't adding enough to be worth the risk."}</div>`;
 }
 function renderTDRecord(){
   if(!TDD) return; const T=TDD.totals||{};

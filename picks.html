@@ -33,25 +33,26 @@ a{color:var(--blue)}
 <div class="sub" id="upd">loading…</div>
 <div style="font-size:12.5px;line-height:1.5;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:9px 12px;margin:0 0 14px">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
 
+<h2 style="margin-top:4px">Game plays by league · since Sep 27 <span style="text-transform:none;letter-spacing:0;font-weight:600">(same numbers as <a href="/#results">Results</a>)</span></h2>
 <div class="kpis">
-  <div class="k"><div class="l">College · proven plays</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
-  <div class="k"><div class="l">NFL · all pregame calls</div><div class="v" id="kN">—</div><div class="s" id="kNs"></div></div>
+  <div class="k"><div class="l">College</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
+  <div class="k"><div class="l">NFL</div><div class="v" id="kN">—</div><div class="s" id="kNs"></div></div>
 </div>
-<div class="card" style="margin-top:8px"><div class="note" style="margin-bottom:6px">Bankroll if every play was <b>$10</b> at -110, since opening weekend</div><div id="chart"></div></div>
 
 <h2>Everything the model says · next 7 days</h2>
 <div class="seg"><button data-f="all" class="on">All</button><button data-f="cfb">College</button><button data-f="nfl">NFL</button><button data-f="leans">+ Leans</button></div>
 <div id="picks"><div class="card dim">Scanning every game with a line…</div></div>
 
-<h2>Track record by signal · $10 a play</h2>
+<h2>The Board's own live log · a different count</h2>
+<div class="card"><div class="note" style="margin-bottom:6px">Every strong call the <a href="/board">Board</a> logged live since opening weekend, under its own older signals, graded at a flat $10 at −110. These are <b>not</b> the game plays above, so the totals differ.</div><div id="chart"></div></div>
 <div class="card" style="padding:4px 8px"><table id="groups"></table></div>
 
 <h2>How picks are chosen</h2>
 <div class="card note" id="rules">
-<b class="pos">PLAY — college:</b> the fitted totals model at ≥58% (tested 62.9 / 65.2 / 55.4% on seasons it never saw), or the underdog implied to score ≤10 → OVER (67% this season). Skipped when another signal points the opposite way on the same total, or when an OVER would be played into 20+ mph gusts.<br><br>
-<b class="nfl" style="color:var(--blue)">PLAY — NFL:</b> only when two measured signals agree: "both teams' last game went under → OVER" (55 / 59 / 63% the last three seasons) <i>and</i> the model on the same side at ≥55%. The NFL board is break-even this season, so NFL plays are rarer and stay at $10.<br><br>
-<b class="amb">LEAN:</b> model 55–58% in college, or ≥58% alone in the NFL. $5, or skip.<br><br>
-<b>Not on this page:</b> live in-game calls (losing money: 190–177), the college "60+ total → under" rule (8–12 this season), spreads (no side edge has held up), and anything built on "QB ruled out" (15–22).
+<b class="pos">Play, college:</b> the underdog is implied to score 10 or fewer → OVER, or an unranked favorite laying points to an FCS school. The totals model's calls were plays in weeks 1–6 only; from week 7 on (bowls included) they are leans, because on 2026 games it was near a coin flip. Its % is shown calibrated (a raw 60% is about 54%).<br><br>
+<b style="color:var(--blue)">Play, NFL:</b> both teams' last game went under → OVER with the model agreeing at 55%+ ($10), or the model alone at 58%+ ($5). Week 18 is not staked; a playoff total needs the model at 60%+.<br><br>
+<b class="amb">Lean:</b> shown, not staked.<br><br>
+<b>Not on this page:</b> live in-game calls, spreads other than the FCS side, and TD scorers. Every play, with prices from two books, is on <a href="/#plays">Plays</a>.
 </div>
 <div class="note" style="margin:14px 2px"><a href="/">Back to Edge</a> · <a href="/board">Board: every signal, every game</a> · this page is reference math, nothing is placed · never bet what you can't afford to lose.</div>
 
@@ -80,13 +81,21 @@ async function loadRecord(){
     ht:g.filter(r=>!r.live&&(r.cats||[]).includes("hightotal")&&!contested(r)),
     live:g.filter(r=>r.live), all:g
   };
-  const c=pnl(G.cfbProven), n=pnl(G.nfl);
-  $("kC").textContent=money(c); $("kC").className="v "+(c>=0?"pos":"neg"); $("kCs").textContent=`${rec(G.cfbProven)} · ${G.cfbProven.length} bets · $${G.cfbProven.length*10} risked`;
-  $("kN").textContent=money(n); $("kN").className="v "+(n>=0?"pos":"neg"); $("kNs").textContent=`${rec(G.nfl)} · ${G.nfl.length} bets`;
-  const rows=[["College · model ≥58% or dog-over (proven)",G.cfbProven,true],["  ↳ fitted totals model",G.model],["  ↳ dog implied ≤10 → OVER",G.dogover],["College · every clean call",G.cfbClean],["College · every call incl. contested",G.cfbAll],["College · 60+ total → UNDER (demoted)",G.ht],["NFL · every pregame call",G.nfl],["Live in-game calls (not used)",G.live],["Everything the board logged",G.all]];
+  const rows=[["College · model ≥58% or dog-over",G.cfbProven,true],["  ↳ fitted totals model",G.model],["  ↳ dog implied ≤10 → OVER",G.dogover],["College · every clean call",G.cfbClean],["College · every call incl. contested",G.cfbAll],["College · 60+ total → UNDER (demoted)",G.ht],["NFL · every pregame call",G.nfl],["Live in-game calls (not used)",G.live],["Everything the board logged",G.all]];
   $("groups").innerHTML=`<tr><th>Signal group</th><th>Record</th><th style="text-align:right">$10/bet</th></tr>`+rows.map(([l,rs,b])=>{ const v=pnl(rs); return `<tr${b?' style="font-weight:800"':""}><td>${l}</td><td>${rec(rs)}</td><td class="n ${v>=0?"pos":"neg"}">${money(v)}</td></tr>`; }).join("");
   chart(G.cfbProven,G.nfl);
-  $("upd").textContent=`record updated ${d.updatedAt?new Date(d.updatedAt).toLocaleString():"—"} · graded by the server every 10 min`;
+  $("upd").textContent=`Board log updated ${d.updatedAt?new Date(d.updatedAt).toLocaleString():"—"} · graded by the server every 10 min`;
+}
+/* the headline numbers come from /api/applog, the same file Results reads, computed the same way (posted price, $5 NFL model plays) */
+const FWD_FROM=new Date("2026-09-28T00:00:00Z");
+const winAmt=r=>r.price!=null&&r.price>0?r.amt*r.price/100:r.amt*100/Math.abs(r.price||110);
+const plA=rs=>rs.reduce((a,r)=>a+(win(r)?winAmt(r):loss(r)?-r.amt:0),0), recA=rs=>`${rs.filter(win).length}–${rs.filter(loss).length}`;
+const hitA=rs=>{ const n=rs.filter(r=>win(r)||loss(r)).length; return n?Math.round(100*rs.filter(win).length/n):0; };
+async function loadLeague(){
+  const r=await fetch("/api/applog",{cache:"no-store"}); if(!r.ok) throw new Error("applog HTTP "+r.status); const P=((await r.json()).plays)||[];
+  const F=P.filter(x=>new Date(x.date)>=FWD_FROM);
+  [["kC","cfb"],["kN","nfl"]].forEach(([id,lg])=>{ const rs=F.filter(x=>x.lg===lg), all=P.filter(x=>x.lg===lg), v=plA(rs);
+    $(id).textContent=money(v); $(id).className="v "+(v>=0?"pos":"neg"); $(id+"s").textContent=`${recA(rs)} · ${hitA(rs)}% hit · replay, whole season ${money(plA(all))} (${recA(all)})`; });
 }
 function chart(a,b){
   const series=rs=>{ let s=0; return rs.slice().sort((x,y)=>(x.kickoff||0)-(y.kickoff||0)).map(r=>({t:r.kickoff,v:(s+=win(r)?100/11:loss(r)?-10:0)})); };
@@ -96,8 +105,8 @@ function chart(a,b){
   const path=S=>S.length?"M"+[[S[0].t,0],...S.map(p=>[p.t,p.v])].map(([t,v])=>`${x(t).toFixed(1)},${y(v).toFixed(1)}`).join("L"):"";
   $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
     <path d="${path(A)}" fill="none" stroke="var(--green)" stroke-width="3"/><path d="${path(B)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
-    <text x="${W-P}" y="${y(A.at(-1)?.v??0)-6}" fill="var(--green)" font-size="13" text-anchor="end" font-weight="800">College ${money(A.at(-1)?.v??0)}</text>
-    <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="var(--blue)" font-size="13" text-anchor="end" font-weight="800">NFL ${money(B.at(-1)?.v??0)}</text>
+    <text x="${W-P}" y="${y(A.at(-1)?.v??0)-6}" fill="var(--green)" font-size="13" text-anchor="end" font-weight="800">Board log · college ${money(A.at(-1)?.v??0)}</text>
+    <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="var(--blue)" font-size="13" text-anchor="end" font-weight="800">Board log · NFL ${money(B.at(-1)?.v??0)}</text>
     <text x="${P}" y="${H-6}" fill="var(--dim)" font-size="11">${new Date(t0).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text><text x="${W-P}" y="${H-6}" fill="var(--dim)" font-size="11" text-anchor="end">today</text></svg>`;
 }
 /* The rules live in /verdict.js, shared with the app and the server's History (this page used to carry
@@ -120,7 +129,7 @@ function renderPicks(){
     html+=`<div class="card"><div class="pick">
       <div><div class="m"><img src="${g.awayLogo||""}" alt=""> ${g.away} @ <img src="${g.homeLogo||""}" alt=""> ${g.home} · ${et(g.date)} · <span class="tag ${g.lg==="nfl"?"nfl":v.tier}">${g.lg==="nfl"?"NFL ":""}${v.tier.toUpperCase()}</span></div>
         <div class="call">${v.dir} ${g.total} <span class="dim" style="font-size:13px;font-weight:600">${price!=null?(price>0?"+":"")+price:"-110"}</span></div></div>
-      <div class="stake"><b>${v.tier==="play"?"$"+(v.half?5:10):"lean"}</b><div class="dim" style="font-size:11px">model ${g.model.conf}% ${g.model.dir}</div></div>
+      <div class="stake"><b>${v.tier==="play"?"$"+(v.half?5:10):"lean"}</b><div class="dim" style="font-size:11px">model ${calConf(g.lg,g.model.conf)}% ${g.model.dir}${g.lg==="cfb"?" · calibrated":""}</div></div>
       <div class="why">${v.why}${moved?` Opened ${g.openTotal} → now ${g.total}${good?' <span class="pos">(moved your way)</span>':""}.`:""} Scoring: ${g.away} ${g.form.away.ppg} for / ${g.form.away.pa} against, ${g.home} ${g.form.home.ppg} / ${g.form.home.pa}.</div>
     </div></div>`;
   });
@@ -129,6 +138,7 @@ function renderPicks(){
 }
 async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ $("picks").innerHTML='<div class="card dim" style="text-align:center;padding:24px 16px"><b style="display:block;color:var(--ink);font-size:17px;margin-bottom:4px">The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ FILTER=b.dataset.f; document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b)); renderPicks(); }));
-const recFail=()=>{ $("upd").textContent="record didn't load · retrying"; ["kC","kN"].forEach(id=>$(id).textContent="—"); ["kCs","kNs"].forEach(id=>$(id).textContent=""); };
-loadRecord().catch(recFail); loadUpcoming(); setInterval(()=>{ loadRecord().catch(recFail); loadUpcoming(); },5*60e3);
+const recFail=()=>{ $("upd").textContent="Board log didn't load · retrying"; };
+const lgFail=()=>{ ["kC","kN"].forEach(id=>$(id).textContent="—"); $("kCs").textContent="didn't load · retrying"; $("kNs").textContent=""; };
+loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); setInterval(()=>{ loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); },5*60e3);
 </script></body></html>

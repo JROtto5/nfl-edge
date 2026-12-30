@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--
 .win{font-family:"Inter Tight";font-weight:600;font-size:15px;color:var(--amber);white-space:nowrap}
 .win small{display:block;font-family:"Inter Tight";font-weight:500;font-size:10px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
 .live{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-size:12px;color:var(--dim);white-space:nowrap}
-.live .d{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.live .d{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}.live .d.bad{background:var(--red);animation:none}
 @keyframes pulse{50%{opacity:.3}}
 .tbtn{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px}
 a.tbtn{color:var(--ink)}   /* header links were browser-default blue, unreadable on the dark header */
@@ -165,7 +165,7 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 .watchbar{background:var(--panel);border:1px solid var(--amber);border-radius:11px;padding:9px 12px;font-size:13px;margin-bottom:10px}
 .feedwarn{background:var(--panel);border:1px solid var(--red);border-left:4px solid var(--red);border-radius:11px;padding:10px 13px;font-size:13px;margin-bottom:12px;color:var(--ink)}
 .feedwarn b{color:var(--red)}
-.feedwarn code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--dim);word-break:break-word}
+.feedwarn details{margin-top:4px}.feedwarn summary{cursor:pointer;color:var(--dim);font-size:12px}.feedwarn code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--dim);word-break:break-word}
 .trow.watchrow{border-color:var(--amber)}
 .catchip.sweat{border-color:var(--red);color:var(--red)}.catchip.ticket{border-color:var(--green);color:var(--green)}
 .callbox.strongcut .cb1{font-size:15px}
@@ -419,7 +419,7 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
 
 <main>
   <div class="note" id="honest" style="border-left-color:var(--blue,#5aa0ff)">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
-  <details class="note intro" id="introNote"><summary><b>How to read this</b></summary><div style="margin-top:8px">Each card leads with <b>the call</b>: bet this side, this much, or no bet. A call only appears when a play is <b>STRONG</b> — hard evidence (a QB ruled out, real line movement, a live pace gap, 25+ mph gusts backed by a second signal) or several weighted signals agreeing. Leans are shown as chips so you can see what's brewing, but they are never a bet. Stakes are quarter-Kelly on your bankroll. Reference only — nothing here places a bet, and never bet what you can't afford to lose.</div></details>
+  <details class="note intro" id="introNote"><summary><b>How to read this</b></summary><div style="margin-top:8px">Each card leads with <b>the call</b>: this side, this stake, or no call. These are the Board's own calls and ¼-Kelly stakes, not the plays on <a href="/#plays">Plays</a>. A call only appears when a play is <b>STRONG</b> — hard evidence (a QB ruled out, real line movement, a live pace gap, 25+ mph gusts backed by a second signal) or several weighted signals agreeing. Leans are shown as chips so you can see what's brewing, but they are never a bet. Stakes are quarter-Kelly on your bankroll. Reference only — nothing here places a bet, and never bet what you can't afford to lose.</div></details>
   <div id="feedWarn" class="feedwarn" hidden></div>
   <div id="board"><div class="empty"><span class="spin"></span> Loading this week's slate…</div></div>
 </main>
@@ -1203,10 +1203,10 @@ function callBox(g){
     const num=callNumber(g,b.dir,live);
     const stake=b.contested?`no stake <span class="cb3">(⚠ contested — other signals point the opposite way on this market)</span>`:b.cut?`no stake <span class="cb3">(strong, but outside this week's top ${MAX_BETS} by edge)</span>`:(b.stake.dollars>0?`$${b.stake.dollars} <span class="cb3">(${b.stake.pct}% of $${state.bankroll}, ¼-Kelly)</span>`:`no stake <span class="cb3">(est. under break-even)</span>`);
     return `<div class="callbox ${b.cut?"strongcut":"bet"}${live?" live":""}">
-      <div class="cb1">${b.cut?"◆ STRONG":"▶ "+(live?"LIVE BET":"BET")}: ${num}</div>
+      <div class="cb1">${b.cut?"◆ STRONG":"▶ "+(live?"LIVE CALL":"CALL")}: ${num}</div>
       <div class="cb2"><b>${stake}</b> · <b>${b.p}%</b> est. hit rate${b.odds!=null&&b.odds!==-110?` · at <b>${b.odds>0?"+":""}${b.odds}</b>`:""}</div>
       <div class="cb2">Because: ${b.lead.play}${b.cats.length>1?` + ${b.cats.length-1} more signal${b.cats.length>2?"s":""} agreeing`:""}</div>
-      <div class="cbact"><button class="tbtn betbtn${onTicket(g,b.dir)?" on":""}" data-bet="${g.id}|${b.dir}">${onTicket(g,b.dir)?"✓ On ticket":"Bet this"}</button></div>
+      <div class="cbact"><button class="tbtn betbtn${onTicket(g,b.dir)?" on":""}" data-bet="${g.id}|${b.dir}">${onTicket(g,b.dir)?"✓ On ticket":"Add to ticket"}</button></div>
       ${timingNote(b)}${(()=>{const d=state.detail[g.id]||{}; const isTot=b.dir==="OVER"||b.dir==="UNDER"; const o=isTot?d.openTotal:d.openSpread, c=isTot?g.total:g.spread; return (o!=null&&c!=null&&o!==c)?`<div class="cb2 dim">Opened ${isTot?o:(o>0?"+":"")+o} → now ${isTot?c:(c>0?"+":"")+c}</div>`:"";})()}
     </div>`;
   }
@@ -1414,7 +1414,7 @@ function renderTicket(){
       <div class="tk"><div class="tn ${pnlAll>=0?"pos":"neg"}">${pnlAll>=0?"+":"−"}$${Math.abs(pnlAll).toFixed(0)}</div><div class="tl">All time</div></div>
       <div class="tk"><div class="tn">${w}-${l}</div><div class="tl">Record</div></div>
       <div class="tk"><div class="tn">$${risk}</div><div class="tl">Open risk</div></div></div>
-    <div class="note">Tap <b>Bet this</b> on any call to put it here. The line and price freeze at that moment; each item shows live covering/trailing, grades itself at final with real P&amp;L, and fires a <b>SWEAT</b> alert when it's inside a touchdown in the 4th. Device-only — your ticket is nobody's business.</div>
+    <div class="note">Tap <b>Add to ticket</b> on any call to put it here. The line and price freeze at that moment; each item shows live covering/trailing, grades itself at final with real P&amp;L, and fires a <b>SWEAT</b> alert when it's inside a touchdown in the 4th. Device-only — your ticket is nobody's business.</div>
     ${watch.length?`<div class="sech">🔥 Games to watch <span class="cnt">${watch.length} close late</span></div>${watch.map(x=>`<div class="trow watchrow"><span class="rbadge ${x.st.ok?"win":"loss"} live">${x.st.ok?"covering":"trailing"} by ${x.dist}</span><div class="tbody"><div class="tplay">${x.r.playText||x.r.label}</div><div class="tsub">${x.st.txt}</div></div></div>`).join("")}`:""}
     ${open.length?`<div class="sech">Open <span class="cnt">${open.length}</span></div>${open.map(row).join("")}`:'<div class="empty">Nothing on the ticket yet.<br><br><button class="tbtn" data-view="top">Go to Top calls</button></div>'}
     ${settled.length?`<div class="sech" style="margin-top:18px">Settled <span class="cnt">${settled.length}</span></div>${settled.slice().reverse().map(row).join("")}`:""}
@@ -1572,7 +1572,7 @@ function renderAlerts(){
   const seen=lsGet("edgeboard-alerts-seen",0);
   const supported=typeof Notification!=="undefined";
   const on=!!lsGet("edgeboard-notify",0)&&supported&&Notification.permission==="granted";
-  const kindTag={call:"NEW CALL",live:"LIVE BET",fade:"FADED",result:"RESULT",steam:"LINE MOVE",sweat:"SWEAT",ticket:"TICKET"};
+  const kindTag={call:"NEW CALL",live:"LIVE CALL",fade:"FADED",result:"RESULT",steam:"LINE MOVE",sweat:"SWEAT",ticket:"TICKET"};
   const rows=list.slice(0,100).map(a=>`<div class="arow${a.ts>seen?" unread":""}"><span class="catchip ${a.kind}">${kindTag[a.kind]||a.kind}</span><div class="abody"><div class="atext">${a.text}</div><div class="atime">${new Date(a.ts).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})}</div></div></div>`).join("");
   box.innerHTML=`<div class="note"><b>What you get alerted on:</b> a new strong call, a live bet triggering, a call fading before kickoff, a line moving 2+ points, and every result. Generated by this app while it's running <b>and</b> by the server grader every 10 minutes, so nothing is missed while the app is closed${srv.length?` (${srv.length} from the server)`:""}.</div>
     <div class="prow" style="align-items:center">
@@ -1875,8 +1875,10 @@ function edgesForRaw(g){
       g.mtotalP=Math.round(conf*1000)/10;
       if(conf>=MODEL_LEAN){
         const strong=conf>=MODEL_STRONG&&g.lg==="cfb";
-        E.push({k:strong?"strong":"lean",dir,cat:"mtotal",play:`${strong?"":"Lean "}${dir} ${total} — model ${Math.round(conf*100)}%`,
-          why:`The fitted totals model puts this at <b>${Math.round(conf*100)}%</b> to go ${dir}. It weighs the number itself, both teams' scoring and points allowed this season, their last game's total and whether it went over or under, over-streaks, the dog's implied points, rankings, week, and neutral/FCS context — 21 inputs fitted on 2023-25 with real closing totals. Tested by training on two seasons and predicting the third: at this confidence ${g.lg==="cfb"?(conf>=MODEL_STRONG?"college totals hit <b>62.9% / 65.2% / 55.4%</b> (n=334)":"college totals hit only 52.6% — a lean, nothing more"):(conf>=MODEL_STRONG?"NFL totals hit 55.0% / 56.5% / 52.4% (n=212) — a lean; the NFL version is weaker":"NFL totals hit 51.6% / 52.6% / 64.5% — inconsistent, lean only")}. Side models were tested the same way and failed, so there is no model call on spreads.`});
+        // display only: college model % is shown calibrated (held-out k .4, verdict.js CFB_K); g.mtotalP above stays raw
+        const shownPct=g.lg==="cfb"?`${Math.round(50+40*(conf-0.5))}% calibrated`:`${Math.round(conf*100)}%`;
+        E.push({k:strong?"strong":"lean",dir,cat:"mtotal",play:`${strong?"":"Lean "}${dir} ${total} — model ${shownPct}`,
+          why:`The fitted totals model puts this at <b>${shownPct}</b> to go ${dir}${g.lg==="cfb"?` (raw ${Math.round(conf*100)}%; on held-out games the college model's raw number ran about 2.5× too sure, and calibrated it is near a coin flip)`:""}. It weighs the number itself, both teams' scoring and points allowed this season, their last game's total and whether it went over or under, over-streaks, the dog's implied points, rankings, week, and neutral/FCS context — 21 inputs fitted on 2023-25 with real closing totals. Tested by training on two seasons and predicting the third: at this confidence ${g.lg==="cfb"?(conf>=MODEL_STRONG?"college totals hit <b>62.9% / 65.2% / 55.4%</b> (n=334)":"college totals hit only 52.6% — a lean, nothing more"):(conf>=MODEL_STRONG?"NFL totals hit 55.0% / 56.5% / 52.4% (n=212) — a lean; the NFL version is weaker":"NFL totals hit 51.6% / 52.6% / 64.5% — inconsistent, lean only")}. Side models were tested the same way and failed, so there is no model call on spreads.`});
       }
     }
   }
@@ -2305,11 +2307,11 @@ function renderTop(){
     ${rows.map((r,i)=>`<div class="toprow">
       <div class="topnum">${i+1}</div>
       <div class="topbody">
-        <div class="topplay">${r.g.away.logo?`<img class="tlogo" src="${r.g.away.logo}" alt="">`:""}${r.g.home.logo?`<img class="tlogo" src="${r.g.home.logo}" alt="">`:""} ${r.contested?"⚠ CONTESTED":"▶ "+(r.g.state==="in"?"LIVE BET":"BET")}: ${callNumber(r.g,r.dir,r.g.state==="in")}</div>
+        <div class="topplay">${r.g.away.logo?`<img class="tlogo" src="${r.g.away.logo}" alt="">`:""}${r.g.home.logo?`<img class="tlogo" src="${r.g.home.logo}" alt="">`:""} ${r.contested?"⚠ CONTESTED":"▶ "+(r.g.state==="in"?"LIVE CALL":"CALL")}: ${callNumber(r.g,r.dir,r.g.state==="in")}</div>
         <div class="topgame">${r.g.name} · ${r.g.state==="in"?`LIVE ${r.g.away.score}–${r.g.home.score} ${r.g.short}`:fmtTime(r.g.date)} · because: ${r.lead.play}</div>
         <div class="topcats">${r.cats.map(c=>`<span class="catchip">${c}</span>`).join("")} <span class="srcnote">${r.src==="live"?"own record":r.src==="model"?"fitted model":r.src==="backtest"?"2023-25 backtest":"default prior"}</span></div>
       </div>
-      <div class="topsupport"><button class="tbtn betbtn${onTicket(r.g,r.dir)?" on":""}" data-bet="${r.g.id}|${r.dir}" style="margin-bottom:4px">${onTicket(r.g,r.dir)?"✓ ticket":"Bet"}</button><div class="tsn">${r.p}%</div><div class="tsl">${r.contested?"contested · no stake":betCut.has(`${r.g.id}|${r.dir}`)?(r.stake.dollars>0?`¼-Kelly $${r.stake.dollars}${r.odds!==-110?` @${r.odds>0?"+":""}${r.odds}`:""}`:"no stake"):"below the cut"}</div><div class="tsl">${r.support} signal${r.support===1?"":"s"}</div></div>
+      <div class="topsupport"><button class="tbtn betbtn${onTicket(r.g,r.dir)?" on":""}" data-bet="${r.g.id}|${r.dir}" style="margin-bottom:4px">${onTicket(r.g,r.dir)?"✓ ticket":"Add"}</button><div class="tsn">${r.p}%</div><div class="tsl">${r.contested?"contested · no stake":betCut.has(`${r.g.id}|${r.dir}`)?(r.stake.dollars>0?`¼-Kelly $${r.stake.dollars}${r.odds!==-110?` @${r.odds>0?"+":""}${r.odds}`:""}`:"no stake"):"below the cut"}</div><div class="tsl">${r.support} signal${r.support===1?"":"s"}</div></div>
     </div>`).join("")}`;
   document.getElementById("bankrollInput")?.addEventListener("change",e=>{ state.bankroll=Math.max(0,Number(e.target.value)||0); lsSet("edgeboard-bankroll",state.bankroll); renderTop(); });
   updateLive();
@@ -2394,7 +2396,7 @@ function bestRow(r,i){
   return `<div class="toprow bbrow">
     <div class="topnum">${i+1}</div>
     <div class="topbody">
-      <div class="topplay">${r.g.away.logo?`<img class="tlogo" src="${r.g.away.logo}" alt="">`:""}${r.g.home.logo?`<img class="tlogo" src="${r.g.home.logo}" alt="">`:""} ▶ ${r.live?"LIVE BET":"BET"}: ${r.call}</div>
+      <div class="topplay">${r.g.away.logo?`<img class="tlogo" src="${r.g.away.logo}" alt="">`:""}${r.g.home.logo?`<img class="tlogo" src="${r.g.home.logo}" alt="">`:""} ▶ ${r.live?"LIVE CALL":"CALL"}: ${r.call}</div>
       <div class="topgame">${r.g.name} · ${r.live?`LIVE ${r.g.away.score}–${r.g.home.score} ${r.g.short}`:fmtTime(r.g.date)}${r.g.nextWeek?" · next week":""}</div>
       <div class="bbbasis">
         <div><span class="bbk">Because</span> ${r.why}${r.cats.length>1?` <span class="dim">+ ${r.cats.length-1} more signal${r.cats.length>2?"s":""} agreeing</span>`:""}</div>
@@ -2411,7 +2413,7 @@ function bestRow(r,i){
       ${timingNote({cats:r.cats})}
     </div>
     <div class="topsupport">
-      <button class="tbtn betbtn${onTicket(r.g,r.dir)?" on":""}" data-bet="${r.g.id}|${r.dir}" style="margin-bottom:4px">${onTicket(r.g,r.dir)?"✓ ticket":"Bet"}</button>
+      <button class="tbtn betbtn${onTicket(r.g,r.dir)?" on":""}" data-bet="${r.g.id}|${r.dir}" style="margin-bottom:4px">${onTicket(r.g,r.dir)?"✓ ticket":"Add"}</button>
       <div class="tsn">${r.p}%</div>
       <div class="tsl">${r.stake.dollars>0?`$${r.stake.dollars}`:"no stake"}</div>
       <div class="tsl">${r.cats.length} signal${r.cats.length===1?"":"s"}</div>
@@ -2513,7 +2515,7 @@ function recordStrongEdges(){
           ts:now,firstTs:now,lastStrongTs:now,lastSeenTs:now,
           graded:false,result:null};
         store.push(rec); byId.set(id,rec); changed=true;
-        pushAlert({kind:live?"live":"call",gameId:g.id,text:`${live?"LIVE BET":"NEW CALL"}: ${callNumber(g,dir,live)} — ${g.name}`});
+        pushAlert({kind:live?"live":"call",gameId:g.id,text:`${live?"LIVE CALL":"NEW CALL"}: ${callNumber(g,dir,live)} — ${g.name}`});
       }
     });
     // 2) mark every OTHER open call on this game as still-watched-but-no-longer-strong.
@@ -2969,7 +2971,7 @@ function render(){
   else gs.forEach(g=>edgesForScored(g));   // still compute signalScore for sort
   gs.sort((a,b)=>(b.signalScore||0)-(a.signalScore||0) || new Date(a.date)-new Date(b.date));
   if(!gs.length){
-    box.innerHTML=`<div class="empty">${state.games.length?(state.betsOnly?"No strong plays on the board right now — nothing qualifies for a bet. That's the honest answer, not a bug.":"No games match — try turning off <b>Edges only</b>."):"<span class='spin'></span> Loading…"}</div>`;
+    box.innerHTML=`<div class="empty">${state.games.length?(state.betsOnly?"No strong calls on the board right now. That's the honest answer, not a bug.":"No games match. Try turning off <b>Edges only</b>."):Object.keys(state.feedErr||{}).length?"No games to show: the feed didn't load (see above).":"<span class='spin'></span> Loading games…"}</div>`;
     updateLive(); return;
   }
   const sec=(t,list)=>list.length?`<div class="sech">${t} <span class="cnt">${list.length}</span></div><div class="lgrid">${list.map(card).join("")}</div>`:"";
@@ -3016,15 +3018,21 @@ function renderFeedWarn(){
   if(!errs.length){ box.hidden=true; box.innerHTML=""; return; }
   const name={nfl:"NFL",cfb:"College football"};
   box.hidden=false;
-  box.innerHTML=errs.map(([lg,why])=>`<div><b>${name[lg]||lg} feed problem.</b> These games are missing or incomplete — this is <b>not</b> an empty slate. <code>${String(why).replace(/[<>&]/g,"")}</code></div>`).join("");
+  const partial=w=>/^partial/.test(String(w));
+  box.innerHTML=errs.map(([lg,why])=>`<div><b>${partial(why)?`Some ${name[lg]||lg} games didn't load.`:`We could not load the ${name[lg]||lg} games.`}</b> This is <b>not</b> an empty slate: the games exist, we just can't see them right now.
+    <details><summary>Details</summary><code>${String(why).replace(/[<>&]/g,"")}</code></details></div>`).join("")
+    +`<button type="button" class="tbtn" data-retry="1" style="margin-top:8px">Try again</button>`;
 }
+document.getElementById("feedWarn")?.addEventListener("click",e=>{ if(e.target.closest("[data-retry]")) loadSlate(); });
 function updateLive(){
   updateBell(); renderFeedWarn();
   const n=state.games.length, e=state.games.filter(g=>edgesForScored(g).length).length;
   const s=state.games.filter(g=>edgesForScored(g).some(x=>x.k==="strong")).length;
   const lv=state.games.filter(g=>g.state==="in").length;
   const at=state.lastOdds?new Date(state.lastOdds).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",second:"2-digit"}):"";
-  document.getElementById("liveTxt").textContent=`${n} games · ${s} strong${lv?` · ${lv} LIVE`:""}${at?` · updated ${at}`:""}`;
+  const bad=Object.keys(state.feedErr||{}).length;
+  document.querySelector(".live .d")?.classList.toggle("bad",!!bad);
+  document.getElementById("liveTxt").textContent=bad&&!n?"games didn't load":`${n} games · ${s} strong${lv?` · ${lv} live`:""}${at?` · updated ${at}`:""}${bad?" · some missing":""}`;
 }
 
 /* ---------- controls + refresh ---------- */

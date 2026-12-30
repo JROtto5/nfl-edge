@@ -10,6 +10,13 @@ const LATE_WK=7;
    NFL week 18: starters rest in games we can't identify ahead of time, so nothing is staked that week.
    NFL playoffs: stricter totals, a staked total needs the model at 60%+ (58% in the regular season). */
 const PLAYOFF_MIN=60;
+/* Display only: the college totals model is overconfident. On held-out 2024-26 games its lean toward 50% was best at
+   k ~ .4 (edge-research notes/tests/2026-12-30-shrink-RESULT.md), so a raw 60% is really about 54%. Every college model
+   percent a person sees is the calibrated one, p' = 50 + k(p - 50). The rules below still read the raw number (m.conf);
+   stakes and tiers do not change. NFL is shown raw: its held-out calibration was fine. */
+const CFB_K=0.4;
+function calConf(lg,conf){ if(conf==null) return null; return lg==="cfb"?Math.round((50+CFB_K*(conf-50))*10)/10:conf; }
+const cfbPct=c=>`${calConf("cfb",c)}% after calibration (raw ${c}%)`;
 function verdict(g){
   if(g.noLine) return {tier:"none",why:["No line posted yet."]};
   const m=g.model, f=g.flags, why=[]; let pick=null;
@@ -17,11 +24,11 @@ function verdict(g){
   const post=!!g.post, wk18=g.lg==="nfl"&&!post&&g.wk===18, notes=postNotes(g);
   if(g.lg==="cfb"){
     if(f.dogimp10&&!(m.dir==="UNDER"&&m.conf>=55)){ pick={dir:"OVER",tier:"play",conf:Math.max(60,m.dir==="OVER"?m.conf:0),rule:"dogimp10"}; why.push(`Big mismatch: the underdog is expected to score only ~${g.dogImp}. Backups and garbage-time scores push these over — OVER hit 54 / 56 / 58% in 2023–25 and 62% (51–31) in 2026. Nearly all of these games are weeks 1–3.`); }
-    if(m.conf>=58&&(!pick||pick.dir===m.dir)&&!(late&&!pick)){ pick={dir:m.dir,tier:"play",conf:Math.max(pick?pick.conf:0,Math.min(65,m.conf)),rule:pick?pick.rule:"cfb-model58"}; why.push(`The totals model is ${m.conf}% on the ${m.dir} — its strongest tier: 60 / 68 / 58% across 2023–25 and 54% (21–18) in 2026.`); }
-    else if(!pick&&m.conf>=58&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The totals model is ${m.conf}% on the ${m.dir}, but from week ${LATE_WK} on (bowls included) a college model call is a lean, not a stake. Out of sample in 2026 its 58%+ calls went 15–21 from week 7 on (11–7 before), and across every 2026 college game the model did no better than a coin flip.`); }
-    else if(!pick&&m.conf>=55&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The totals model is ${m.conf}% on the ${m.dir}, but this 55–58% tier is a lean after week ${LATE_WK-1}: weeks 7+ it hit 56 / 58 / 47% in 2023–25 and 48% (24–26) in 2026, against 59 / 56 / 69 / 53% in weeks 1–6.`); }
-    else if(!pick&&m.conf>=55){ pick={dir:m.dir,tier:"play",conf:m.conf,rule:"cfb-model55"}; why.push(`The totals model is ${m.conf}% on the ${m.dir}. In weeks 1–6 this 55–58% tier hit 59 / 56 / 69% in 2023–25 and 53% (30–27) in 2026.`); }
-    else if(!pick&&m.conf>=52&&f.lowlast&&m.dir==="OVER"){ pick={dir:"OVER",tier:"lean",conf:55}; why.push(`A team is coming off a ≤30-point game (college overs after that, with the model leaning over: 58 / 67 / 56% in 2023–25, 49% in 2026) and the model tilts over at ${m.conf}%.`); }
+    if(m.conf>=58&&(!pick||pick.dir===m.dir)&&!(late&&!pick)){ pick={dir:m.dir,tier:"play",conf:Math.max(pick?pick.conf:0,Math.min(65,m.conf)),rule:pick?pick.rule:"cfb-model58"}; why.push(`The college totals model is ${cfbPct(m.conf)} on the ${m.dir}, its strongest tier (58%+ raw): 60 / 68 / 58% across 2023–25 and 54% (21–18) in 2026.`); }
+    else if(!pick&&m.conf>=58&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The college totals model is ${cfbPct(m.conf)} on the ${m.dir}. From week ${LATE_WK} on (bowls included) a college model call is a lean, not a stake. Out of sample in 2026 its 58%+ calls went 15–21 from week 7 on (11–7 before), and across every 2026 college game the model did no better than a coin flip.`); }
+    else if(!pick&&m.conf>=55&&late){ pick={dir:m.dir,tier:"lean",conf:m.conf}; why.push(`The college totals model is ${cfbPct(m.conf)} on the ${m.dir}, near a coin flip. Its 55–58% raw tier is a lean after week ${LATE_WK-1}: weeks 7+ it hit 56 / 58 / 47% in 2023–25 and 48% (24–26) in 2026, against 59 / 56 / 69 / 53% in weeks 1–6.`); }
+    else if(!pick&&m.conf>=55){ pick={dir:m.dir,tier:"play",conf:m.conf,rule:"cfb-model55"}; why.push(`The college totals model is ${cfbPct(m.conf)} on the ${m.dir}. In weeks 1–6 this 55–58% raw tier hit 59 / 56 / 69% in 2023–25 and 53% (30–27) in 2026.`); }
+    else if(!pick&&m.conf>=52&&f.lowlast&&m.dir==="OVER"){ pick={dir:"OVER",tier:"lean",conf:55}; why.push(`A team is coming off a ≤30-point game (college overs after that, with the model leaning over: 58 / 67 / 56% in 2023–25, 49% in 2026) and the model tilts over (${cfbPct(m.conf)}).`); }
     if(pick&&pick.dir==="OVER"&&f.lowlast&&pick.tier==="play") why.push("One of these teams just played a ≤30-point game — totals over-correct after those (58 / 67 / 56% in 2023–25, but only 49% in 2026).");
     if(pick&&f.rankclash&&pick.dir==="UNDER") why.push("Ranked vs ranked — these have leaned under the last three seasons.");
     if(post&&!pick&&g.indoor){ pick={dir:"OVER",tier:"lean",conf:56}; why.push("Dome bowl: indoor bowls went OVER 21–14 (60%) in 2023–25 and 3–0 so far this postseason. That's under the 40-game bar for a stake, so it's a lean."); }
@@ -88,4 +95,4 @@ const RULE_RATE={
   "dogimp10":{w:175,l:127,fw:8,fl:4},"cfb-model55":{w:136,l:94,fw:6,fl:11},"cfb-model58":{w:67,l:41,fw:3,fl:3},"fcs-fav":{w:162,l:135,fw:1,fl:6},
   "nfl-bothunder":{w:108,l:70,fw:15,fl:10},"nfl-model58":{w:54,l:37,fw:4,fl:2},"nfl-weather":{w:0,l:0,fw:0,fl:0}};
 function ruleP(rule){ const r=RULE_RATE[rule]; if(!r) return null; return (r.w+50)/(r.w+r.l+100); }
-if(typeof module!=="undefined") module.exports={LATE_WK,PLAYOFF_MIN,RULES,RULE_RATE,ruleP,verdict,postNotes,result,sideResult,playsOf};
+if(typeof module!=="undefined") module.exports={LATE_WK,PLAYOFF_MIN,CFB_K,calConf,RULES,RULE_RATE,ruleP,verdict,postNotes,result,sideResult,playsOf};
