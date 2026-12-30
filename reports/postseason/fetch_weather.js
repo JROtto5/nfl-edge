@@ -1,6 +1,6 @@
 // Kickoff weather for every finished postseason game (college bowls/CFP, NFL playoffs) in the replay files.
 // ESPN summary -> venue city/state/indoor; Open-Meteo geocoding + archive (free, no key) -> max gust/wind,
-// precip sum and mean temp over kickoff..+3h. Output: $EDGE_DATA/post_weather.json. Run on ax1.
+// precip sum and mean temp over kickoff..+3h. Output: $EDGE_DATA/post_weather.json. Run on the lab server.
 const fs=require("fs"),path=require("path");
 const DATA=process.env.EDGE_DATA||path.join(require("os").homedir(),".cache/edge-review");
 const SITE={nfl:"https://site.api.espn.com/apis/site/v2/sports/football/nfl",cfb:"https://site.api.espn.com/apis/site/v2/sports/football/college-football"};

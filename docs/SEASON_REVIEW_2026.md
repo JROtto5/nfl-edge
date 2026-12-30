@@ -169,7 +169,7 @@ Since the shrink/cap rule, the NFL model has been calibrated to slightly conserv
 
 ## 9. Bigger edges: where to look next (ranked, 2026-12-28)
 
-Ranked by (likely size of edge × how cheaply we can test it with free data). Each one is back-tested on held-out data before it stakes anything. The daily research runner on ax1 (`~/dev/edge-research/notes/IDEAS.md`) works this list.
+Ranked by (likely size of edge × how cheaply we can test it with free data). Each one is back-tested on held-out data before it stakes anything. A daily research job on the lab server works this list.
 
 1. **Snapshot every price we see.** `/api/markets` already pulls DraftKings and FanDuel lines and FanDuel props every few minutes, then throws them away. Store a timestamped copy. That gives real line history, closing-line value for every call, and the data for everything below. It is the cheapest thing on this list and the one everything else needs.
 2. **Two-book line shopping, measured.** How often do DK and FD differ by half a point or 10+ cents? How much does taking the better number add against the close? That edge is free and real. Its size is unknown until it's measured.

@@ -304,6 +304,8 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   const cardjs=fs.readFileSync(path.join(ROOT,"card.js"),"utf8"), picksH=fs.readFileSync(path.join(ROOT,"picks.html"),"utf8");
   ok("one card component (card.js) draws Plays, Results and Picks", (cardjs.match(/function cardHtml\(/g)||[]).length===1&&!/function cardHtml\(/.test(appjs+picksH)
     &&/rows\.slice\(0,n\)\.map\(cardHtml\)/.test(appjs)&&/cardHtml\(/.test(picksH)&&/src="\/card\.js"/.test(picksH));
+  ok("every page uses the shared ui.css and tab bar (index, power, picks, board)", pages.every(h=>/href="\/ui\.css"/.test(h))&&pages[3].includes("TERMS.navHtml(")&&pages[1].includes('src="/card.js"')&&!/--glass:/.test(pages[1]));
+  ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

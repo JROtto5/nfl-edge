@@ -2,7 +2,7 @@
 // priced as the product of each leg's real posted price (plays with no posted price are left out: no -110 guesses).
 // Compared with the same legs bet as singles. Also measures how correlated same-day legs are, and how an anytime-TD
 // play correlates with its own game's total (2026 TD log).
-// node reports/parlay/backtest.js verdict.js   (EDGE_DATA = replay dir; run on ax1)
+// node reports/parlay/backtest.js verdict.js   (EDGE_DATA = replay dir; run on the lab server)
 const fs=require("fs"),path=require("path"); const V=require(path.resolve(process.argv[2]||"verdict.js"));
 const D=process.env.EDGE_DATA||path.join(require("os").homedir(),".cache/edge-review");
 const dec=a=>a>0?1+a/100:1+100/Math.abs(a);

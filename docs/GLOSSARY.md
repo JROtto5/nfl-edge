@@ -43,9 +43,11 @@ On Results each card also carries **Won**, **Lost**, **Push** or **Void** (a TD 
 
 | term | meaning |
 |---|---|
-| chance | our probability that the pick wins. For a play it is the rule's graded hit rate pulled toward 50% (2023–25 is in-sample). For a TD pick it is the TD model. Everywhere else it is the books' own no-vig number. |
+| chance | our probability that the pick wins. For a play it is the rule's graded hit rate pulled toward 50% (2023–25 is in-sample). For a TD pick it is the TD model. Only plays and TD picks have one. |
+| books | on leans and unrated prices, which have no chance of ours: the books' own no-vig chance, averaged over the books shown |
 | fair | the American price that breaks even at our chance |
-| edge | expected profit per $1 at the best price shown |
+| edge | expected profit per $1 at the best price shown, at our chance |
+| vs books | on leans and unrated prices: the best price against the books' no-vig chance. Usually a little negative (the vig). Not an edge |
 | model | the totals model's percentage. NFL: shown raw. College: shown calibrated, 50% + 0.4 × (raw − 50%), because on held-out games the raw college number ran about 2.5× too sure (a raw 60% hit about 54%); the raw number is in brackets. The rules still use the raw number. Context, not the chance. |
 | price | the American odds at one book (DK = DraftKings, FD = FanDuel) |
 
