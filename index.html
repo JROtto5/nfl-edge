@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edge · Plays</title><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<title>Edge · Plays</title><meta name="description" content="Every NFL and college football play coming up: spreads, totals and TD scorers at DraftKings and FanDuel prices, with a graded season record. Picks only."><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -90,7 +90,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* time groups */
 .grp{display:flex;align-items:baseline;gap:var(--sp-2);margin:var(--sp-5) var(--sp-1) var(--sp-2);font:900 var(--fs-5) var(--display);letter-spacing:-.01em}
-.grp:first-child{margin-top:var(--sp-2)}
+.grp:first-child,.phase+.grp{margin-top:var(--sp-2)}
 .grp small{font:700 var(--fs-2) var(--display);color:var(--dim);letter-spacing:0}
 .grp-note{font:600 var(--fs-2)/1.45 var(--display);color:var(--dim);margin:0 var(--sp-1) var(--sp-2)}
 .more-row{display:block;width:100%;min-height:44px;border:1px dashed var(--edge2);background:none;border-radius:var(--r-2);color:var(--accent);font:800 var(--fs-3) var(--display);cursor:pointer}
@@ -109,10 +109,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .clear-btn{display:block;margin:var(--sp-3) auto 0;min-height:44px;padding:0 var(--sp-4);border-radius:99px;border:1px solid var(--edge2);background:var(--surface2);color:var(--ink);font:800 var(--fs-3) var(--display);cursor:pointer}
 .legend-fold{font-size:var(--fs-2);margin:var(--sp-4) var(--sp-1) 0}.legend-fold p{margin:var(--sp-2) 0 0}.legend-fold b{color:var(--ink)}
 .upd-line{font:600 var(--fs-1) var(--display);color:var(--dim);margin:0 var(--sp-1) var(--sp-2)}
-#upd{white-space:nowrap}@media (max-width:420px){header small#sub{letter-spacing:.08em}}
+#upd{white-space:nowrap}@media (max-width:420px){header small#sub{letter-spacing:.04em}}
 /* hold the space for text and chips that arrive after first paint, so nothing below them jumps (CLS) */
 .chips:empty{min-height:36px}@media (pointer:coarse){.chips:empty{min-height:44px}}
-@media (max-width:640px){.pulse{min-width:150px;justify-content:center}.honest{min-height:calc(3*1.45*var(--fs-2) + 2*var(--sp-2) + 2px)}}
+@media (max-width:640px){.pulse{min-width:138px;justify-content:center}.honest{min-height:calc(3*1.45*var(--fs-2) + 2*var(--sp-2) + 2px)}}
 </style></head><body>
 
 <header>
