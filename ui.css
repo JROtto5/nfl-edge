@@ -44,7 +44,7 @@
 .logos{display:flex;flex:none}.logos .nologo{width:30px;height:30px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font:800 9px var(--display);letter-spacing:.02em;color:var(--dim);overflow:hidden}.logos .nologo+.nologo,.logos img+.nologo,.logos .nologo+img{margin-left:-9px}.logos img{width:30px;height:30px;border-radius:50%;background:var(--surface2);padding:3px}.logos img+img{margin-left:-9px}
 .pc-main{min-width:0}.pc-sel,.pc-sub{display:block}
 .pc-sel{font:800 var(--fs-4)/1.25 var(--display);letter-spacing:-.01em}
-.pc-sub{font:600 var(--fs-2)/1.35 var(--display);color:var(--dim);margin-top:2px;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pc-sub{font:600 var(--fs-2)/1.35 var(--display);color:var(--dim);margin-top:2px;overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .pc-tag{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.pc-tag .stake{margin:0}
 .pc-nums{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:var(--sp-2);padding:0 var(--sp-3) var(--sp-3) calc(var(--sp-3) + 30px + var(--sp-3))}
 .pc-nums>span{font:800 var(--fs-3)/1.2 var(--mono);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}

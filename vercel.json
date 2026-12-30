@@ -49,14 +49,16 @@
       "maxDuration": 60
     }
   },
-  "rewrites": [
+  "redirects": [
     {
       "source": "/pro",
-      "destination": "/board.html"
+      "destination": "/board",
+      "permanent": false
     },
     {
       "source": "/poll",
-      "destination": "/power.html"
+      "destination": "/power",
+      "permanent": false
     }
   ]
 }
