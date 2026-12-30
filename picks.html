@@ -4,67 +4,80 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/ui.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080b12;--panel:#111725;--bg2:#172033;--line:#243044;--ink:#eef2f8;--dim:#93a0b5;--green:#2fe39a;--red:#ff5d70;--amber:#ffb547;--blue:#7c9cff;
-  --display:"Inter Tight",-apple-system,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#f4f6fa;--panel:#fff;--bg2:#eef1f7;--line:#dfe4ee;--ink:#0d1322;--dim:#556074;--green:#0a8a57;--red:#cf2339;--amber:#a86300;--blue:#3554d1;color-scheme:light}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 var(--display);font-variant-numeric:tabular-nums;padding:max(14px,env(safe-area-inset-top)) 12px calc(60px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-h1{font:900 22px/1.1 var(--display);margin:0;letter-spacing:-.02em}.sub{color:var(--dim);font-size:12px;margin:2px 0 14px}
-h2{font:800 11px var(--display);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:24px 4px 8px}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
-.k .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}.k .v{font:800 28px/1.1 var(--mono);margin:4px 0}.k .s{font-size:12px;color:var(--dim)}
-.pos{color:var(--green)}.neg{color:var(--red)}.dim{color:var(--dim)}.amb{color:var(--amber)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}td.n{text-align:right;font-family:var(--mono);font-weight:700}
-.day{font-weight:800;margin:16px 0 6px;font-size:14px}
-.pick{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
-.pick .m{font-size:12px;color:var(--dim)}.pick .m img{width:18px;height:18px;vertical-align:-4px}
-.pick .call{font:800 18px/1.2 inherit}.pick .why{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
-.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:7px;border:1px solid}
-.tag.play{color:var(--green);border-color:var(--green)}.tag.lean{color:var(--amber);border-color:var(--amber)}.tag.nfl{color:var(--blue);border-color:var(--blue)}
-.stake{text-align:right}.stake b{font:800 20px var(--mono)}
-.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--dim);font:700 13px var(--display);min-height:44px;padding:0 8px;border-radius:9px;cursor:pointer}.seg button.on{color:var(--ink);border-color:var(--ink)}
+/* Picks uses Edge's tokens and the one card (ui.css). Only page layout lives here. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0 auto;color:var(--ink);font:500 var(--fs-4)/1.45 var(--display);font-variant-numeric:tabular-nums;max-width:760px;
+  padding:calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-4) calc(104px + env(safe-area-inset-bottom))}
+@media (min-width:1024px){body{max-width:1120px;padding:calc(var(--sp-3) + 64px) var(--sp-6) var(--sp-6)}}
+a{color:var(--accent)}
+.dim{color:var(--dim)}.amb{color:var(--live)}
+header{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.mark{width:32px;height:32px;border-radius:var(--r-1);background:var(--ink);color:var(--bg);display:grid;place-items:center;font:900 var(--fs-4) var(--display)}
+header h1{margin:0;font:900 var(--fs-6)/1 var(--display);letter-spacing:-.02em}
+header small{display:block;font:600 var(--fs-1) var(--display);color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.honest{font:600 var(--fs-2)/1.45 var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);border-left:3px solid var(--accent);border-radius:var(--r-1);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}
+.honest a{color:inherit}
+h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-2);font:900 var(--fs-5) var(--display);letter-spacing:-.01em;margin:var(--sp-5) var(--sp-1) var(--sp-2)}
+h2 small{font:700 var(--fs-2) var(--display);color:var(--dim);letter-spacing:0}
+.plist{display:grid;gap:var(--sp-2)}
+@media (min-width:1024px){.plist{grid-template-columns:1fr 1fr;gap:var(--sp-3);align-items:start}.plist>.empty,.plist>.day{grid-column:1/-1}}
+.day{font:800 var(--fs-3) var(--display);color:var(--dim);margin:var(--sp-3) var(--sp-1) 0}
+.empty{text-align:center;padding:var(--sp-5);color:var(--dim);background:var(--surface);border:1px dashed var(--edge2);border-radius:var(--r-2)}
+.empty b{display:block;font:900 var(--fs-5) var(--display);color:var(--ink);margin-bottom:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 var(--sp-2)}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;font:800 var(--fs-2) var(--display);color:var(--dim);background:var(--surface);border:1px solid var(--edge);padding:0 14px;border-radius:99px;cursor:pointer}
+.chips button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.hcard{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-2);padding:var(--sp-4);margin-bottom:var(--sp-2)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.k .l{font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.k .v{font:800 var(--fs-7)/1.1 var(--mono);letter-spacing:-.03em;margin:6px 0}.k .s{font:600 var(--fs-2) var(--display);color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-3)}th,td{padding:8px 6px;border-bottom:1px solid var(--edge);text-align:left}th{font:800 var(--fs-1) var(--display);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}td.n{text-align:right;font-family:var(--mono);font-weight:800}
 svg{display:block;width:100%;height:auto}
-.note{font-size:12px;color:var(--dim);line-height:1.5}
-a{color:var(--blue)}
+.note{font-size:var(--fs-3);color:var(--dim);line-height:1.55}
+.foot{font:600 var(--fs-2) var(--display);color:var(--dim);margin:var(--sp-5) var(--sp-1)}
+:root{--green:var(--win);--red:var(--loss);--blue:var(--accent);--line:var(--edge2)}
 </style></head><body>
-<h1>🎯 Picks</h1>
-<div class="sub" id="upd">loading…</div>
-<div style="font-size:12.5px;line-height:1.5;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:9px 12px;margin:0 0 14px">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a style="color:inherit" href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
+<header><div class="mark">E</div><div><h1>Picks</h1><small>totals the model calls · reference</small></div></header>
+<div class="honest">Edge shows where the line and the conditions disagree. It does not claim to beat the book. 2026 record and what held up: <a href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">season review</a>.</div>
 
-<h2 style="margin-top:4px">Game plays by league · since Sep 27 <span style="text-transform:none;letter-spacing:0;font-weight:600">(same numbers as <a href="/#results">Results</a>)</span></h2>
+<h2>Totals the model calls <small>next 7 days · DraftKings price</small></h2>
+<div class="chips" id="seg" role="group" aria-label="Filter"><button data-f="all" class="on" aria-pressed="true">Plays</button><button data-f="cfb" aria-pressed="false">College</button><button data-f="nfl" aria-pressed="false">NFL</button><button data-f="leans" aria-pressed="false">Plays &amp; leans</button></div>
+<div class="plist" id="picks"><div class="empty">Loading the slate…</div></div>
+
+<h2>Game plays by league <small>since Sep 27 · same numbers as <a href="/#results">Results</a></small></h2>
 <div class="kpis">
-  <div class="k"><div class="l">College</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
-  <div class="k"><div class="l">NFL</div><div class="v" id="kN">—</div><div class="s" id="kNs"></div></div>
+  <div class="hcard k"><div class="l">College</div><div class="v" id="kC">—</div><div class="s" id="kCs"></div></div>
+  <div class="hcard k"><div class="l">NFL</div><div class="v" id="kN">—</div><div class="s" id="kNs"></div></div>
 </div>
 
-<h2>Everything the model says · next 7 days</h2>
-<div class="seg"><button data-f="all" class="on">All</button><button data-f="cfb">College</button><button data-f="nfl">NFL</button><button data-f="leans">+ Leans</button></div>
-<div id="picks"><div class="card dim">Scanning every game with a line…</div></div>
-
-<h2>The Board's own live log · a different count</h2>
-<div class="card"><div class="note" style="margin-bottom:6px">Every strong call the <a href="/board">Board</a> logged live since opening weekend, under its own older signals, graded at a flat $10 at −110. These are <b>not</b> the game plays above, so the totals differ.</div><div id="chart"></div></div>
-<div class="card" style="padding:4px 8px"><table id="groups"></table></div>
+<h2>The Board's own live log <small>a different count</small></h2>
+<div class="hcard"><div class="note" style="margin-bottom:6px">Every strong call the <a href="/board">Board</a> logged live since opening weekend, under its own older signals, graded at a flat $10 at −110. These are <b>not</b> the game plays above, so the totals differ. <span id="upd"></span></div><div id="chart"></div></div>
+<div class="hcard" style="padding:4px 8px;overflow-x:auto"><table id="groups"></table></div>
 
 <h2>How picks are chosen</h2>
-<div class="card note" id="rules">
+<div class="hcard note" id="rules">
 <b class="pos">Play, college:</b> the underdog is implied to score 10 or fewer → OVER, or an unranked favorite laying points to an FCS school. The totals model's calls were plays in weeks 1–6 only; from week 7 on (bowls included) they are leans, because on 2026 games it was near a coin flip. Its % is shown calibrated (a raw 60% is about 54%).<br><br>
 <b style="color:var(--blue)">Play, NFL:</b> both teams' last game went under → OVER with the model agreeing at 55%+ ($10), or the model alone at 58%+ ($5). Week 18 is not staked; a playoff total needs the model at 60%+.<br><br>
 <b class="amb">Lean:</b> shown, not staked.<br><br>
 <b>Not on this page:</b> live in-game calls, spreads other than the FCS side, and TD scorers. Every play, with prices from two books, is on <a href="/#plays">Plays</a>.
 </div>
-<div class="note" style="margin:14px 2px"><a href="/">Back to Edge</a> · <a href="/board">Board: every signal, every game</a> · this page is reference math, nothing is placed · never bet what you can't afford to lose.</div>
+<div class="foot">Reference math only. Nothing here places a bet. Never bet what you can't afford to lose.</div>
+<nav id="nav" aria-label="Sections"></nav>
 
+<script src="/words.js"></script>
 <script src="/verdict.js"></script>
+<script src="/card.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const money=x=>(x<0?"−":"+")+"$"+Math.abs(x).toFixed(0);
 const win=r=>r.result==="win", loss=r=>r.result==="loss";
 const pnl=rs=>rs.reduce((a,r)=>a+(win(r)?100/11:loss(r)?-10:0),0);
 const rec=rs=>`${rs.filter(win).length}–${rs.filter(loss).length}${rs.some(r=>r.result==="push")?"–"+rs.filter(r=>r.result==="push").length:""}`;
-const et=d=>new Date(d).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
 let FILTER="all", UP=null;
+document.title=TERMS.pageTitle("Picks");
+$("nav").innerHTML=TERMS.navHtml("picks",false); TERMS.wireNav($("nav"));
 
 async function loadRecord(){
   const r0=await fetch("/api/record",{cache:"no-store"}); if(!r0.ok) throw new Error("record HTTP "+r0.status); const d=await r0.json();
@@ -109,36 +122,37 @@ function chart(a,b){
     <text x="${W-P}" y="${y(B.at(-1)?.v??0)+16}" fill="var(--blue)" font-size="13" text-anchor="end" font-weight="800">Board log · NFL ${money(B.at(-1)?.v??0)}</text>
     <text x="${P}" y="${H-6}" fill="var(--dim)" font-size="11">${new Date(t0).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text><text x="${W-P}" y="${H-6}" fill="var(--dim)" font-size="11" text-anchor="end">today</text></svg>`;
 }
-/* The rules live in /verdict.js, shared with the app and the server's History (this page used to carry
-   its own older copy, which still staked plays the app had demoted). Totals only here; sides are on Today. */
-function pickOf(g){
-  if(g.noLine) return null;
+/* The rules live in /verdict.js, shared with the app and the server's History. Totals only here; every market is on Plays.
+   Each call is drawn with the one card (card.js), the same as Plays. */
+function rowOf(g){
+  if(g.noLine||g.state==="post"||g.total==null) return null;
   const v=verdict(g); if(!v.dir||(v.tier!=="play"&&v.tier!=="lean")) return null;
-  return {dir:v.dir,tier:v.tier,half:!!v.half,why:v.why.join(" ")};
+  const O=v.dir==="OVER", staked=v.tier==="play", rule=staked?v.rule:null;
+  const r=mkRow({gid:g.id,lg:g.lg,date:g.date,state:g.state,away:g.away,home:g.home,matchup:`${g.away} @ ${g.home}`,awayLogo:g.awayLogo||"",homeLogo:g.homeLogo||"",note:g.note||"",
+    mkt:"total",sel:`${v.dir} ${g.total}`,quotes:[{book:"DK",line:g.total,price:(O?g.overOdds:g.underOdds)??-110,other:(O?g.underOdds:g.overOdds)??-110}],
+    tier:staked?"staked":"lean",rule,p:rule?ruleP(rule):null,stake:staked?(v.half?5:10):0,why:v.why.join(" ").replace(/<[^>]+>/g,""),g});
+  if(!r) return null; r.key=`${g.id}|total|${r.sel}`; if(g.state==="in"){ r.live=true; r.p=null; r.ev=null; r.fair=null; } return r;
 }
+function depth(r){ const g=r.g, moved=g.openTotal!=null&&g.openTotal!==g.total, f=g.form||{home:{},away:{}};
+  return `<div class="pc-in"><p class="why-t">${esc(r.why)}</p><div class="kv" style="margin-top:var(--sp-2)">
+    <div>${TERMS.num.model}</div><div>${calConf(g.lg,g.model.conf)}% ${g.model.dir}${g.lg==="cfb"?` <span class="dim">(raw ${g.model.conf}%)</span>`:""}</div>
+    <div>${TERMS.mkt.total}</div><div>${moved?`${g.openTotal} → `:""}${g.total}</div>
+    <div>Points for / against</div><div>${esc(g.away)} ${f.away.ppg??"—"} / ${f.away.pa??"—"} · ${esc(g.home)} ${f.home.ppg??"—"} / ${f.home.pa??"—"}</div></div></div>`; }
 function renderPicks(){
   if(!UP) return;
-  const rows=UP.games.map(g=>({g,v:pickOf(g)})).filter(x=>x.v&&(FILTER==="leans"||x.v.tier==="play")&&(FILTER==="all"||FILTER==="leans"||x.g.lg===FILTER));
-  if(!rows.length){ $("picks").innerHTML=`<div class="card dim">Nothing qualifies right now — the model only speaks when it's measured to be right. ${UP.games.filter(g=>g.noLine).length} games are still waiting on lines; this re-scans every 20 minutes.</div>`; return; }
-  let html="", day="";
-  rows.forEach(({g,v})=>{
-    const d=new Date(g.date).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
-    if(d!==day){ day=d; html+=`<div class="day">${d}</div>`; }
-    const price=v.dir==="OVER"?g.overOdds:g.underOdds; const moved=g.openTotal!=null&&g.openTotal!==g.total;
-    const good=moved&&((v.dir==="UNDER"&&g.total>g.openTotal)||(v.dir==="OVER"&&g.total<g.openTotal));
-    html+=`<div class="card"><div class="pick">
-      <div><div class="m"><img src="${g.awayLogo||""}" alt=""> ${g.away} @ <img src="${g.homeLogo||""}" alt=""> ${g.home} · ${et(g.date)} · <span class="tag ${g.lg==="nfl"?"nfl":v.tier}">${g.lg==="nfl"?"NFL ":""}${v.tier.toUpperCase()}</span></div>
-        <div class="call">${v.dir} ${g.total} <span class="dim" style="font-size:13px;font-weight:600">${price!=null?(price>0?"+":"")+price:"-110"}</span></div></div>
-      <div class="stake"><b>${v.tier==="play"?"$"+(v.half?5:10):"lean"}</b><div class="dim" style="font-size:11px">model ${calConf(g.lg,g.model.conf)}% ${g.model.dir}${g.lg==="cfb"?" · calibrated":""}</div></div>
-      <div class="why">${v.why}${moved?` Opened ${g.openTotal} → now ${g.total}${good?' <span class="pos">(moved your way)</span>':""}.`:""} Scoring: ${g.away} ${g.form.away.ppg} for / ${g.form.away.pa} against, ${g.home} ${g.form.home.ppg} / ${g.form.home.pa}.</div>
-    </div></div>`;
-  });
+  const rows=UP.games.map(rowOf).filter(r=>r&&(FILTER==="leans"||r.tier==="staked")&&(FILTER==="all"||FILTER==="leans"||r.lg===FILTER))
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
   const waiting=UP.games.filter(g=>g.noLine).length;
-  $("picks").innerHTML=html+(waiting?`<div class="note" style="margin:6px 2px">${waiting} upcoming games have no line posted yet — they'll appear as books open them.</div>`:"");
+  if(!rows.length){ $("picks").innerHTML=`<div class="empty"><b>Nothing qualifies right now</b>${FILTER==="leans"?"":"Try “Plays &amp; leans”. "}${waiting?`${waiting} games have no line yet; they appear as books post them.`:""}</div>`; return; }
+  let html="", day="";
+  rows.forEach(r=>{ const d=new Date(r.date).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); if(d!==day){ day=d; html+=`<div class="day">${d}</div>`; } html+=cardHtml(r); });
+  $("picks").innerHTML=html+(waiting?`<div class="day" style="font-weight:600">${waiting} upcoming games have no line posted yet.</div>`:"");
 }
-async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ $("picks").innerHTML='<div class="card dim" style="text-align:center;padding:24px 16px"><b style="display:block;color:var(--ink);font-size:17px;margin-bottom:4px">The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
-document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ FILTER=b.dataset.f; document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b)); renderPicks(); }));
-const recFail=()=>{ $("upd").textContent="Board log didn't load · retrying"; };
+async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ if(!UP) $("picks").innerHTML='<div class="empty"><b>The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
+$("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; FILTER=b.dataset.f; $("seg").querySelectorAll("button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",String(x===b)); }); renderPicks(); });
+$("picks").addEventListener("click",e=>{ const top=e.target.closest(".pc-top"); if(!top) return; const card=top.parentElement, r=ITEMS.get(card.dataset.k), open=!card.classList.contains("open");
+  if(open&&r){ const box=card.querySelector(".pc-more"); if(!box.innerHTML) box.innerHTML=depth(r); } card.classList.toggle("open",open); top.setAttribute("aria-expanded",String(open)); });
+const recFail=()=>{ $("upd").textContent="The Board log didn't load. Retrying."; };
 const lgFail=()=>{ ["kC","kN"].forEach(id=>$(id).textContent="—"); $("kCs").textContent="didn't load · retrying"; $("kNs").textContent=""; };
 loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); setInterval(()=>{ loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); },5*60e3);
 </script></body></html>

@@ -299,7 +299,9 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   const appjs=fs.readFileSync(path.join(ROOT,"app.js"),"utf8");
   ok("index and power build their tab bar from words.js", appjs.includes("TERMS.navHtml(")&&pages[1].includes("TERMS.navHtml("));
   ok("old links redirect (tonight, today, td, tds, poll → Plays; hist, history → Results)", ["tonight","today","td","tds","poll"].every(h=>new RegExp(h+':"plays"').test(appjs))&&["hist","history"].every(h=>new RegExp(h+':"results"').test(appjs)));
-  ok("one card component draws Plays and Results", (appjs.match(/function cardHtml\(/g)||[]).length===1&&/rows\.slice\(0,n\)\.map\(cardHtml\)/.test(appjs));
+  const cardjs=fs.readFileSync(path.join(ROOT,"card.js"),"utf8"), picksH=fs.readFileSync(path.join(ROOT,"picks.html"),"utf8");
+  ok("one card component (card.js) draws Plays, Results and Picks", (cardjs.match(/function cardHtml\(/g)||[]).length===1&&!/function cardHtml\(/.test(appjs+picksH)
+    &&/rows\.slice\(0,n\)\.map\(cardHtml\)/.test(appjs)&&/cardHtml\(/.test(picksH)&&/src="\/card\.js"/.test(picksH));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
