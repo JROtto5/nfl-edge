@@ -255,6 +255,17 @@ await (async()=>{
   ok("already-graded calls are never touched and each game is fetched once", recs[4].result==="loss"&&calls.length===2&&o.graded.length===2, calls.join(" "));
 })();
 
+console.log("\n— college model % is shown calibrated (display only) —");
+{
+  const V=require(path.join(ROOT,"verdict.js"));
+  ok("college raw 60% shows 54%, NFL 60% stays 60%", V.calConf("cfb",60)===54&&V.calConf("nfl",60)===60&&V.calConf("cfb",62.9)===55.2);
+  const g={lg:"cfb",wk:16,post:true,neutral:true,total:61.5,spread:-1.5,home:"H",away:"A",indoor:false,weather:null,model:{dir:"UNDER",conf:62.9},
+    flags:{bothunder:false,windy:false,wet:false,dogimp10:false,unrfavfcs:false,lowlast:false,rankclash:false},rest:{}};
+  const v=V.verdict(g);
+  ok("the rules still read the raw number (62.9% raw late-season college = lean, conf 62.9)", v.tier==="lean"&&v.conf===62.9);
+  ok("the why text quotes the calibrated % first", /55\.2% after calibration \(raw 62\.9%\)/.test(v.why.join(" ")));
+}
+
 console.log("\n— postseason rules (reports/postseason/RESULTS.md) —");
 {
   const V=require(path.join(ROOT,"verdict.js"));

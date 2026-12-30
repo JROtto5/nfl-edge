@@ -71,7 +71,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .hgrid .hcard{margin:0}
 .hl{font:800 var(--fs-1) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:var(--sp-2)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.tots{align-items:start;gap:var(--sp-4)}.tots .big{font-size:clamp(32px,9vw,56px)}.tots-s{margin-top:var(--sp-2);font:600 var(--fs-2) var(--display)}.tots .hl{min-height:2.7em;display:flex;align-items:flex-end;margin-bottom:var(--sp-1)}.tots .fwd{border-left:1px solid var(--edge);padding-left:var(--sp-4)}
+.tots{grid-template-columns:1.3fr 1fr;align-items:start;gap:var(--sp-4)}.tots .big{font-size:clamp(36px,11vw,56px)}.tots .mid{font:800 var(--fs-6)/1 var(--mono);letter-spacing:-.03em;margin-top:6px}.tots-s{margin-top:var(--sp-2);font:600 var(--fs-2) var(--display)}.tots .hl{min-height:2.7em;display:flex;align-items:flex-end;margin-bottom:var(--sp-1)}.tots .rep{border-left:1px solid var(--edge);padding-left:var(--sp-4)}
 .split .v{font:800 var(--fs-6)/1 var(--mono);letter-spacing:-.03em}.split .s{font:600 var(--fs-2) var(--display);color:var(--dim);margin-top:6px}
 .hrow{display:flex;align-items:center;gap:var(--sp-3);padding:10px 0;border-bottom:1px solid var(--edge)}.hrow:last-child{border:0}
 .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:900 var(--fs-2) var(--display);flex:none}
@@ -209,15 +209,15 @@ nav button.on,nav a.on{background:var(--ink);color:var(--bg)}
     <div class="hcard wide">
       <div class="hl" data-w="histTitle"></div>
       <div class="split tots">
-        <div><div class="hl" data-w="replayTitle"></div><div class="big" id="hTot">—</div><div class="dim tots-s" id="hTots"></div></div>
-        <div class="fwd"><div class="hl" data-w="fwdTitle"></div><div class="big" id="hFwd">—</div><div class="dim tots-s" id="hFwds"></div></div>
+        <div><div class="hl" data-w="fwdTitle"></div><div class="big" id="hFwd">—</div><div class="dim tots-s" id="hFwds"></div></div>
+        <div class="rep"><div class="hl" data-w="replayTitle"></div><div class="mid" id="hTot">—</div><div class="dim tots-s" id="hTots"></div></div>
       </div>
       <div class="chart" id="chart" style="margin-top:var(--sp-4)"><div class="skel" style="height:190px"></div></div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="hcard"><div class="hl" data-w="byRule"></div><div id="bysig"></div></div>
-    <div class="hcard"><div class="split"><div><div class="hl" data-w="college"></div><div class="v" id="hC">—</div><div class="s" id="hCs"></div></div><div><div class="hl">NFL</div><div class="v" id="hN">—</div><div class="s" id="hNs"></div></div></div>
-      <div class="split" id="tdRec" style="margin-top:var(--sp-4)"></div><p class="dim fine" data-w="tdPaperNote"></p></div>
+    <div class="hcard"><div class="hl" data-w="byLeague"></div><div class="split"><div><div class="hl" data-w="college"></div><div class="v" id="hC">—</div><div class="s" id="hCs"></div></div><div><div class="hl">NFL</div><div class="v" id="hN">—</div><div class="s" id="hNs"></div></div></div>
+      <div class="hl" data-w="tdTitle" style="margin-top:var(--sp-5)"></div><div class="split" id="tdRec"></div><p class="dim fine" data-w="tdPaperNote"></p></div>
     <div class="hcard wide"><div class="hl" data-w="planTitle"></div><div id="plan"></div></div>
   </div>
   <h2 class="grp" data-w="rsTitle"></h2>

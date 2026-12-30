@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 — college model % shown calibrated; one number, one meaning
+
+**Display only. No rule, tier or stake changed.**
+
+- **College model % is calibrated.** On held-out games (edge-research `notes/tests/2026-12-30-shrink-RESULT.md`, walk-forward k ≈ .4) the college totals model's raw number was about 2.5× too sure: a raw 60% hit about 54%. Every college model % a person sees is now 50 + 0.4 × (raw − 50), with the raw number in brackets, and the text says the model is near a coin flip. Rules still read the raw number (`verdict.js` `CFB_K`, `calConf`). The NFL model is shown raw (its held-out calibration was fine). The Board's ¼-Kelly "est. hit rate" is the Board's own staking math and is unchanged.
+- **Results:** the big number is the fair test (since Sep 27, −$29 at the time of writing); the whole-season +$313 is smaller and labelled "replay". College / NFL now show since Sep 27 with the replay beside it. "Your plan" uses the same Sep 27 date as the rest of the page (no plays fell between Sep 27 and Oct 3, so its numbers do not move).
+- **Picks** headline College / NFL numbers come from `/api/applog`, the same file and maths as Results, so the two pages agree. The `/api/record` table is labelled as the Board's own live log, a different count. The rules card matches `verdict.js` (college model calls are leans from week 7).
+- **Board:** a failed feed says "We could not load the … games" with Try again, the status dot turns red, and the spinner stops. "BET" / "Bet this" read "CALL" / "Add to ticket".
+
 ## 2026-12-28 — college model calls from week 7 on are leans, 58%+ included (bowls too)
 
 **What happened.** The totals model was fit on 2023–25, so every 2026 game is out of sample for it. Over all 927 finished 2026 college games its pick went 469–458 (50.6%). Its Brier score was 0.2516, worse than a coin flip's 0.25. The in-sample seasons scored 0.2467 / 0.2461 / 0.2484. The 58%+ tier held up early (weeks 1–6: 11–7) and failed late (week 7 on: 15–21, 41.7%, ROI −18.6% at the posted juice). Bowls across 2023–26 went 3–8 at 58%+.
