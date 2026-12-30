@@ -12,13 +12,12 @@
    - live games are shown, not rated; leans are shown, not staked; nothing here places a bet. */
 const $=id=>document.getElementById(id);
 const getJSON=u=>fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(u+" HTTP "+r.status); return r.json(); });
-const TT=TERMS.tier, TN=TERMS.num, MKT=TERMS.mkt;
 const VIEWS=Object.fromEntries(TERMS.tabs.concat(TERMS.more).map(t=>[t.id,t]));
 
 const WORDS={
   loading:"loading…", offlineShort:"offline · retrying", offline:"Can't reach the server. Retrying shortly",
   honest:TERMS.honest,
-  honestFwd:(rec,pl)=>`${TERMS.honest.replace(/\.$/,"")}: since its rules were set on Sep 27, the plays are <b>${rec}</b> (${pl}).`,
+  honestFwd:(rec,pl)=>`Since the rules were set on Sep 27 the plays are <b>${rec} (${pl})</b>. ${TERMS.honest}`,
   search:"Search team, player, market or tier",
   chipsMkt:[["all","All markets"],["spread",MKT.spread],["total",MKT.total],["ml",MKT.ml],["td","TD"],["prop","Props"]],
   chipsTier:[["picks","Plays & leans"],["plays","Plays"],["lean","Leans"],["watch","Watch"],["all","Every price"]],
@@ -31,7 +30,7 @@ const WORDS={
   legendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge} ▾`,
   legend:`<b>Chance</b> is our number. It is measured only for plays (the rule's graded hit rate, pulled toward 50%) and TD picks (the TD model, tested from 25% up). Everywhere else it is the books' own no-vig number, so the edge there is only the gap between two books. <b>Fair</b> = the price that breaks even at our chance. <b>Edge</b> = expected profit per $1 at the best price shown. <b>${TT.staked}</b> = ${TERMS.tierWhy.staked}. <b>${TT.paper}</b> = ${TERMS.tierWhy.paper} (college TD picks since Dec 28: they hit 24% when we showed 35%). <b>${TT.lean}</b> = ${TERMS.tierWhy.lean}. <b>${TT.watch}</b> = ${TERMS.tierWhy.watch}.`,
   foot:"Prices: DraftKings (via ESPN) and FanDuel. Only these two books, so “best” means the better of the two, not the best in the market. FanDuel and moneylines are loaded for games in the next ~30 hours. Picks only. Nothing here is a bet placed.",
-  oneBook:"1 book", untested:"untested", tdLeg:"anytime TD", liveNote:"in progress · prices are live",
+  tdLeg:"anytime TD",
   whyRule:r=>`${RULES[r]||r}: ${RULE_RATE[r]?`${RULE_RATE[r].w}–${RULE_RATE[r].l} graded 2023–26 (${RULE_RATE[r].fw}–${RULE_RATE[r].fl} since Sep 27). Chance is that rate pulled toward 50%, because 2023–25 is in-sample for the model.`:"no graded record yet."}`,
   whyLean:t=>`Lean, not staked. ${String(t||"").replace(/<[^>]+>/g,"")}`,
   whyWatch:"Watch: the TD model is more than 12 points above FanDuel's price. Gaps that big have lost money (the book usually knows something), so it isn't a play.",
@@ -75,38 +74,14 @@ const RULE_DATES=[{d:"2026-09-27",l:"rules set"},{d:"2026-11-14",l:"late-season 
 const FWD_FROM=new Date("2026-09-28T00:00:00Z");
 document.querySelectorAll("[data-w]").forEach(el=>{ const w=WORDS[el.dataset.w]; if(typeof w==="string") el.innerHTML=w; });
 
-/* ---------- small helpers ---------- */
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const money=x=>(x<0?"−":"+")+"$"+Math.abs(x).toFixed(0);
-const dec=a=>a>0?1+a/100:1+100/Math.abs(a), imp=a=>1/dec(a);
-const amer=a=>a==null?"—":a>0?"+"+Math.round(a):String(Math.round(a));
-const fairAm=p=>p<=0||p>=1?null:p>=.5?-Math.round(100*p/(1-p)):Math.round(100*(1-p)/p);
-const pct=p=>p==null?"—":(Math.round(p*1000)/10).toFixed(1)+"%";
-const sgn=x=>(x>0?"+":"")+x;
-const noVig=(a,b)=>{ if(a==null||b==null) return null; const x=imp(a), y=imp(b); return x/(x+y); };
-const tm=d=>new Date(d).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-const etDay=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
-const whenTxt=d=>{ const t=new Date(d), n=new Date(); const same=t.toDateString()===n.toDateString(); const tmr=new Date(n); tmr.setDate(n.getDate()+1);
-  return `${same?"Today":t.toDateString()===tmr.toDateString()?"Tomorrow":t.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} ${tm(d)}`; };
-const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)[^]*?(?: at the (?:[A-Z][\w'&.-]* )*?([A-Z][\w'.-]* Bowl))?/.exec(n);
-  if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+m[2]:""}`; const b=/([A-Z][\w'.ʻ-]*(?: [A-Z][\w'.ʻ-]*)? Bowl)/.exec(n); if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return b?b[1]:n; };
 const modelTxt=(lg,m)=>m?`${calConf(lg,m.conf)}% ${m.dir}${lg==="cfb"?` <span class="dim">(raw ${m.conf}%)</span>`:""}`:"—";
 const ruleOf=r=>r.rule||(r.kind==="side"?"fcs-fav":r.lg==="nfl"?"nfl-model58":"cfb-model55");
 
 let UP=null, MK=null, TDD=null, LOG=null, VIEW="plays";
 const F={q:"",mkt:"all",tier:"picks",res:"all"}, SHOWN={};
-const ITEMS=new Map(), OPENK=new Set();   // key → item, for opening a card's depth
+const OPENK=new Set();   // key → item, for opening a card's depth
 
 /* ---------- building the plays ---------- */
-function mkRow(o){
-  const q=o.quotes.filter(x=>x.price!=null); if(!q.length) return null;
-  const best=q.reduce((a,b)=>dec(b.price)>dec(a.price)?b:a);
-  const fairs=q.map(x=>noVig(x.price,x.other)).filter(x=>x!=null);
-  const mf=fairs.length?fairs.reduce((a,b)=>a+b,0)/fairs.length:null;
-  const p=o.p!=null?o.p:mf;
-  const ev=p!=null?p*dec(best.price)-1:null;
-  return {...o,quotes:q,best,mf,p,ev,fair:p!=null?fairAm(p):null,books:q.length};
-}
 const gameOf=id=>((UP&&UP.games)||[]).find(x=>x.id===id)||null;
 const tdGameOf=id=>((TDD&&TDD.games)||[]).find(x=>x.id===id)||null;
 function baseOf(id,src){ const g=gameOf(id)||{}, t=tdGameOf(id)||{}, s=src||{};
@@ -167,31 +142,7 @@ function upcomingItems(){
   return out;
 }
 const TIER_RANK={staked:0,paper:1,lean:2,watch:3,none:4};
-const tierKey=r=>r.live?"live":r.noModel?"nomodel":r.tier;
 
-/* ---------- the one card ---------- */
-function cardHtml(r){
-  ITEMS.set(r.key,r);
-  const k=tierKey(r), coloured=(r.tier==="staked"||r.tier==="paper")&&!r.noModel&&!r.live;
-  const tag=r.result?`<span class="res ${r.result}">${TERMS.result[r.result]||r.result}</span>${r.tier!=="staked"?`<span class="badge b-${k}">${TT[k]}</span>`:""}`
-    :`<span class="badge b-${k}">${TT[k]}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}`;
-  const sub=[MKT[r.mkt],`${esc(r.matchup)}`,r.live?WORDS.liveNote:whenTxt(r.date),r.note?esc(evtShort(r.note)):"",r.lg==="nfl"?"NFL":""].filter(Boolean).join(" · ");
-  const nums=r.result
-    ?[`<span><i>${TN.price}</i>${r.best?`${r.best.book} ${amer(r.best.price)}`:"—"}</span>`,
-      `<span><i>${r.mkt==="td"?TN.chance:TN.model}</i>${r.mkt==="td"?pct(r.p):r.conf!=null?calConf(r.lg,r.conf)+"%":"—"}</span>`,
-      `<span><i>stake</i>$${r.stake||0}</span>`,
-      `<span class="${r.pl>0?"pos":r.pl<0?"neg":"dim"}"><i>result</i>${r.pl>0?"+$"+r.pl.toFixed(0):r.pl<0?"−$"+Math.abs(r.pl).toFixed(0):"$0"}</span>`]
-    :[`<span><i>${TN.price}</i>${r.best.book} ${amer(r.best.price)} ${r.books>1?`<small>${r.quotes.filter(q=>q!==r.best).map(q=>`${q.book} ${amer(q.price)}`).join(" ")}</small>`:`<small>${WORDS.oneBook}</small>`}</span>`,
-      `<span><i>${TN.chance}</i>${r.live||r.untested?"—":pct(r.p)}</span>`,
-      `<span><i>${TN.fair}</i>${r.live||r.untested||r.fair==null?"—":amer(r.fair)}</span>`,
-      `<span class="${coloured&&r.ev>0?"pos":coloured&&r.ev<0?"neg":"dim"}"><i>${TN.edge}</i>${r.live?"—":r.untested?WORDS.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%"}</span>`];
-  return `<article class="pc t-${k}${r.result?" r-"+r.result:""}" data-k="${esc(r.key)}">
-    <button class="pc-top" type="button" aria-expanded="false"><span class="logos"><img src="${esc(r.awayLogo)}" alt="" loading="lazy"><img src="${esc(r.homeLogo)}" alt="" loading="lazy"></span>
-      <span class="pc-main"><span class="pc-sel">${esc(r.sel)}</span><span class="pc-sub">${sub}</span></span>
-      <span class="pc-tag">${tag}</span></button>
-    <div class="pc-nums">${nums.join("")}</div>
-    <div class="an"><div class="pc-more"></div></div></article>`;
-}
 /* what opens under a card: the why, then the game's depth */
 function depthHtml(r){
   const g=gameOf(r.gid), m=((MK&&MK.games)||[]).find(x=>x.id===r.gid), v=g&&!g.noLine?verdict(g):null;

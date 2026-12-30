@@ -60,6 +60,7 @@ header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--
 .tbtn{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px}
 a.tbtn{color:var(--ink)}   /* header links were browser-default blue, unreadable on the dark header */
 .tbtn:hover{border-color:var(--amber)}
+@media (pointer:coarse){.tbtn{min-height:44px;display:inline-flex;align-items:center}}
 
 .bar{max-width:1360px;margin:0 auto;padding:0 18px 11px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
@@ -80,7 +81,10 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 .sech::after{content:"";flex:1;height:1px;background:var(--line)}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
-.card.hot{border-color:color-mix(in srgb,var(--amber) 50%,var(--line))}
+/* same family as the one play card (ui.css .pc): a 4px tier stripe on the left, quiet border elsewhere */
+.card{border-left:4px solid var(--line)}
+.card.hot{border-left-color:var(--green)}
+.card.islive{border-left-color:var(--amber)}
 .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .teams{display:flex;flex-direction:column;gap:5px;min-width:0}
 .tm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
@@ -155,9 +159,9 @@ main{max-width:1360px;margin:0 auto;padding:16px 18px 70px}
 .tlogo{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
 .bestchip{font-size:12px;color:var(--dim);padding:7px 10px;border:1px dashed var(--line);border-radius:9px;margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pill.live{border-color:var(--amber);color:var(--ink)}
-.callbox{border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;border:2px solid var(--line);background:var(--bg2)}
-.callbox.bet{border-color:var(--green)}
-.callbox.live{border-color:var(--amber)}
+.callbox{border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--bg2)}
+.callbox.bet{border-color:color-mix(in srgb,var(--green) 45%,var(--line));background:color-mix(in srgb,var(--green) 7%,var(--bg2))}
+.callbox.live{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 7%,var(--bg2))}
 .callbox.strongcut{border-color:var(--line);border-style:dashed}
 .timing.early{color:var(--green)} .timing.late{color:var(--amber)}
 .cbact{margin-top:6px}.betbtn{font-weight:800}.betbtn.on{border-color:var(--green);color:var(--green)}
@@ -316,6 +320,7 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
   .hrow{padding:9px 12px;gap:10px}
   .bar{padding:0 12px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .bar::-webkit-scrollbar{display:none}
+  .bar{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}  /* more tabs to the right */
   .bar .seg,.bar .chk{flex:none}
   .brand h1{font-size:20px}
   .brand .sub{font-size:9px;letter-spacing:.12em}
@@ -376,21 +381,21 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
       <div class="dish">📡</div>
       <div><h1>Edge Board</h1><div class="sub">Live Weather · Injury · Market Edges</div></div>
     </div>
-    <div class="win" id="winLabel">—<small>Betting week</small></div>
+    <div class="win" id="winLabel">—<small>Game week</small></div>
     <div class="live"><span class="d"></span><span id="liveTxt">connecting…</span></div>
     <a class="tbtn" href="/" style="text-decoration:none;font-weight:800">← Edge</a>
-    <a class="tbtn" href="/picks" style="text-decoration:none;font-weight:800">🎯 Picks</a>
+    <a class="tbtn" href="/picks" style="text-decoration:none;font-weight:800">Picks</a>
     <a class="tbtn" href="/intro" title="Watch the intro" style="text-decoration:none">▶ Intro</a>
-    <button class="tbtn" id="themeBtn" title="Theme">◑</button>
-    <button class="tbtn" id="refreshBtn" title="Refresh now">⟳</button>
+    <button class="tbtn" id="themeBtn" title="Theme" aria-label="Switch light or dark">◑ Theme</button>
+    <button class="tbtn" id="refreshBtn" title="Refresh now" aria-label="Refresh now">⟳ Refresh</button>
   </div>
   <div class="bar">
     <div class="seg" id="viewSeg">
       <button data-view="board" data-on="1">Board</button>
-      <button data-view="best">Best plays</button>
+      <button data-view="best">Best calls</button>
       <button data-view="top">Top calls</button>
       <button data-view="props">Props</button>
-      <button data-view="track">Results</button>
+      <button data-view="track">Call log</button>
       <button data-view="parlay">Parlay tracker</button>
       <button data-view="ticket">Ticket</button>
       <button data-view="alerts">Alerts <span class="badge" id="bellBadge" style="display:none"></span></button>
@@ -405,16 +410,16 @@ footer{max-width:1360px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
     <div class="seg" id="sortSeg">
       <button data-sort="time" data-on="1">⏱ Kickoff order</button>
       <button data-sort="edge">🔥 Best edges</button>
-      <button data-sort="best">Best plays</button>
+      <button data-sort="best">Best calls</button>
     </div>
     <label class="chk"><input type="checkbox" id="edgesOnly" checked> Edges only</label>
     <label class="chk"><input type="checkbox" id="outdoorOnly"> Outdoor only</label>
-    <label class="chk"><input type="checkbox" id="betsOnly"> Plays only</label>
+    <label class="chk"><input type="checkbox" id="betsOnly"> Calls only</label>
   </div>
 </header>
 <div id="modal" class="modal" hidden></div>
 <nav class="bottomnav" id="bottomNav">
-  <button data-view="board">Board</button><button data-view="best">Plays</button><button data-view="top">Top</button><button data-view="ticket">Ticket</button><button data-view="track">Results</button><button data-view="alerts">Alerts</button>
+  <button data-view="board">Board</button><button data-view="best">Best</button><button data-view="top">Top</button><button data-view="ticket">Ticket</button><button data-view="track">Log</button><button data-view="alerts">Alerts</button>
 </nav>
 
 <main>
@@ -694,7 +699,7 @@ async function scoreboardRange(base,range,limit,extra,wholeSeason){
 async function loadSlate(){
   const {mon,sun}=weekWindow();
   document.getElementById("winLabel").innerHTML=
-    `${mon.toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${sun.toLocaleDateString(undefined,{month:"short",day:"numeric"})}<small>Betting week</small>`;
+    `${mon.toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${sun.toLocaleDateString(undefined,{month:"short",day:"numeric"})}<small>Game week</small>`;
   // ESPN's date range END is exclusive (it stops at 00:00Z of the end day), which was
   // silently dropping every Sunday game. Ask for two extra days and trim to the betting
   // week ourselves by local kickoff time.
@@ -1204,14 +1209,14 @@ function callBox(g){
     const stake=b.contested?`no stake <span class="cb3">(⚠ contested — other signals point the opposite way on this market)</span>`:b.cut?`no stake <span class="cb3">(strong, but outside this week's top ${MAX_BETS} by edge)</span>`:(b.stake.dollars>0?`$${b.stake.dollars} <span class="cb3">(${b.stake.pct}% of $${state.bankroll}, ¼-Kelly)</span>`:`no stake <span class="cb3">(est. under break-even)</span>`);
     return `<div class="callbox ${b.cut?"strongcut":"bet"}${live?" live":""}">
       <div class="cb1">${b.cut?"◆ STRONG":"▶ "+(live?"LIVE CALL":"CALL")}: ${num}</div>
-      <div class="cb2"><b>${stake}</b> · <b>${b.p}%</b> est. hit rate${b.odds!=null&&b.odds!==-110?` · at <b>${b.odds>0?"+":""}${b.odds}</b>`:""}</div>
+      <div class="cb2"><b>${stake}</b> · <b>${b.p}%</b> est. hit rate${b.odds!=null&&b.odds!==-110?` · at <b>${b.odds>0?"+":""}${b.odds}</b>`:""}${g.lg==="cfb"&&g.mtotalP&&b.cats.includes("mtotal")?` <span class="cb3">(this estimate uses the raw college model; calibrated, the model is ${Math.round(50+0.4*(g.mtotalP-50))}%, near a coin flip)</span>`:""}</div>
       <div class="cb2">Because: ${b.lead.play}${b.cats.length>1?` + ${b.cats.length-1} more signal${b.cats.length>2?"s":""} agreeing`:""}</div>
       <div class="cbact"><button class="tbtn betbtn${onTicket(g,b.dir)?" on":""}" data-bet="${g.id}|${b.dir}">${onTicket(g,b.dir)?"✓ On ticket":"Add to ticket"}</button></div>
       ${timingNote(b)}${(()=>{const d=state.detail[g.id]||{}; const isTot=b.dir==="OVER"||b.dir==="UNDER"; const o=isTot?d.openTotal:d.openSpread, c=isTot?g.total:g.spread; return (o!=null&&c!=null&&o!==c)?`<div class="cb2 dim">Opened ${isTot?o:(o>0?"+":"")+o} → now ${isTot?c:(c>0?"+":"")+c}</div>`:"";})()}
     </div>`;
   }
   const E=edgesFor(g);
-  if(E.some(e=>e.dir)) return `<div class="callbox nobet"><div class="cb1">◦ No play <span class="cb3">— leans only, nothing strong enough to stake</span></div></div>`;
+  if(E.some(e=>e.dir)) return `<div class="callbox nobet"><div class="cb1">◦ No call <span class="cb3">· leans only, nothing strong enough to stake</span></div></div>`;
   return "";
 }
 function bestChip(b){
@@ -2979,7 +2984,7 @@ function render(){
     const open=gs.filter(g=>g.state!=="post"); const strongs=open.map(g=>bestPlay(g)).filter(Boolean); const bets=strongs.filter(b=>!b.cut);
     const stake=bets.reduce((a,b)=>a+(b.stake.dollars||0),0); const lv=open.filter(g=>g.state==="in").length;
     const wl=watchList();
-    return `${wl.length?`<div class="watchbar">🔥 <b>${wl.length}</b> close late: ${wl.slice(0,3).map(x=>`${x.r.awayAb} @ ${x.r.homeAb} (${x.st.ok?"covering":"trailing"} by ${x.dist})`).join(" · ")}</div>`:""}<div class="strip"><div><b>${bets.length}</b> play${bets.length===1?"":"s"}${strongs.length>bets.length?`<span class="cap">+${strongs.length-bets.length} strong, no stake</span>`:""}</div><div><b>$${stake}</b> total stake${exposureFactor<1?`<span class="cap">capped at ${Math.round(WEEKLY_EXPOSURE_CAP*100)}% of bankroll</span>`:""}</div><div><b>${lv}</b> live</div><div><b>${open.length-bets.length}</b> no play</div></div>`;
+    return `${wl.length?`<div class="watchbar">🔥 <b>${wl.length}</b> close late: ${wl.slice(0,3).map(x=>`${x.r.awayAb} @ ${x.r.homeAb} (${x.st.ok?"covering":"trailing"} by ${x.dist})`).join(" · ")}</div>`:""}<div class="strip"><div><b>${bets.length}</b> Board call${bets.length===1?"":"s"}${strongs.length>bets.length?`<span class="cap">+${strongs.length-bets.length} strong, no stake</span>`:""}</div><div><b>$${stake}</b> Board stake, ¼-Kelly${exposureFactor<1?`<span class="cap">capped at ${Math.round(WEEKLY_EXPOSURE_CAP*100)}% of bankroll</span>`:""}</div><div><b>${lv}</b> live</div><div><b>${open.length-bets.length}</b> no call</div></div>`;
   })();
   if(state.sort==="best"){
     // Best bets of the week: only games with a STRONG directional play, ranked by
@@ -2987,7 +2992,7 @@ function render(){
     // separately so a 52% "strong" never sits next to a 57% one as an equal.
     const rated=gs.map(g=>({g,b:bestPlay(g)})).filter(x=>x.b&&x.g.state!=="post").sort((a,b)=>b.b.p-a.b.p);
     const top=rated.filter(x=>x.b.p>=BEST_MIN_PROB).map(x=>x.g), rest=rated.filter(x=>x.b.p<BEST_MIN_PROB).map(x=>x.g);
-    box.innerHTML=strip+(rated.length?sec("Best plays of the week",top)+sec("Strong, but thin margin over break-even",rest)
+    box.innerHTML=strip+(rated.length?sec("Best calls of the week",top)+sec("Strong, but thin margin over break-even",rest)
       :'<div class="empty">No strong directional play qualifies yet — check back as weather firms up and injury reports land.</div>');
     updateLive(); return;
   }
