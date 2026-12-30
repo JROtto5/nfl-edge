@@ -305,6 +305,12 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   ok("one card component (card.js) draws Plays, Results and Picks", (cardjs.match(/function cardHtml\(/g)||[]).length===1&&!/function cardHtml\(/.test(appjs+picksH)
     &&/rows\.slice\(0,n\)\.map\(cardHtml\)/.test(appjs)&&/cardHtml\(/.test(picksH)&&/src="\/card\.js"/.test(picksH));
   ok("every page uses the shared ui.css and tab bar (index, power, picks, board)", pages.every(h=>/href="\/ui\.css"/.test(h))&&pages[3].includes("TERMS.navHtml(")&&pages[1].includes('src="/card.js"')&&!/--glass:/.test(pages[1]));
+  { const vj=JSON.parse(fs.readFileSync(path.join(ROOT,"vercel.json"),"utf8")), rr=(vj.redirects||[]).concat(vj.rewrites||[]);
+    ok("old short links (/pro, /poll) point at a page that exists under cleanUrls", ["/pro","/poll"].every(src=>{ const r=rr.find(x=>x.source===src); return r&&!/\.html$/.test(r.destination)&&fs.existsSync(path.join(ROOT,r.destination+".html")); })); }
+  { const ctx={TERMS:require(path.join(ROOT,"words.js"))}; vm.createContext(ctx); vm.runInContext(cardjs+";this.evtShort=evtShort;",ctx);
+    const cases={"Old El Paso Sun Bowl":"Sun Bowl","Liberty Mutual Music City Bowl":"Music City Bowl","Snoop Dogg Arizona Bowl":"Arizona Bowl","College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential":"CFP quarterfinal · Rose Bowl","College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl":"CFP quarterfinal · Fiesta Bowl","AFC Wild Card Playoffs":"AFC Wild Card"};
+    const bad=Object.entries(cases).filter(([k,v])=>ctx.evtShort(k)!==v);
+    ok("bowl and playoff names drop the sponsor (Sun Bowl, not Paso Sun Bowl)", !bad.length, bad.map(([k])=>`${k} → ${ctx.evtShort(k)}`).join("; ")); }
   ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 

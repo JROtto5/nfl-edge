@@ -17,8 +17,13 @@ const tm=d=>new Date(d).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}
 const etDay=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
 const whenTxt=d=>{ const t=new Date(d), n=new Date(); const same=t.toDateString()===n.toDateString(); const tmr=new Date(n); tmr.setDate(n.getDate()+1);
   return `${same?"Today":t.toDateString()===tmr.toDateString()?"Tomorrow":t.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} ${tm(d)}`.replace(/ /g,"\u00a0"); };  /* "Today 7:30 PM" never splits across lines */
-const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)[^]*?(?: at the (?:[A-Z][\w'&.-]* )*?([A-Z][\w'.-]* Bowl))?/.exec(n);
-  if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+m[2]:""}`; const b=/([A-Z][\w'.ʻ-]*(?: [A-Z][\w'.ʻ-]*)? Bowl)/.exec(n); if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return b?b[1]:n; };
+/* Bowl names without the sponsor: "Old El Paso Sun Bowl" -> "Sun Bowl", "Liberty Mutual Music City Bowl" -> "Music City Bowl".
+   The one word before "Bowl" is the name, unless the two or three words before it are a known longer name. */
+const BOWL_LONG=["Music City","First Responder","Las Vegas","New Mexico","New Orleans","Myrtle Beach","Boca Raton","Armed Forces","Duke's Mayo","Idaho Potato","Guaranteed Rate","Cure","Salute to Veterans","GameAbove Sports","68 Ventures"];
+const bowlName=n=>{ const w=n.replace(/\s+(Presented|Pres\.|Game|Classic)\b.*$/,"").replace(/ Bowl.*$/,"").split(" ");
+  for(const k of [3,2]){ const t=w.slice(-k).join(" "); if(BOWL_LONG.includes(t)) return t+" Bowl"; } return w[w.length-1]+" Bowl"; };
+const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)(?: (?:Game )?at the (.+? Bowl)\b)?/.exec(n);
+  if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+bowlName(m[2]):""}`; if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return / Bowl\b/.test(n)?bowlName(n):n; };
 
 function mkRow(o){
   const q=o.quotes.filter(x=>x.price!=null); if(!q.length) return null;
