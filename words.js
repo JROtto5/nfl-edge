@@ -32,7 +32,9 @@ const TERMS={
   /* markets */
   mkt:{spread:"Spread", total:"Total", ml:"Moneyline", td:"TD scorer", prop:"Player prop"},
   /* the numbers on a pick */
-  num:{chance:"chance", fair:"fair", edge:"edge", model:"model", price:"price"},
+  num:{chance:"chance", fair:"fair", edge:"edge", model:"model", price:"price", books:"books", gap:"vs books"},
+  /* leans and unrated prices carry no chance of ours: they show the books' number and the price gap instead */
+  numWhy:{books:"The books' own no-vig chance, not ours", gap:"Best price against the books' no-vig chance. Not an edge: we have no chance of our own here"},
   honest:"Edge shows where the line and the conditions disagree. It does not claim to beat the book.",
   parlayMaker:"Parlay maker", parlayTracker:"Parlay tracker",
   pageTitle:t=>`${TERMS.app} · ${t}`

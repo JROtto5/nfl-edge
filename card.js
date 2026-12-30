@@ -27,7 +27,9 @@ function mkRow(o){
   const mf=fairs.length?fairs.reduce((a,b)=>a+b,0)/fairs.length:null;
   const p=o.p!=null?o.p:mf;
   const ev=p!=null?p*dec(best.price)-1:null;
-  return {...o,quotes:q,best,mf,p,ev,fair:p!=null?fairAm(p):null,books:q.length};
+  /* own: the chance is ours (a rule's hit rate or the TD model). Otherwise it is the books' no-vig number and the
+     last column is only the best price against the books, never an edge. */
+  return {...o,quotes:q,best,mf,p,ev,fair:p!=null?fairAm(p):null,books:q.length,own:o.p!=null||!!o.untested};
 }
 
 /* ---------- the one card ---------- */
@@ -43,9 +45,9 @@ function cardHtml(r){
       `<span><i>stake</i>$${r.stake||0}</span>`,
       `<span class="${r.pl>0?"pos":r.pl<0?"neg":"dim"}"><i>result</i>${r.pl>0?"+$"+r.pl.toFixed(0):r.pl<0?"−$"+Math.abs(r.pl).toFixed(0):"$0"}</span>`]
     :[`<span><i>${TN.price}</i>${r.best.book} ${amer(r.best.price)} ${r.books>1?`<small>${r.quotes.filter(q=>q!==r.best).map(q=>`${q.book} ${amer(q.price)}`).join(" ")}</small>`:`<small>${CW.oneBook}</small>`}</span>`,
-      `<span><i>${TN.chance}</i>${r.live||r.untested?"—":pct(r.p)}</span>`,
+      `<span${r.own?"":` title="${TERMS.numWhy.books}"`}><i>${r.own?TN.chance:TN.books}</i>${r.live||r.untested?"—":pct(r.p)}</span>`,
       `<span><i>${TN.fair}</i>${r.live||r.untested||r.fair==null?"—":amer(r.fair)}</span>`,
-      `<span class="${coloured&&r.ev>0?"pos":coloured&&r.ev<0?"neg":"dim"}"><i>${TN.edge}</i>${r.live?"—":r.untested?CW.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%"}</span>`];
+      `<span class="${coloured&&r.ev>0?"pos":coloured&&r.ev<0?"neg":"dim"}"${r.own?"":` title="${TERMS.numWhy.gap}"`}><i>${r.own?TN.edge:TN.gap}</i>${r.live?"—":r.untested?CW.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%"}</span>`];
   return `<article class="pc t-${k}${r.result?" r-"+r.result:""}" data-k="${esc(r.key)}">
     <button class="pc-top" type="button" aria-expanded="false"><span class="logos">${[r.awayLogo,r.homeLogo].map((u,i)=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<b class="nologo">${esc(String(i?r.home:r.away||"").slice(0,3))}</b>`).join("")}</span>
       <span class="pc-main"><span class="pc-sel">${esc(r.mkt==="td"&&r.player?r.player:r.sel)}</span><span class="pc-sub">${sub}</span></span>
