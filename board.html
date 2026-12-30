@@ -695,6 +695,7 @@ async function scoreboardRange(base,range,limit,extra,wholeSeason){
   return {week:cur.week,season:cur.season,events,_edge:{src:"rebuilt-by-week",weeks:[wk,...weeks.map(x=>x.join(":"))]}};
 }
 async function loadSlate(){
+  apiDown=false;   // a network blip (offline) latched this for the session, so Try again and Refresh could never recover
   const {mon,sun}=weekWindow();
   document.getElementById("winLabel").innerHTML=
     `${mon.toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${sun.toLocaleDateString(undefined,{month:"short",day:"numeric"})}<small>Game week</small>`;
@@ -3101,6 +3102,7 @@ if(!STATIC_QA) startPolling();
 })();
 </script>
 <script src="/words.js"></script>
-<script>document.getElementById("nav").innerHTML=TERMS.navHtml("pro"); TERMS.wireNav(document.getElementById("nav"));</script>
+<script>document.getElementById("nav").innerHTML=TERMS.navHtml("pro"); TERMS.wireNav(document.getElementById("nav"));
+addEventListener("online",()=>document.getElementById("refreshBtn").click());  /* back online: reload now */</script>
 </body>
 </html>
