@@ -312,6 +312,8 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
     const bad=Object.entries(cases).filter(([k,v])=>ctx.evtShort(k)!==v);
     ok("bowl and playoff names drop the sponsor (Sun Bowl, not Paso Sun Bowl)", !bad.length, bad.map(([k])=>`${k} → ${ctx.evtShort(k)}`).join("; ")); }
   ok("index's before-paint Results subtitle matches words.js", pages[0].includes(`textContent="${T.tabs[1].sub}"`));
+  { const m=/const NFL_CITY=(\{[^}]+\})/.exec(appjs); const C=m?Function("return "+m[1])():{};
+    ok("search knows all 32 NFL cities (\"kansas city\", \"miami\" find the Chiefs and Dolphins)", Object.keys(C).length===32&&/kansas city/i.test(C.KC)&&/miami/i.test(C.MIA)&&/NFL_CITY\[r\.home\]/.test(appjs)); }
   ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 

@@ -29,6 +29,7 @@ const WORDS={
   todayNone:"No plays in the next 24 hours. Nothing clears a measured rule; leans and paper plays still show here, and “Every price” lists every market we price.",
   noMatch:q=>q?`Nothing matches “${q}”`:"Nothing matches these filters",
   noMatchWhy:"Search covers teams, players, markets and tiers.", clear:"Clear search and filters",
+  noEdgeFor:q=>`No plays or leans for “${q}”`, wider:n=>`${n} price${n===1?"":"s"} with no edge. Search covers every market we price.`, showAll:"Show every price",
   noData:"Can't load the plays", showMore:n=>`Show ${n} more`,
   legendT:`How to read ${TN.chance} · ${TN.fair} · ${TN.edge} ▾`,
   legend:`<b>Chance</b> is our number. It is measured only for plays (the rule's graded hit rate, pulled toward 50%) and TD picks (the TD model, tested from 25% up). Leans and other prices have no chance of ours: they show <b>books</b>, the books' own no-vig chance, and <b>vs books</b>, the best price against it. That is usually a little negative (the vig) and is not an edge. <b>Fair</b> = the price that breaks even at our chance. <b>Edge</b> = expected profit per $1 at the best price shown. <b>${TT.staked}</b> = ${TERMS.tierWhy.staked}. <b>${TT.paper}</b> = ${TERMS.tierWhy.paper} (college TD picks since Dec 28: they hit 24% when we showed 35%). <b>${TT.lean}</b> = ${TERMS.tierWhy.lean}. <b>${TT.watch}</b> = ${TERMS.tierWhy.watch}.`,
@@ -183,7 +184,11 @@ function depthHtml(r){
 function resultDepth(r){ return r.why?`<p class="why-t">${esc(r.why)}</p>`:""; }
 
 /* ---------- filters ---------- */
-const hay=r=>`${r.sel} ${r.matchup} ${r.awayName} ${r.homeName} ${r.player||""} ${r.team||""} ${MKT[r.mkt]} ${TT[tierKey(r)]} ${r.result?TERMS.result[r.result]:""} ${r.note||""} ${r.lg==="nfl"?"nfl":"college"}`.toLowerCase();
+/* search: NFL rows only carry the nickname ("Chiefs"), so a city search ("kansas city", "miami") found nothing.
+   City and common short names per abbreviation; the short event name ("CFP quarterfinal · Rose Bowl") too. */
+const NFL_CITY={ARI:"Arizona Cardinals",ATL:"Atlanta Falcons",BAL:"Baltimore Ravens",BUF:"Buffalo Bills",CAR:"Carolina Panthers",CHI:"Chicago Bears",CIN:"Cincinnati Bengals",CLE:"Cleveland Browns",DAL:"Dallas Cowboys",DEN:"Denver Broncos",DET:"Detroit Lions",GB:"Green Bay Packers",HOU:"Houston Texans",IND:"Indianapolis Colts",JAX:"Jacksonville Jaguars",KC:"Kansas City Chiefs",LV:"Las Vegas Raiders",LAC:"Los Angeles Chargers LA",LAR:"Los Angeles Rams LA",MIA:"Miami Dolphins",MIN:"Minnesota Vikings",NE:"New England Patriots Pats",NO:"New Orleans Saints",NYG:"New York Giants NY",NYJ:"New York Jets NY",PHI:"Philadelphia Eagles Philly",PIT:"Pittsburgh Steelers",SF:"San Francisco 49ers Niners",SEA:"Seattle Seahawks",TB:"Tampa Bay Buccaneers Bucs",TEN:"Tennessee Titans",WSH:"Washington Commanders"};
+const hay=r=>{ if(r._hay) return r._hay; const ev=r.note?evtShort(r.note):"";
+  return r._hay=`${r.sel} ${r.matchup} ${r.awayName} ${r.homeName} ${r.player||""} ${r.team||""} ${MKT[r.mkt]} ${TT[tierKey(r)]} ${r.result?TERMS.result[r.result]:""} ${r.note||""} ${ev} ${/^CFP/.test(ev)?"playoff":""} ${r.lg==="nfl"?`nfl ${NFL_CITY[r.away]||""} ${NFL_CITY[r.home]||""}`:"college"}`.toLowerCase(); };
 function passQ(r){ if(!F.q) return true; return F.q.toLowerCase().split(/\s+/).every(w=>hay(r).includes(w)); }
 function passPlays(r){
   if(F.mkt!=="all"&&r.mkt!==F.mkt) return false;
@@ -198,6 +203,10 @@ function chips(){
   const row=(list,k,cur)=>list.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${l}</button>`).join("");
   $("chipA").innerHTML=row(VIEW==="results"?WORDS.chipsMkt.filter(x=>x[0]!=="ml"&&x[0]!=="prop"):WORDS.chipsMkt,"mkt",F.mkt);
   $("chipB").innerHTML=VIEW==="results"?row(WORDS.chipsRes,"res",F.res):row(WORDS.chipsTier,"tier",F.tier);
+  /* the chosen chip is never left cut off under the edge fade (sideways only; the page doesn't move) */
+  ["chipA","chipB"].forEach(id=>{ const c=$(id), b=c.querySelector(".on"); if(!b) return; const pad=60;
+    if(b.offsetLeft+b.offsetWidth>c.scrollLeft+c.clientWidth-pad) c.scrollLeft=b.offsetLeft+b.offsetWidth-c.clientWidth+pad;
+    else if(b.offsetLeft<c.scrollLeft) c.scrollLeft=Math.max(0,b.offsetLeft-8); });
 }
 const emptyMatch=()=>`<div class="empty"><b>${WORDS.noMatch(esc(F.q))}</b>${WORDS.noMatchWhy}<button type="button" class="clear-btn" data-clear="1">${WORDS.clear}</button></div>`;
 const listHtml=(rows,id,cap)=>{ const n=SHOWN[id]||cap; return rows.slice(0,n).map(cardHtml).join("")+(rows.length>n?`<button type="button" class="more-row" data-more="${id}">${WORDS.showMore(Math.min(cap,rows.length-n))}</button>`:""); };
@@ -218,7 +227,10 @@ function renderPlays(){
   const phaseHtml=ph.length?`<div class="phase" id="phase"><b>${WORDS.postseason}</b>${ph.map(x=>`<span>${x}</span>`).join("")}</div>`:"";
   const grp=(k,rows,extra)=>`<h2 class="grp">${TERMS.groups[k]} <small>${extra||WORDS.nPlays(rows.filter(r=>r.tier==="staked").length)}</small></h2><div class="plist">${rows.length?listHtml(rows,"p-"+k,k==="today"?40:24):`<div class="empty" style="padding:var(--sp-4)">${filtering()?WORDS.noMatch(esc(F.q)):WORDS.todayNone}</div>`}</div>`;
   const any=shown.length;
-  $("plList").innerHTML=!any&&filtering()?emptyMatch()
+  /* a search that only misses because of the tier filter says so, and offers the wider list (the game exists, it just has no edge) */
+  const wide=!any&&F.q&&F.tier!=="all"?all.filter(r=>(F.mkt==="all"||r.mkt===F.mkt)&&passQ(r)).length:0;
+  $("plList").innerHTML=wide?`<div class="empty"><b>${WORDS.noEdgeFor(esc(F.q))}</b>${WORDS.wider(wide)}<button type="button" class="clear-btn" data-all="1">${WORDS.showAll}</button></div>`
+    :!any&&filtering()?emptyMatch()
     :phaseHtml+grp("today",G.today,`${WORDS.nPlays(nP)} · ${WORDS.nLeans(nL)}`)+(G.week.length?grp("week",G.week):"")+(G.later.length?grp("later",G.later):"");
   $("qCount").textContent=filtering()?WORDS.nMatch(shown.length):""; $("qCount").hidden=!filtering();
   const t=[UP&&UP.generatedAt,MK&&MK.generatedAt].filter(Boolean).map(x=>new Date(x)).sort((a,b)=>b-a)[0];
@@ -344,6 +356,7 @@ function setView(v,push){
 document.addEventListener("click",e=>{
   const nv=e.target.closest("#nav [data-v]"); if(nv){ e.preventDefault(); setView(nv.dataset.v); return; }
   const c=e.target.closest(".chips button"); if(c){ F[c.dataset.k]=c.dataset.v; SHOWN.r=0; render(); return; }
+  if(e.target.closest("[data-all]")){ F.tier="all"; render(); return; }
   if(e.target.closest("[data-clear]")){ $("q").value=""; F.q=""; F.mkt="all"; F.tier="picks"; F.res="all"; render(); return; }
   const mr=e.target.closest("[data-more]"); if(mr){ const id=mr.dataset.more; SHOWN[id]=(SHOWN[id]||(id==="r"?30:id==="p-today"?40:24))+(id==="r"?30:24); render(); return; }
   const top=e.target.closest(".pc-top"); if(top){ const card=top.parentElement, r=ITEMS.get(card.dataset.k), open=!card.classList.contains("open");
