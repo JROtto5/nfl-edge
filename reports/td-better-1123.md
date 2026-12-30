@@ -1,6 +1,6 @@
 # TD model, measured and improved — 2026-11-23
 
-Main = `e06d86e` (league-clean team history). Everything below is reproducible from `~/armor-work/out/td-model-better-1123/lab` (harvest.js, evalib.js, cand.js, final.js, verify.js; box scores, play-by-play, closing lines in `lab/data`).
+Main = `e06d86e` (league-clean team history). Everything below is reproducible from the private lab workspace (td-model-better-1123: harvest.js, evalib.js, cand.js, final.js, verify.js; box scores, play-by-play, closing lines in its `lab/data`).
 
 ## Step 1 — measurement of main as it stands
 
