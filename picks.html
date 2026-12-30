@@ -55,7 +55,7 @@ svg{display:block;width:100%;height:auto}
 
 <h2>The Board's own live log <small>a different count</small></h2>
 <div class="hcard"><div class="note" style="margin-bottom:6px">Every strong call the <a href="/board">Board</a> logged live since opening weekend, under its own older signals, graded at a flat $10 at −110. These are <b>not</b> the game plays above, so the totals differ. <span id="upd"></span></div><div id="chart"></div></div>
-<div class="hcard" style="padding:4px 8px;overflow-x:auto"><table id="groups"></table></div>
+<div class="hcard" id="groupsCard" style="padding:4px 8px;overflow-x:auto" hidden><table id="groups"></table></div>
 
 <h2>How picks are chosen</h2>
 <div class="hcard note" id="rules">
@@ -97,6 +97,7 @@ async function loadRecord(){
   const rows=[["College · model ≥58% or dog-over",G.cfbProven,true],["  ↳ fitted totals model",G.model],["  ↳ dog implied ≤10 → OVER",G.dogover],["College · every clean call",G.cfbClean],["College · every call incl. contested",G.cfbAll],["College · 60+ total → UNDER (demoted)",G.ht],["NFL · every pregame call",G.nfl],["Live in-game calls (not used)",G.live],["Everything the board logged",G.all]];
   $("groups").innerHTML=`<tr><th>Signal group</th><th>Record</th><th style="text-align:right">$10/bet</th></tr>`+rows.map(([l,rs,b])=>{ const v=pnl(rs); return `<tr${b?' style="font-weight:800"':""}><td>${l}</td><td>${rec(rs)}</td><td class="n ${v>=0?"pos":"neg"}">${money(v)}</td></tr>`; }).join("");
   chart(G.cfbProven,G.nfl);
+  $("groupsCard").hidden=false;
   $("upd").textContent=`Board log updated ${d.updatedAt?new Date(d.updatedAt).toLocaleString():"—"} · graded by the server every 10 min`;
 }
 /* the headline numbers come from /api/applog, the same file Results reads, computed the same way (posted price, $5 NFL model plays) */

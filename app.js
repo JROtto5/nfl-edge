@@ -54,7 +54,7 @@ const WORDS={
   tdPaperNote:"College TD picks are paper ($0) since Dec 28: on 348 graded college picks the chance we showed averaged 35% and they hit 24%. NFL TD picks are still staked at $5.",
   legendLine:"Running $ (replay of today's rules, game plays)", legendTuned:"Games the rules were chosen on: not a fair test",
   histFoot:"Replay: every 2026 game run through today's rules, using only what was known before kickoff, graded at the closing line and price. Stakes $10, $5 on NFL model plays. Before Sep 27 the rules were tuned on these same games, so judge the board by the forward number. TD picks are graded at the FanDuel price we logged; a player who doesn't play is void.",
-  tdHowT:"How the TD model works", tdBtT:"TD back-test · every 2026 game, only info known before kickoff",
+  tdHowT:"How we pick TD scorers", tdBtT:"Did the TD chances come true? · every 2026 game",
   noGraded:"No graded plays yet.",
   pmTitle:TERMS.parlayMaker+" <small class=\"dim\" style=\"font-weight:600;font-size:var(--fs-2)\">plays only · higher variance</small>",
   pmLead:"<b>Higher variance.</b> A parlay doesn't create an edge. It multiplies whatever edge the legs have, and that includes none. Only plays (staked legs), only prices we actually have, 2–4 legs, one book per ticket.",
@@ -70,7 +70,7 @@ const WORDS={
     tdRate:"NFL TD plays: the TD model's chance (since 11-14 it ran slightly low: shown 29.7%, hit 34.8%)",
     sameRule:"<b>Same rule, same week.</b> These legs share one rule, so they win and lose more as a block. Pairs from the same rule in the same NFL week hit together 42.2% vs 40.3% if independent (256 pairs), and whole weeks swing: 7–0 one week, 1–4 another. Our chance above doesn't add that link, which leaves it about right on average but hides how lumpy the results are." }
 };
-const RULE_DATES=[{d:"2026-09-27",l:"rules set"},{d:"2026-11-14",l:"late-season gate"}];
+const RULE_DATES=[{d:"2026-09-27",l:"rules set"},{d:"2026-11-14",l:"college model → leans"}];
 const FWD_FROM=new Date("2026-09-28T00:00:00Z");
 document.querySelectorAll("[data-w]").forEach(el=>{ const w=WORDS[el.dataset.w]; if(typeof w==="string") el.innerHTML=w; });
 
@@ -277,7 +277,7 @@ function renderSummary(){
   const since=F2, hiP=since.filter(r=>r.conf>=60), loP=since.filter(r=>r.conf<60);
   const nG=since.filter(r=>isW(r)||isL(r)).length, xh=pl(hiP), xa=pl(since);
   $("plan").innerHTML=row("Model 60%+ only (your plan)",hiP,`${hiP.length} plays`)+row("Under 60% (the extra plays)",loP,`${loP.length} plays`)+row("Every play",since,`${since.length} plays`)
-    +`<div class="dim" style="font-size:var(--fs-2);margin-top:var(--sp-2)">${nG<30?`Verdict after 30 graded plays (${nG} so far). Small samples swing hard, so don't switch on a good or bad weekend.`:xh<0&&xa<0?"Neither is making money since Sep 27. Bet less, not more, until the offseason re-fit.":xa-xh>20&&pl(loP)>0?"The broader pool is earning more. The 55–59% plays are adding profit.":"Sticking to 60%+ is holding up. The extra plays aren't adding enough to be worth the risk."}</div>`;
+    +`<div class="dim" style="font-size:var(--fs-2);margin-top:var(--sp-2)">${nG<30?`Verdict after 30 graded plays (${nG} so far). Small samples swing hard, so don't switch on a good or bad weekend.`:xh<0&&xa<0?"Neither is making money since Sep 27. Bet less, not more, until the model is rebuilt after the season.":xa-xh>20&&pl(loP)>0?"The broader pool is earning more. The 55–59% plays are adding profit.":"Sticking to 60%+ is holding up. The extra plays aren't adding enough to be worth the risk."}</div>`;
 }
 function renderTDRecord(){
   if(!TDD) return; const T=TDD.totals||{};
@@ -292,13 +292,14 @@ function renderTDRecord(){
     <p><b>6 · Injuries.</b> Players listed Out, Doubtful or IR are removed and their touches go to everyone else.</p>
     <p><b>7 · The play.</b> The raw model must be ${R.minP*100}%+ and beat FanDuel's break-even by ${R.minEdge*100} to ${R.cap*100} points, max ${R.perGame} per game. $${R.stake} a play, because even good TD bets lose more often than they win. College TD picks are paper ($0).</p>`;
   const bt=TDD.backtest||{}, pc=x=>Math.round(100*x.hit/Math.max(1,x.n));
-  $("tdBT").innerHTML=["nfl","cfb"].filter(l=>bt[l]).map(l=>{ const b=bt[l]; return `<h4>${l==="nfl"?"NFL":WORDS.college} · ${b.players.toLocaleString()} player-games</h4><div class="kv">${b.bins.filter(x=>x.n).map(x=>`<div>Model said ${Math.round(x.lo*100)}–${Math.round(x.hi*100)}% <span class="dim">(${x.n})</span></div><div>${x.hit}% scored</div>`).join("")}<div>Model's #1 pick per team scored</div><div>${pc(b.top)}% (${b.top.hit}/${b.top.n})</div></div>`; }).join("")
-    +`<p class="dim fine">When “% scored” matches what the model said, the model is honest. FanDuel doesn't publish past prices, so this proves accuracy, not profit. Profit is in the graded TD picks above.</p>`;
+  $("tdBT").innerHTML=["nfl","cfb"].filter(l=>bt[l]).map(l=>{ const b=bt[l]; return `<h4>${l==="nfl"?"NFL":WORDS.college} · ${b.players.toLocaleString()} player-games</h4><div class="kv">${b.bins.filter(x=>x.n).map(x=>`<div>We said ${Math.round(x.lo*100)}–${Math.round(x.hi*100)}% <span class="dim">(${x.n})</span></div><div>${x.hit}% scored</div>`).join("")}<div>Model's #1 pick per team scored</div><div>${pc(b.top)}% (${b.top.hit}/${b.top.n})</div></div>`; }).join("")
+    +`<p class="dim fine">Uses only what was known before kickoff. This tests accuracy, not profit; profit is in the graded TD picks above.</p>`;
 }
 function renderResults(){
   renderSummary(); renderTDRecord();
   const rows=resultItems().filter(passRes);
-  $("rsList").innerHTML=rows.length?listHtml(rows,"r",30):filtering()?emptyMatch():`<div class="empty">${WORDS.noGraded}</div>`;
+  $("plan").closest(".hcard").hidden=!LOG;
+  $("rsList").innerHTML=rows.length?listHtml(rows,"r",30):filtering()?emptyMatch():!LOG?`<div class="empty"><b>Graded plays didn't load</b>${WORDS.offline}.</div>`:`<div class="empty">${WORDS.noGraded}</div>`;
   $("qCount").textContent=filtering()?WORDS.nMatch(rows.length):""; $("qCount").hidden=!filtering();
   if(LOG){ $("upd").textContent=WORDS.updatedAt(new Date(LOG.generatedAt||Date.now())); $("pulse").classList.add("ok"); }
 }

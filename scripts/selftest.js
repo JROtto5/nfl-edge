@@ -295,6 +295,8 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   ok("parlay maker and tracker keep distinct names", G.includes(`| ${T.parlayMaker} |`)&&G.includes(`| ${T.parlayTracker} |`));
   const pages=["index.html","power.html","picks.html","board.html"].map(f=>fs.readFileSync(path.join(ROOT,f),"utf8"));
   ok("every page title reads 'Edge · …'", pages.every(h=>/<title>Edge · [^<]+<\/title>/.test(h)));
+  const uicss=fs.readFileSync(path.join(ROOT,"ui.css"),"utf8");
+  ok("every page with the More menu hides it until tapped ([hidden] rule present)", ["index.html","power.html","picks.html"].every(f=>{ const h=fs.readFileSync(path.join(ROOT,f),"utf8"); return /\[hidden\]\{display:none!important\}/.test(h)||(/href="\/ui\.css"/.test(h)&&/\[hidden\]\{display:none!important\}/.test(uicss)); }));
   ok("one honesty sentence on every betting page (index, picks, board)", [pages[0]+fs.readFileSync(path.join(ROOT,"app.js"),"utf8"),pages[2],pages[3]].every(h=>h.includes(T.honest)||h.includes("TERMS.honest")));
   const appjs=fs.readFileSync(path.join(ROOT,"app.js"),"utf8");
   ok("index and power build their tab bar from words.js", appjs.includes("TERMS.navHtml(")&&pages[1].includes("TERMS.navHtml("));

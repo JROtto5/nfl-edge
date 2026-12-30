@@ -16,7 +16,7 @@ const noVig=(a,b)=>{ if(a==null||b==null) return null; const x=imp(a), y=imp(b);
 const tm=d=>new Date(d).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
 const etDay=t=>new Date(new Date(t).getTime()-5*36e5).toISOString().slice(0,10);
 const whenTxt=d=>{ const t=new Date(d), n=new Date(); const same=t.toDateString()===n.toDateString(); const tmr=new Date(n); tmr.setDate(n.getDate()+1);
-  return `${same?"Today":t.toDateString()===tmr.toDateString()?"Tomorrow":t.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} ${tm(d)}`; };
+  return `${same?"Today":t.toDateString()===tmr.toDateString()?"Tomorrow":t.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})} ${tm(d)}`.replace(/ /g,"\u00a0"); };  /* "Today 7:30 PM" never splits across lines */
 const evtShort=n=>{ if(!n) return ""; const m=/College Football Playoff (First Round|Quarterfinal|Semifinal|National Championship)[^]*?(?: at the (?:[A-Z][\w'&.-]* )*?([A-Z][\w'.-]* Bowl))?/.exec(n);
   if(m) return `CFP ${m[1].toLowerCase()}${m[2]?" · "+m[2]:""}`; const b=/([A-Z][\w'.ʻ-]*(?: [A-Z][\w'.ʻ-]*)? Bowl)/.exec(n); if(/Wild Card|Divisional|Championship|Super Bowl/.test(n)) return n.replace(/ Playoffs$/,""); return b?b[1]:n; };
 
@@ -34,7 +34,7 @@ function mkRow(o){
 function cardHtml(r){
   ITEMS.set(r.key,r);
   const k=tierKey(r), coloured=(r.tier==="staked"||r.tier==="paper")&&!r.noModel&&!r.live;
-  const tag=r.result?`<span class="res ${r.result}">${TERMS.result[r.result]||r.result}</span>${r.tier!=="staked"?`<span class="badge b-${k}">${TT[k]}</span>`:""}`
+  const tag=r.result?`<span class="res ${r.result}">${TERMS.result[r.result]||r.result}</span>${r.tier!=="staked"?`<span class="badge b-${k}">${TT[k].replace(/ \$0$/,"")}</span>`:""}`
     :`<span class="badge b-${k}">${TT[k]}</span>${r.stake?`<span class="stake">$${r.stake}</span>`:""}`;
   const sub=[MKT[r.mkt],`${esc(r.matchup)}`,r.live?CW.liveNote:whenTxt(r.date),r.note?esc(evtShort(r.note)):"",r.lg==="nfl"?"NFL":""].filter(Boolean).join(" · ");
   const nums=r.result
@@ -48,7 +48,7 @@ function cardHtml(r){
       `<span class="${coloured&&r.ev>0?"pos":coloured&&r.ev<0?"neg":"dim"}"><i>${TN.edge}</i>${r.live?"—":r.untested?CW.untested:r.ev==null?"—":(r.ev>=0?"+":"−")+Math.abs(r.ev*100).toFixed(1)+"%"}</span>`];
   return `<article class="pc t-${k}${r.result?" r-"+r.result:""}" data-k="${esc(r.key)}">
     <button class="pc-top" type="button" aria-expanded="false"><span class="logos">${[r.awayLogo,r.homeLogo].map((u,i)=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<b class="nologo">${esc(String(i?r.home:r.away||"").slice(0,3))}</b>`).join("")}</span>
-      <span class="pc-main"><span class="pc-sel">${esc(r.sel)}</span><span class="pc-sub">${sub}</span></span>
+      <span class="pc-main"><span class="pc-sel">${esc(r.mkt==="td"&&r.player?r.player:r.sel)}</span><span class="pc-sub">${sub}</span></span>
       <span class="pc-tag">${tag}</span></button>
     <div class="pc-nums">${nums.join("")}</div>
     <div class="an"><div class="pc-more"></div></div></article>`;
