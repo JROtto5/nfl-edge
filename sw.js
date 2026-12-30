@@ -6,8 +6,8 @@
      an old weather reading would be worse than showing nothing — a bettor acting on
      a cached number is exactly the failure this whole tool exists to prevent.
 */
-const SHELL="edge-shell-v24";
-const SHELL_FILES=["/","/index.html","/board","/board.html","/verdict.js","/app.js","/card.js","/ui.css","/parlay.js","/words.js","/intro","/intro.html","/power","/power.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/fonts/inter-tight-latin.woff2","/fonts/jetbrains-mono-latin.woff2"];
+const SHELL="edge-shell-v25";
+const SHELL_FILES=["/","/index.html","/board","/board.html","/verdict.js","/app.js","/card.js","/ui.css","/parlay.js","/words.js","/intro","/intro.html","/power","/power.html","/picks","/picks.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/fonts/inter-tight-latin.woff2","/fonts/jetbrains-mono-latin.woff2"];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES.map(u=>new Request(u,{cache:"reload"})))).catch(()=>{}));
@@ -58,13 +58,16 @@ self.addEventListener("fetch",e=>{
   // the cached page first meant a new deploy showed up one open late on phones.
   if(url.origin===location.origin&&(req.mode==="navigate"||url.pathname==="/"||url.pathname.endsWith(".html")||url.pathname==="/intro")){
     e.respondWith((async()=>{
-      const cached=caches.match(req);
+      const cached=caches.match(req); let net=true;
       try{
         const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),3000);
         const r=await fetch(req,{signal:ctrl.signal}); clearTimeout(t);
         if(r&&r.ok){ const copy=r.clone(); caches.open(SHELL).then(c=>c.put(req,copy)); return r; }
-      }catch(err){}
-      return (await cached)||fetch(req);
+        if(r&&(r.type==="opaqueredirect"||r.status>=300&&r.status<400)) return r;   // /poll, /pro: let the redirect happen
+      }catch(err){ net=false; }
+      // offline: the page, else its short-link alias, else Plays (which says it's offline), never the browser's error page
+      const alias={"/poll":"/power","/pro":"/board","/board.html":"/board","/power.html":"/power","/picks.html":"/picks"}[url.pathname];
+      return (await cached)||(!net&&alias&&await caches.match(alias))||(!net&&req.mode==="navigate"&&await caches.match("/"))||fetch(req);
     })());
     return;
   }

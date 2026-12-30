@@ -156,5 +156,6 @@ $("picks").addEventListener("click",e=>{ const top=e.target.closest(".pc-top"); 
   if(open&&r){ const box=card.querySelector(".pc-more"); if(!box.innerHTML) box.innerHTML=depth(r); } card.classList.toggle("open",open); top.setAttribute("aria-expanded",String(open)); });
 const recFail=()=>{ $("upd").textContent="The Board log didn't load. Retrying."; };
 const lgFail=()=>{ ["kC","kN"].forEach(id=>$(id).textContent="—"); $("kCs").textContent="didn't load · retrying"; $("kNs").textContent=""; };
+addEventListener("online",()=>{ loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); });
 loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); setInterval(()=>{ loadLeague().catch(lgFail); loadRecord().catch(recFail); loadUpcoming(); },5*60e3);
 </script></body></html>

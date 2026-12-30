@@ -147,8 +147,9 @@ function render(){
 document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{ LG=b.dataset.lg; try{ localStorage.setItem("edge-poll-lg",LG); }catch(e){} render(); window.scrollTo({top:0,behavior:"smooth"}); });
 let retryT=0;
 async function load(){ let d=null;
-  try{ const r=await fetch("/api/power",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); d=await r.json(); }catch(e){ $("upd").textContent="offline"; $("upd").parentNode.classList.add("bad"); if(!D){ $("poll").innerHTML='<div class="list"><div class="empty" role="alert"><b>The poll didn\'t load</b>Can\'t reach the server. Edge tries again in a minute.<br><button type="button" id="retry">Try again</button></div></div>'; $("retry").onclick=()=>{ $("poll").innerHTML='<div class="list"><div class="skel"></div><div class="skel"></div></div>'; clearTimeout(retryT); load(); }; } clearTimeout(retryT); retryT=setTimeout(load,60e3); return; }
+  try{ const r=await fetch("/api/power",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); d=await r.json(); }catch(e){ $("upd").textContent="offline"; $("upd").parentNode.classList.add("bad"); if(!D){ $("poll").innerHTML='<div class="list"><div class="empty" role="alert"><b>The poll didn\'t load</b>'+(navigator.onLine===false?"You\'re offline. Edge reloads as soon as you\'re back.":"Can\'t reach the server. Edge tries again in a minute.")+'<br><button type="button" id="retry">Try again</button></div></div>'; $("retry").onclick=()=>{ $("poll").innerHTML='<div class="list"><div class="skel"></div><div class="skel"></div></div>'; clearTimeout(retryT); load(); }; } clearTimeout(retryT); retryT=setTimeout(load,60e3); return; }
   $("upd").parentNode.classList.remove("bad");
   if(d&&d.leagues){ D=d; render(); } else $("upd").textContent="rebuilding"; }
 load(); setInterval(load,10*60e3);
+addEventListener("online",()=>{ clearTimeout(retryT); load(); });
 </script></body></html>

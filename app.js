@@ -15,7 +15,10 @@ const getJSON=u=>fetch(u,{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error
 const VIEWS=Object.fromEntries(TERMS.tabs.concat(TERMS.more).map(t=>[t.id,t]));
 
 const WORDS={
-  loading:"loading…", offlineShort:"offline · retrying", offline:"Can't reach the server. Retrying shortly",
+  loading:"loading…",
+  /* offline: say which kind of failure it is. The device being offline is not the server being down */
+  get offlineShort(){ return typeof navigator!=="undefined"&&navigator.onLine===false?"offline":"offline · retrying"; },
+  get offline(){ return typeof navigator!=="undefined"&&navigator.onLine===false?"You're offline. Edge reloads as soon as you're back":"Can't reach the server. Retrying shortly"; },
   honest:TERMS.honest,
   honestFwd:(rec,pl)=>`Since the rules were set on Sep 27 the plays are <b>${rec} (${pl})</b>. ${TERMS.honest}`,
   search:"Search team, player, market or tier",
@@ -361,4 +364,6 @@ addEventListener("hashchange",()=>{ const v=HASH[location.hash.slice(1)]; if(v&&
 loadPlays(); loadLog().then(()=>{ if(VIEW==="results") render(); });
 setInterval(()=>{ loadPlays(); loadLog().then(()=>{ if(VIEW==="results") render(); }); },3*60e3);
 setInterval(()=>{ if(VIEW==="plays") renderPlays(); },60e3);
+/* back online: reload now instead of waiting for the next retry */
+addEventListener("online",()=>{ loadPlays(); loadLog().then(()=>render()); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
