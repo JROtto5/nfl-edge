@@ -41,7 +41,7 @@ those calls actually did.
   best evidence available and a quarter-Kelly stake against your bankroll.
 - **🏆 Best Bets** — its own view: the plays that clear the bar, split NFL / college,
   each one showing the number behind it, the sample that number came from, the market
-  price and which book set it. It says **"nothing worth betting"** when nothing qualifies
+  price and which book set it. It says **"No Board call"** when nothing qualifies
   rather than ranking the least-bad options. Plus the Best bets sort, ★ Top Plays,
   Props (directional), Parlay Builder.
 - **Track Record** — every strong call is logged the moment it appears with the line
