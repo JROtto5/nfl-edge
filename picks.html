@@ -3,9 +3,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* Picks uses Edge's tokens and the one card (ui.css). Only page layout lives here. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -38,6 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--fs-3)}th,td{padding:8p
 svg{display:block;width:100%;height:auto}
 .note{font-size:var(--fs-3);color:var(--dim);line-height:1.55}
 .foot{font:600 var(--fs-2) var(--display);color:var(--dim);margin:var(--sp-5) var(--sp-1)}
+.loading{min-height:100vh}
 :root{--green:var(--win);--red:var(--loss);--blue:var(--accent);--line:var(--edge2)}
 </style></head><body>
 <header><div class="mark">E</div><div><h1>Picks</h1><small>totals the model calls · reference</small></div></header>
@@ -45,7 +45,7 @@ svg{display:block;width:100%;height:auto}
 
 <h2>Totals the model calls <small>next 7 days · DraftKings price</small></h2>
 <div class="chips" id="seg" role="group" aria-label="Filter"><button data-f="all" class="on" aria-pressed="true">Plays</button><button data-f="cfb" aria-pressed="false">College</button><button data-f="nfl" aria-pressed="false">NFL</button><button data-f="leans" aria-pressed="false">Plays &amp; leans</button></div>
-<div class="plist" id="picks"><div class="empty">Loading the slate…</div></div>
+<div class="plist loading" id="picks"><div class="empty">Loading the slate…</div></div>
 
 <h2>Game plays by league <small>since Sep 27 · same numbers as <a href="/#results">Results</a></small></h2>
 <div class="kpis">
@@ -144,12 +144,13 @@ function renderPicks(){
   const rows=UP.games.map(rowOf).filter(r=>r&&(FILTER==="leans"||r.tier==="staked")&&(FILTER==="all"||FILTER==="leans"||r.lg===FILTER))
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
   const waiting=UP.games.filter(g=>g.noLine).length;
+  $("picks").classList.remove("loading");
   if(!rows.length){ $("picks").innerHTML=`<div class="empty"><b>Nothing qualifies right now</b>${FILTER==="leans"?"":"Try “Plays &amp; leans”. "}${waiting?`${waiting} games have no line yet; they appear as books post them.`:""}</div>`; return; }
   let html="", day="";
   rows.forEach(r=>{ const d=new Date(r.date).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); if(d!==day){ day=d; html+=`<div class="day">${d}</div>`; } html+=cardHtml(r); });
   $("picks").innerHTML=html+(waiting?`<div class="day" style="font-weight:600">${waiting} upcoming games have no line posted yet.</div>`:"");
 }
-async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ if(!UP) $("picks").innerHTML='<div class="empty"><b>The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
+async function loadUpcoming(){ try{ const r=await fetch("/api/upcoming",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); UP=await r.json(); renderPicks(); }catch(e){ $("picks").classList.remove("loading"); if(!UP) $("picks").innerHTML='<div class="empty"><b>The slate didn\'t load</b>Can\'t reach the server. Retrying.</div>'; } }
 $("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; FILTER=b.dataset.f; $("seg").querySelectorAll("button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",String(x===b)); }); renderPicks(); });
 $("picks").addEventListener("click",e=>{ const top=e.target.closest(".pc-top"); if(!top) return; const card=top.parentElement, r=ITEMS.get(card.dataset.k), open=!card.classList.contains("open");
   if(open&&r){ const box=card.querySelector(".pc-more"); if(!box.innerHTML) box.innerHTML=depth(r); } card.classList.toggle("open",open); top.setAttribute("aria-expanded",String(open)); });

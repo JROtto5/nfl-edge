@@ -211,11 +211,12 @@ function renderPlays(){
   const gs=(UP&&UP.games)||[], bowls=gs.filter(g=>g.lg==="cfb"&&g.post&&g.state!=="post"), cfp=bowls.filter(g=>/College Football Playoff/.test(g.note||"")), nfl=gs.filter(g=>g.lg==="nfl"&&g.state!=="post");
   const nflPost=nfl.filter(g=>g.post), nfl18=nfl.some(g=>!g.post&&g.wk===18);
   const ph=[bowls.length?WORDS.phaseBowls(bowls.length,cfp.length):"",nflPost.length?WORDS.phaseNflPost(evtShort(nflPost[0].note)||WORDS.playoffs):nfl18?WORDS.phase18:""].filter(Boolean);
-  $("phase").innerHTML=ph.length?`<b>${WORDS.postseason}</b>${ph.map(x=>`<span>${x}</span>`).join("")}`:""; $("phase").hidden=!ph.length;
+  /* the strip is drawn inside the list, so its arrival never pushes the list down (layout shift) */
+  const phaseHtml=ph.length?`<div class="phase" id="phase"><b>${WORDS.postseason}</b>${ph.map(x=>`<span>${x}</span>`).join("")}</div>`:"";
   const grp=(k,rows,extra)=>`<h2 class="grp">${TERMS.groups[k]} <small>${extra||WORDS.nPlays(rows.filter(r=>r.tier==="staked").length)}</small></h2><div class="plist">${rows.length?listHtml(rows,"p-"+k,k==="today"?40:24):`<div class="empty" style="padding:var(--sp-4)">${filtering()?WORDS.noMatch(esc(F.q)):WORDS.todayNone}</div>`}</div>`;
   const any=shown.length;
   $("plList").innerHTML=!any&&filtering()?emptyMatch()
-    :grp("today",G.today,`${WORDS.nPlays(nP)} · ${WORDS.nLeans(nL)}`)+(G.week.length?grp("week",G.week):"")+(G.later.length?grp("later",G.later):"");
+    :phaseHtml+grp("today",G.today,`${WORDS.nPlays(nP)} · ${WORDS.nLeans(nL)}`)+(G.week.length?grp("week",G.week):"")+(G.later.length?grp("later",G.later):"");
   $("qCount").textContent=filtering()?WORDS.nMatch(shown.length):""; $("qCount").hidden=!filtering();
   const t=[UP&&UP.generatedAt,MK&&MK.generatedAt].filter(Boolean).map(x=>new Date(x)).sort((a,b)=>b-a)[0];
   if(t){ $("upd").textContent=WORDS.updatedAt(t); $("pulse").classList.add("ok"); }
@@ -318,8 +319,8 @@ async function loadPlays(){
 }
 async function loadLog(){
   try{ LOG=await getJSON("/api/applog"); const F2=(LOG.plays||[]).filter(r=>new Date(r.date)>=FWD_FROM); $("honestTxt").innerHTML=WORDS.honestFwd(rt(F2),money(pl(F2))); }
-  catch(e){ if(VIEW==="results"&&!LOG){ $("hTot").textContent="—"; $("chart").innerHTML=`<div class="empty"><b>Results didn't load</b>${WORDS.offline}.</div>`; document.querySelectorAll("#vResults .hgrid>.hcard:not(.wide)").forEach(c=>c.hidden=true); $("rsList").innerHTML=""; setTimeout(()=>{ loadLog().then(()=>VIEW==="results"&&render()); },30e3); } return; }
-  document.querySelectorAll("#vResults .hgrid>.hcard").forEach(c=>c.hidden=false);
+  catch(e){ $("hgrid").classList.remove("loading"); if(VIEW==="results"&&!LOG){ $("hTot").textContent="—"; $("chart").innerHTML=`<div class="empty"><b>Results didn't load</b>${WORDS.offline}.</div>`; document.querySelectorAll("#vResults .hgrid>.hcard:not(.wide)").forEach(c=>c.hidden=true); $("rsList").innerHTML=""; setTimeout(()=>{ loadLog().then(()=>VIEW==="results"&&render()); },30e3); } return; }
+  document.querySelectorAll("#vResults .hgrid>.hcard").forEach(c=>c.hidden=false); $("hgrid").classList.remove("loading");
 }
 
 /* ---------- views, hash redirects ---------- */

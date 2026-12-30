@@ -3,8 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -66,6 +65,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .steps b{font-family:var(--mono)}
 .why{margin:6px 0 0;padding-left:18px}.why li{margin:0 0 7px}
 .math summary{cursor:pointer;font:800 var(--fs-2) var(--display);color:var(--dim);margin-top:6px}
+.loading{min-height:100vh}.hgrid.loading>.hcard:not(:first-child){visibility:hidden}  /* the record cards wait for the log instead of jumping down as it fills in */
 .skel{height:84px;border-radius:var(--r-2);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:var(--sp-2)}
 @keyframes sk{to{background-position:-200% 0}}
 .phase{display:flex;flex-wrap:wrap;gap:6px var(--sp-2);align-items:center;font:600 var(--fs-2)/1.4 var(--display);color:var(--dim);margin:0 0 var(--sp-3)}
@@ -110,13 +110,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .legend-fold{font-size:var(--fs-2);margin:var(--sp-4) var(--sp-1) 0}.legend-fold p{margin:var(--sp-2) 0 0}.legend-fold b{color:var(--ink)}
 .upd-line{font:600 var(--fs-1) var(--display);color:var(--dim);margin:0 var(--sp-1) var(--sp-2)}
 #upd{white-space:nowrap}@media (max-width:420px){header small#sub{letter-spacing:.08em}}
+/* hold the space for text and chips that arrive after first paint, so nothing below them jumps (CLS) */
+.chips:empty{min-height:36px}@media (pointer:coarse){.chips:empty{min-height:44px}}
+@media (max-width:640px){.pulse{min-width:150px;justify-content:center}.honest{min-height:calc(3*1.45*var(--fs-2) + 2*var(--sp-2) + 2px)}}
 </style></head><body>
 
 <header>
-  <div class="brand"><div class="mark">E</div><div><h1>Edge</h1><small id="sub"></small></div></div>
-  <div class="pulse" id="pulse"><i></i><span id="upd" data-w="loading"></span></div>
+  <div class="brand"><div class="mark">E</div><div><h1>Edge</h1><small id="sub">every play coming up</small></div></div>
+  <div class="pulse" id="pulse"><i></i><span id="upd" data-w="loading">loading</span></div>
 </header>
-<div class="honest" id="honest"><span id="honestTxt" data-w="honest"></span></div>
+<script>/* the Results subtitle wraps to two lines on phones: set it before first paint so the page doesn't jump (words.js: tabs[1].sub) */
+if(/^#(results|hist|history)$/.test(location.hash)) document.getElementById("sub").textContent="graded plays · season record";</script>
+<div class="honest" id="honest"><span id="honestTxt" data-w="honest">Edge shows where the line and the conditions disagree. It does not claim to beat the book.</span></div>
 
 <div class="tools" id="tools">
   <input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search plays and results" aria-keyshortcuts="/" enterkeyhint="search">
@@ -126,14 +131,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 </div>
 
 <section id="vPlays">
-  <div class="phase" id="phase" hidden></div>
-  <div id="plList"><div class="plist"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+  <div id="plList"><div class="plist loading"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
   <details class="math legend-fold"><summary data-w="legendT"></summary><p class="dim" data-w="legend"></p></details>
   <div class="foot" data-w="foot"></div>
 </section>
 
 <section id="vResults" hidden>
-  <div class="hgrid">
+  <div class="hgrid loading" id="hgrid">
     <div class="hcard wide">
       <div class="hl" data-w="histTitle"></div>
       <div class="split tots">
@@ -149,7 +153,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
     <div class="hcard wide"><div class="hl" data-w="planTitle"></div><div id="plan"></div></div>
   </div>
   <h2 class="grp" data-w="rsTitle"></h2>
-  <div class="plist" id="rsList"><div class="skel"></div><div class="skel"></div></div>
+  <div class="plist loading" id="rsList"><div class="skel"></div><div class="skel"></div></div>
   <details class="fold"><summary data-w="tdHowT"></summary><div class="fold-body" id="tdHow"></div></details>
   <details class="fold"><summary data-w="tdBtT"></summary><div class="fold-body" id="tdBT"></div></details>
   <div class="foot"><span data-w="histFoot"></span> · <a href="/board">Board</a> · <a href="https://github.com/JROtto5/nfl-edge/blob/main/docs/SEASON_REVIEW_2026.md">2026 season review</a></div>
