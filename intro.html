@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Self-heal (2026-12-31): if one of our own scripts fails while the page boots (an old
+cached script next to a new page after a deploy), drop the service worker and caches and
+reload once from the network. "?reset" in the URL does the same by hand. */
+(function(){var K="edge-heal",armed=true;function heal(){try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){return}var p=[];try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+location.hash)})}
+addEventListener("error",function(e){var f=e.filename||"";if(armed&&f.indexOf(location.origin)===0&&/\.js(\?|$)/.test(f))heal()},true);
+if(/[?&]reset\b/.test(location.search)){try{sessionStorage.removeItem(K)}catch(e){}heal()}
+addEventListener("load",function(){setTimeout(function(){armed=false},5000);setTimeout(function(){try{sessionStorage.removeItem(K)}catch(e){}},20000)})})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Edge Board — Intro</title>
 <meta name="theme-color" content="#0a0e14">

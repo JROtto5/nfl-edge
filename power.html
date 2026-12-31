@@ -1,4 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<script>/* Self-heal (2026-12-31): if one of our own scripts fails while the page boots (an old
+cached script next to a new page after a deploy), drop the service worker and caches and
+reload once from the network. "?reset" in the URL does the same by hand. */
+(function(){var K="edge-heal",armed=true;function heal(){try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1")}catch(e){return}var p=[];try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+location.hash)})}
+addEventListener("error",function(e){var f=e.filename||"";if(armed&&f.indexOf(location.origin)===0&&/\.js(\?|$)/.test(f))heal()},true);
+if(/[?&]reset\b/.test(location.search)){try{sessionStorage.removeItem(K)}catch(e){}heal()}
+addEventListener("load",function(){setTimeout(function(){armed=false},5000);setTimeout(function(){try{sessionStorage.removeItem(K)}catch(e){}},20000)})})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Edge · Power poll</title><meta name="description" content="Neutral-field power ratings for college football's Top 25 and the NFL's Top 5, rebuilt from betting lines and capped results."><meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

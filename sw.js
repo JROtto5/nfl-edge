@@ -1,13 +1,13 @@
 /* The Edge Board — service worker.
    Strategy is deliberately split:
-   - APP SHELL (html/css/icons): stale-while-revalidate, so the app opens instantly
-     from the home screen and still updates in the background.
+   - APP SHELL: pages, scripts and CSS network-first (3 s) with the cache as the offline
+     fallback, so page and scripts always match; icons and fonts cache-first.
    - LIVE DATA (ESPN API): NETWORK ONLY, never cached. Serving a stale odds line or
      an old weather reading would be worse than showing nothing — a bettor acting on
      a cached number is exactly the failure this whole tool exists to prevent.
 */
-const SHELL="edge-shell-v29";
-const SHELL_FILES=["/","/index.html","/board","/board.html","/verdict.js","/app.js","/card.js","/ui.css","/parlay.js","/words.js","/intro","/intro.html","/power","/power.html","/picks","/picks.html","/manifest.webmanifest","/icon-192.png","/icon-512.png","/fonts/inter-tight-latin.woff2","/fonts/jetbrains-mono-latin.woff2"];
+const SHELL="edge-shell-v30";
+const SHELL_FILES=["/","/board","/verdict.js","/app.js","/card.js","/ui.css","/parlay.js","/words.js","/intro","/power","/picks","/manifest.webmanifest","/icon-192.png","/icon-512.png","/fonts/inter-tight-latin.woff2","/fonts/jetbrains-mono-latin.woff2"];
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES.map(u=>new Request(u,{cache:"reload"})))).catch(()=>{}));
@@ -71,13 +71,25 @@ self.addEventListener("fetch",e=>{
     })());
     return;
   }
-  // other app-shell files (icons, manifest): serve cached immediately, refresh in the background
+  // Icons and fonts never change: cache-first.
+  // Scripts, CSS and the manifest: NETWORK FIRST (3 s), cache only as the offline fallback.
+  // They used to be served from the cache first. After a deploy, a phone then ran the NEW page
+  // (network-first) with the OLD cached scripts. app.js and words.js clashed ("Identifier 'TT'
+  // has already been declared", "WORDS is not defined") and the app sat on "loading", which on
+  // an iPhone home-screen app that resumes instead of reloading looks permanently broken.
+  // Page and scripts now always come from the same deploy while online.
   if(url.origin===location.origin){
-    e.respondWith(caches.match(req).then(hit=>{
-      const net=fetch(req).then(r=>{
-        const copy=r.clone(); caches.open(SHELL).then(c=>c.put(req,copy)); return r;
-      }).catch(()=>hit);
-      return hit||net;
-    }));
+    const stable=/\.(png|woff2|ico|svg)$/.test(url.pathname);
+    const keep=r=>{ if(r&&r.ok&&!r.redirected){ const copy=r.clone(); caches.open(SHELL).then(c=>c.put(req,copy)); } return r; };
+    if(stable){ e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(keep))); return; }
+    e.respondWith((async()=>{
+      const cached=caches.match(req);
+      try{
+        const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),3000);
+        const r=await fetch(req,{signal:ctrl.signal,cache:"no-cache"}); clearTimeout(t);
+        if(r&&r.ok) return keep(r);
+      }catch(err){}
+      return (await cached)||fetch(req);
+    })());
   }
 });
