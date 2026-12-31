@@ -318,6 +318,20 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   ok("lean and unrated cards label the books' number, not 'chance' and 'edge'", /own:o\.p!=null/.test(cardjs)&&/r\.own\?TN\.chance:TN\.books/.test(cardjs)&&/r\.own\?TN\.edge:TN\.gap/.test(cardjs));
 }
 
+{ const AR=require(path.join(ROOT,"api/_archive.js")), t0=Date.parse("2026-12-31T12:00Z");
+  ok("archive seasons: a Jan playoff game belongs to the previous season", AR.season("2027-01-10T18:00Z")===2026&&AR.season("2026-09-10T00:20Z")===2026);
+  const g={id:"1",lg:"nfl",date:"2026-12-31T20:00Z",state:"pre",away:"BUF",home:"NE",indoor:false,venue:"Gillette",
+    dk:{total:{line:41.5,open:44},spread:{home:3,open:2.5},ml:{openHome:120,openAway:-140}},weather:{temp:30,gust:24,precip:1.2,text:"x"},
+    injuries:[{team:"NE",n:"A QB",pos:"QB",status:"Out"},{team:"NE",n:"A WR",pos:"WR",status:"Out"},{team:"BUF",n:"B QB",pos:"QB",status:"Questionable"}]};
+  const L={date:g.date,snaps:[{t:t0,s:"pre",dk:[44],fd:[44.5]},{t:t0+36e5,s:"pre",dk:[41.5],fd:[42]},{t:t0+9*36e5,s:"in",dk:[38],fd:[38]}]};
+  AR.noteGame(L,g,t0); AR.noteGame(L,{...g,weather:{temp:28,gust:30,precip:2}},t0+36e5); AR.noteGame(L,{...g,state:"in",weather:{gust:5}},t0+9*36e5);
+  const r=AR.archiveRecord("1",L);
+  ok("archive keeps the first and last pre-kickoff prices (not the in-game one)", r.open.dk[0]===44&&r.close.dk[0]===41.5&&r.close.fd[0]===42);
+  ok("archive keeps forecast weather at first sight and at the close, ignoring in-game updates", r.wxFirst.gust===24&&r.wxClose.gust===30&&r.dkOpen.total===44);
+  ok("archive lists only QBs who are Out/Doubtful", r.qbOut.length===1&&/NE:A QB:Out/.test(r.qbOut[0]));
+  const H={"1":L,"2":{date:"2027-01-02T20:00Z",snaps:[{t:t0,s:"pre"}]},"3":{date:"2026-12-30T20:00Z",snaps:[{t:t0,s:"pre"}],arch:1}};
+  const due=AR.dueBySeason(H,t0+9*36e5);
+  ok("only kicked-off, not-yet-archived games are due", JSON.stringify(due)==='{"2026":["1"]}'); }
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });
