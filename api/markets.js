@@ -23,7 +23,7 @@ async function archive(H,t){
   for(const [s,ids] of Object.entries(AR.dueBySeason(H,t))){
     try{ const p=`edge/markets-archive-${s}.json`, A=(await readJSONStrict(p))||AR.emptyArchive(s);
       ids.forEach(k=>{ const r=AR.archiveRecord(k,H[k]); if(r) A.games[k]=r; });
-      A.updatedAt=new Date(t).toISOString(); await writeJSON(p,A); ids.forEach(k=>{ H[k].arch=1; }); }catch(e){}
+      A.updatedAt=new Date(t).toISOString(); await writeJSON(p,A); ids.forEach(k=>{ H[k].arch=AR.ARCH_V; }); }catch(e){}
   }
 }
 module.exports=async(req,res)=>{
