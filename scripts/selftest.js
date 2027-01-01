@@ -331,7 +331,14 @@ console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via
   ok("archive lists only QBs who are Out/Doubtful", r.qbOut.length===1&&/NE:A QB:Out/.test(r.qbOut[0]));
   const H={"1":L,"2":{date:"2027-01-02T20:00Z",snaps:[{t:t0,s:"pre"}]},"3":{date:"2026-12-30T20:00Z",snaps:[{t:t0,s:"pre"}],arch:1}};
   const due=AR.dueBySeason(H,t0+9*36e5);
-  ok("only kicked-off, not-yet-archived games are due", JSON.stringify(due)==='{"2026":["1"]}'); }
+  ok("only kicked-off, not-yet-archived games are due", JSON.stringify(due)==='{"2026":["1"]}');
+  // ESPN still says "pre" 15 min after the scheduled kickoff while the books post in-game prices: not the close
+  const ko=Date.parse(g.date), L2={date:g.date,snaps:[{t:ko-36e5,s:"pre",dk:[44],fd:[44]},{t:ko-6e5,s:"pre",dk:[43.5],fd:[43]},{t:ko+9e5,s:"pre",dk:[50.5],fd:[60.5]}]};
+  AR.noteGame(L2,g,ko-6e5); AR.noteGame(L2,{...g,weather:{temp:20,gust:2,precip:0}},ko+9e5);
+  const r2=AR.archiveRecord("2",L2);
+  ok("archive close ignores 'pre' snapshots taken after the scheduled kickoff (in-game prices)", r2.close.dk[0]===43.5&&r2.close.fd[0]===43&&r2.close.t===ko-6e5&&r2.close.lastSeen===ko-6e5&&r2.wxClose.gust===24);
+  const H2={"a":{date:"2026-12-30T20:00Z",snaps:[{t:t0-2*864e5,s:"pre"}],arch:1},"b":{date:"2026-12-30T20:00Z",snaps:[{t:t0-2*864e5,s:"pre"}],arch:AR.ARCH_V}};
+  ok("games archived by v1 are re-archived once with the fixed close", JSON.stringify(AR.dueBySeason(H2,t0))==='{"2026":["a"]}'); }
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail?1:0);
 })().catch(e=>{ console.error("harness error:",e); process.exit(1); });
