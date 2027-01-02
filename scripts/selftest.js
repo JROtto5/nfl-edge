@@ -284,6 +284,32 @@ console.log("\n— postseason rules (reports/postseason/RESULTS.md) —");
   ok("bowl: the FCS-favorite side rule never fires", V.playsOf(bowl({spread:-24,flags:{...base().flags,unrfavfcs:true}})).length===0);
 }
 
+console.log("\n— NFL backup-QB lean (api/_qb.js, edge-research notes/tests/2027-01-01-nfl-backup-qb-*) —");
+{
+  const Q=require(path.join(ROOT,"api/_qb.js")), V=require(path.join(ROOT,"verdict.js"));
+  const box=(h,a)=>({boxscore:{players:[{team:{abbreviation:"H"},statistics:[{name:"passing",athletes:h.map(([id,att])=>({athlete:{id},stats:[`${att-5}/${att}`]}))}]},
+    {team:{abbreviation:"A"},statistics:[{name:"passing",athletes:a.map(([id,att])=>({athlete:{id},stats:[`${att-5}/${att}`]}))}]}]}});
+  ok("passers parse from the box score; starter = most attempts", Q.starterOf(Q.parsePassers(box([["1",30],["2",6]],[["9",20]])).H)==="1");
+  ok("usual starter = most earlier starts, ties to the most recent, needs 2+ games", Q.usualStarter(["1","2","1"])==="1"&&Q.usualStarter(["1","2"])==="2"&&Q.usualStarter(["1"])===null);
+  const inj={injuries:[{team:{abbreviation:"H"},injuries:[{athlete:{id:"1",displayName:"Star QB",position:{abbreviation:"QB"}},status:"Injured Reserve"},
+    {athlete:{id:"3",displayName:"WR Guy",position:{abbreviation:"WR"}},status:"Out"}]},{team:{abbreviation:"A"},injuries:[{athlete:{id:"9",displayName:"Q Able",position:{abbreviation:"QB"}},status:"Questionable"}]}]};
+  const om=Q.qbOut(inj);
+  ok("injury report keeps QBs Out/Doubtful/IR/Suspended only (not Questionable, not other positions)", om.H&&om.H["1"]&&!om.H["3"]&&!om.A);
+  const qb={g1:Q.parsePassers(box([["1",30]],[["9",30]])),g2:Q.parsePassers(box([["1",30]],[["9",30]])),g3:Q.parsePassers(box([["2",30]],[["9",30]]))};
+  const g={home:"H",away:"A"}, past={H:[{id:"g1"},{id:"g2"},{id:"g3"}],A:[{id:"g1"},{id:"g2"},{id:"g3"}]};
+  const fl=Q.backupFlags(g,past,qb,om);
+  ok("flag fires when the usual starter is listed out (and only for that team)", fl.length===1&&fl[0].team==="H"&&fl[0].n==="Star QB");
+  ok("a missing box score in the team's history = unknown, no flag", Q.backupFlags(g,{H:[{id:"g1"},{id:"gX"}]},qb,om).length===0);
+  ok("a team with only 1 earlier game = unknown, no flag", Q.backupFlags(g,{H:[{id:"g1"}]},qb,om).length===0);
+  const base=(o={})=>({lg:"nfl",wk:10,post:false,total:41.5,spread:-3,home:"H",away:"A",indoor:false,openSpread:-3,weather:null,model:{dir:"UNDER",conf:52},
+    flags:{bothunder:false,windy:false,wet:false,dogimp10:false,unrfavfcs:false,lowlast:false,rankclash:false,backupqb:true},backupQB:[{team:"H",n:"Star QB",status:"Out"}],rest:{home:7,away:7},...o});
+  const v=V.verdict(base());
+  ok("backup QB alone: OVER lean, never staked", v.tier==="lean"&&v.dir==="OVER"&&V.playsOf(base()).length===0&&/Backup QB/.test(v.why.join(" ")));
+  ok("backup QB never overrides a kept rule (NFL model 59% UNDER stays a $5 UNDER play, note attached)", (()=>{ const b=base({model:{dir:"UNDER",conf:59}}), p=V.playsOf(b); return p.length===1&&p[0].v.dir==="UNDER"&&p[0].amt===5&&/Backup QB/.test(V.verdict(b).why.join(" ")); })());
+  ok("no flag = no backup-QB lean", V.verdict(base({flags:{...base().flags,backupqb:false}})).tier==="none");
+  ok("college games never get it", (()=>{ const v2=V.verdict(base({lg:"cfb",model:{dir:"UNDER",conf:52},dogImp:20})); return !/Backup QB/.test((v2.why||[]).join(" ")); })());
+}
+
 console.log("\n— words (docs/GLOSSARY.md is the single source the UI reads via words.js) —");
 {
   const T=require(path.join(ROOT,"words.js")), G=fs.readFileSync(path.join(ROOT,"docs/GLOSSARY.md"),"utf8");

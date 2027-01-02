@@ -38,6 +38,13 @@ function verdict(g){
     else if((f.windy||f.wet)&&!g.indoor&&!(m.conf>=58&&m.dir==="OVER")){ pick={dir:"UNDER",tier:m.conf>=58&&m.dir==="UNDER"?"play":"lean",conf:m.conf>=58&&m.dir==="UNDER"?Math.min(62,m.conf+1):57,half:true,rule:"nfl-weather"}; why.push(`Weather: ${g.weather.gust} mph gusts, ${g.weather.precip}% rain. NFL weather unders are 7–1 this season, but historically swingy (71 / 43 / 61% by year) and the market has usually moved the total already.`); }
     else if(f.bothunder&&!(m.dir==="UNDER"&&m.conf>=55)&&!f.windy){ pick={dir:"OVER",tier:"lean",conf:57}; why.push(`Both teams' last game went under the total. NFL totals over-correct after that: over hit 55 / 59 / 63% the last three seasons. The old board called this strong (58%); it's a lean here because the model doesn't back it (${m.conf}% ${m.dir}) and it's only 2–3 when re-checked on 2026 games.`); }
     else if(m.conf>=58){ pick={dir:m.dir,tier:"play",conf:Math.min(60,m.conf),half:true,rule:"nfl-model58"}; why.push(`The NFL totals model is ${m.conf}% on the ${m.dir}. At 58%+ it's 9–3 this season and was a small winner in each of the last three (55 / 57 / 52%) — $5 until it has a bigger sample.`); }
+    /* Backup QB (lean only, since 2027-01-02): the team's usual starter is listed Out/Doubtful/IR/Suspended. Never overrides
+       a kept rule; it is the call only when nothing else fired. See api/_qb.js for the tested definition. */
+    const bq=f.backupqb?(g.backupQB||[]):[];
+    if(bq.length){ const who=bq.map(x=>`${x.team}'s usual starter ${x.n} is listed ${String(x.status).toLowerCase()}`).join(", and ");
+      const stat="NFL games with a backup QB starting went OVER 93–74 (56%) in held-out 2025–26 games (the direction was picked on 2023–24 only). A lean, not staked, until it holds up going forward";
+      if(!pick){ pick={dir:"OVER",tier:"lean",conf:55}; why.push(`<b>Backup QB:</b> ${who}. ${stat}.`); }
+      else why.push(`Backup QB: ${who}. On its own that leans OVER (${stat.charAt(0).toLowerCase()+stat.slice(1)}).`); }
   }
   if(g.lg==="nfl"&&pick&&pick.tier==="play"){
     if(wk18){ pick={dir:pick.dir,tier:"lean",conf:pick.conf}; why.push("<b>Week 18: not staked.</b> Teams that have clinched or are out rest starters, often decided the week of the game, and the model can't see who plays. These spots went 12–7 in 2023–25, but that's the model's own fitting years (in-sample), so it's no reason to take the rest risk."); }
