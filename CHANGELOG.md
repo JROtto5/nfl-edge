@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-02 — NFL backup-QB OVER lean (no stake)
+
+**New lean only. No kept rule, tier or stake changed.**
+
+- **What.** When an NFL team's usual starting QB (the one who started most of its earlier games this season, 2+ games needed) is listed Out, Doubtful, Injured Reserve or Suspended on ESPN's injury report, the game gets an OVER **lean**. It never overrides a rule that already fires; then it is a note on the game. Code: `api/_qb.js`, flag `backupqb` in `api/_scan.js`, call in `verdict.js`.
+- **Evidence (held-out only).** Walk-forward on 2023–26 NFL games, playoffs included, ESPN lines; the threshold and gates were written down first (edge-research `notes/tests/2027-01-01-nfl-backup-qb-*`). Training seasons picked the direction (OVER, both folds). Held-out: 2025 50–36, 2026 43–38, **pooled 93–74 (55.7%), n = 167**. That is about z = 1.5 against a coin flip, lean strength, not stake strength.
+- **Live vs tested.** The test counted a backup start when the usual starter threw no passes. Before kickoff only the injury report is visible, so a benched or traded starter is missed live. The live lean is a subset of the tested rule.
+- **Going forward.** Graded from today. It becomes a staking candidate only after n ≥ 40 forward leans at ≥ 55%, and staking is a separate decision.
+- **Cost.** One ESPN summary per past NFL game this season, fetched once and cached in Blob (`edge/nflqb-<season>.json`, at most 120 per build), plus the summary for each NFL game in the next 3 days (indoor games too now).
+
 ## 2026-12-30 — college model % shown calibrated; one number, one meaning
 
 **Display only. No rule, tier or stake changed.**

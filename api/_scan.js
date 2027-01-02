@@ -5,11 +5,12 @@
 const {fetchOne,seasonWeeks}=require("./_espn.js");
 const {readJSON,writeJSON}=require("./_store.js");
 const LOGIT=require("./_logit.json");
+const QB=require("./_qb.js");
 const FBS=new Set([1,4,5,8,9,12,15,17,18,37,151]);
 const SITE={nfl:"https://site.api.espn.com/apis/site/v2/sports/football/nfl",cfb:"https://site.api.espn.com/apis/site/v2/sports/football/college-football"};
 const CORE={nfl:"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl",cfb:"https://sports.core.api.espn.com/v2/sports/football/leagues/college-football"};
 const rk=r=>typeof r==="number"&&r>=1&&r<=25;
-async function pool(items,n,fn){ const out=new Array(items.length); let i=0; await Promise.all(Array.from({length:n},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await fn(items[k]); }catch(e){ out[k]=null; } } })); return out; }
+async function pool(items,n,fn){ const out=new Array(items.length); let i=0; await Promise.all(Array.from({length:n},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await fn(items[k],k); }catch(e){ out[k]=null; } } })); return out; }
 async function weekEvents(lg,{st,wk,seasonWk},year){
   const d=await fetchOne(`${SITE[lg]}/scoreboard?seasontype=${st}&week=${wk}&dates=${year}&limit=500${lg==="cfb"?"&groups=80":""}`);
   // the Pro Bowl (AFC vs NFC) is not a real game: never on the board or in History
@@ -55,7 +56,19 @@ async function scan(opts={}){
     const upOdds=await pool(up,16,g=>(full&&full[g.id]!==undefined)?Promise.resolve(full[g.id]):fetchOne(`${CORE[lg]}/events/${g.id}/competitions/${g.id}/odds`).then(parseOdds).then(o=>{ if(full) full[g.id]=o; return o; }));
     if(full){ up.forEach((g,i)=>{ if(upOdds[i]&&upOdds[i].total!=null) cache[g.id]=upOdds[i].total; }); await writeJSON("edge/pastfull.json",full); }
     // kickoff weather for games in the next 3 days (forecasts further out are noise)
-    const wx=await pool(up,16,g=>(!opts.past&&new Date(g.date).getTime()-now<3*864e5&&!g.indoor)?fetchOne(`${SITE[lg]}/summary?event=${g.id}`).then(d=>{ const w=((d||{}).gameInfo||{}).weather||{}; return {gust:w.gust??null,precip:w.precipitation??null,temp:w.temperature??null}; }):null);
+    // (NFL: the same summary also carries the injury report, for the backup-QB lean — indoor games included)
+    const soon=g=>!opts.past&&new Date(g.date).getTime()-now<3*864e5;
+    const outs=new Array(up.length).fill(null);
+    const wx=await pool(up,16,(g,i)=>(soon(g)&&(!g.indoor||lg==="nfl"))?fetchOne(`${SITE[lg]}/summary?event=${g.id}`).then(d=>{ if(lg==="nfl"&&d) outs[i]=QB.qbOut(d); if(g.indoor) return null; const w=((d||{}).gameInfo||{}).weather||{}; return {gust:w.gust??null,precip:w.precipitation??null,temp:w.temperature??null}; }):null);
+    // NFL backup-QB lean: each past game's passers (cached per season, a box score never changes), then each team's usual starter
+    let qbHist=null;
+    if(lg==="nfl"&&!opts.past&&outs.some(Boolean)){
+      const key=`edge/nflqb-${year}.json`; qbHist=(await readJSON(key))||{};
+      const need=past.filter(g=>!qbHist[g.id]).slice(0,120);
+      if(need.length){ const got=await pool(need,12,g=>fetchOne(`${SITE.nfl}/summary?event=${g.id}`).then(QB.parsePassers));
+        let n=0; need.forEach((g,i)=>{ if(got[i]&&Object.keys(got[i]).length>=2){ qbHist[g.id]=got[i]; n++; } });
+        if(n) await writeJSON(key,qbHist); }
+    }
     const M=LOGIT[lg];
     up.forEach((g,i)=>{
       const o=upOdds[i]; if(!o||o.total==null||o.spread==null){ out.games.push({...g,noLine:true}); return; }
@@ -73,14 +86,15 @@ async function scan(opts={}){
       f.both_lastU=f.h_lastU*f.a_lastU;
       let z=M.w[0]; M.keys.forEach((k,j)=>{ z+=M.w[j+1]*(f[k]??0); });
       const p=1/(1+Math.exp(-z)), conf=Math.max(p,1-p), mdir=p>=.5?"OVER":"UNDER";
+      const backupQB=(qbHist&&outs[i]&&g.state==="pre")?QB.backupFlags(g,Object.fromEntries([g.home,g.away].map(t=>[t,(byTeam[t]||[]).filter(x=>new Date(x.date)<new Date(g.date))])),qbHist,outs[i]):[];
       const restOf=t=>{ const L=(byTeam[t]||[]).filter(x=>new Date(x.date)<new Date(g.date)); return L.length?Math.round((new Date(g.date)-new Date(L[L.length-1].date))/864e5):null; };
       out.games.push({...g,...o,rest:{home:restOf(g.home),away:restOf(g.away)},dogImp:Math.round(dogImp*10)/10,model:{dir:mdir,conf:Math.round(conf*1000)/10},
         form:{home:{n:h.length,ppg:Math.round(av(h,"pf")*10)/10,pa:Math.round(av(h,"pa")*10)/10,lastOU:last(h).ou||null},away:{n:a.length,ppg:Math.round(av(a,"pf")*10)/10,pa:Math.round(av(a,"pa")*10)/10,lastOU:last(a).ou||null}},
-        weather:wx[i]||null,
+        weather:wx[i]||null, backupQB,
         fav:sp<0?g.home:g.away, dog:sp<0?g.away:g.home,
         flags:{windy:!!(wx[i]&&wx[i].gust>=20),wet:!!(wx[i]&&wx[i].precip>=70),
           unrfavfcs:lg==="cfb"&&!rk(g.hr)&&!rk(g.ar)&&Math.abs(sp)>=21&&(()=>{ const dc=sp<0?g.ac:g.hc; return dc!=null&&!FBS.has(Number(dc)); })(),
-          lowlast:!!(h.length&&a.length&&(last(h).tot<=30||last(a).tot<=30)),dogimp10:lg==="cfb"&&dogImp<=10,bothunder:!!(f.both_lastU&&h.length&&a.length),rankclash:!!f.both_r,hightotal:lg==="cfb"&&tot>=60,fcs}});
+          lowlast:!!(h.length&&a.length&&(last(h).tot<=30||last(a).tot<=30)),dogimp10:lg==="cfb"&&dogImp<=10,bothunder:!!(f.both_lastU&&h.length&&a.length),rankclash:!!f.both_r,hightotal:lg==="cfb"&&tot>=60,fcs,backupqb:backupQB.length>0}});
     });
   }
   const keys=Object.keys(cache); if(keys.length>4000) keys.slice(0,keys.length-4000).forEach(k=>delete cache[k]);
